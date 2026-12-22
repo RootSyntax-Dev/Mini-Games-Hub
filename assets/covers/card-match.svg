@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
+  <rect width="320" height="140" fill="#10141f"/>
+  <rect x="44" y="24" width="54" height="72" rx="9" fill="#1c2233" stroke="#36415c" stroke-width="2" transform="rotate(-7 71 60)"/>
+  <text x="64" y="69" font-size="24" font-family="Segoe UI, sans-serif" font-weight="800" fill="#818cf8" transform="rotate(-7 71 60)">?</text>
+  <rect x="132" y="22" width="56" height="74" rx="9" fill="#f8fafc" stroke="#22c55e" stroke-width="3"/>
+  <circle cx="160" cy="58" r="16" fill="#fde68a"/>
+  <circle cx="154" cy="55" r="2.5" fill="#1e293b"/>
+  <circle cx="166" cy="55" r="2.5" fill="#1e293b"/>
+  <path d="M155 63 q5 5 10 0" stroke="#1e293b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <rect x="218" y="34" width="56" height="74" rx="9" fill="#f8fafc" stroke="#22c55e" stroke-width="3" transform="rotate(8 246 71)"/>
+  <circle cx="246" cy="70" r="16" fill="#fde68a" transform="rotate(8 246 71)"/>
+  <circle cx="240" cy="67" r="2.5" fill="#1e293b"/>
+  <circle cx="252" cy="67" r="2.5" fill="#1e293b"/>
+</svg>

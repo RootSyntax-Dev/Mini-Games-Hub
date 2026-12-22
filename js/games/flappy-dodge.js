@@ -1,0 +1,231 @@
+(function (global) {
+  "use strict";
+
+  const W = 380;
+  const H = 300;
+  const LEVELS = Array.from({ length: 50 }, (_, idx) => {
+    const level = idx + 1;
+    const goal = Math.min(25, 4 + Math.floor(idx * 0.42));
+    const speed = Number((2.0 + idx * 0.036).toFixed(2));
+    const gap = Math.max(76, 118 - Math.floor(idx * 0.85));
+    return {
+      level,
+      goal,
+      speed,
+      gap,
+      objective: `Flap past ${goal} glowing gates cleanly.`,
+    };
+  });
+
+  function mount(container, ctx, levelNum) {
+    const cfg = LEVELS[levelNum - 1] || LEVELS[0];
+    let canvasCtx = null;
+    let birdY = H / 2;
+    let birdVy = 0;
+    let pipes = [];
+    let puffs = [];
+    let passed = 0;
+    let started = false;
+    let running = true;
+    let rafId = null;
+
+    function spawnPipe(xPos) {
+      const margin = 34;
+      const topH = margin + Math.floor(Math.random() * (H - cfg.gap - margin * 2));
+      pipes.push({ x: xPos, topH, w: 38, scored: false });
+    }
+
+    function flap() {
+      if (!running) return;
+      if (!started) started = true;
+      birdVy = -5.4;
+      for (let i = 0; i < 4; i++) {
+        puffs.push({ x: 78, y: birdY + 6, vx: -1.6 - Math.random(), vy: (Math.random() - 0.3) * 1.8, life: 12 });
+      }
+      global.ArcadeSound.flap();
+    }
+
+    function draw() {
+      if (!canvasCtx) return;
+      canvasCtx.fillStyle = "#0a0c10";
+      canvasCtx.fillRect(0, 0, W, H);
+
+      pipes.forEach((p) => {
+        canvasCtx.fillStyle = "#16a34a";
+        canvasCtx.fillRect(p.x, 0, p.w, p.topH);
+        canvasCtx.fillRect(p.x, p.topH + cfg.gap, p.w, H - (p.topH + cfg.gap));
+        canvasCtx.fillStyle = "#22c55e";
+        canvasCtx.fillRect(p.x - 3, Math.max(0, p.topH - 10), p.w + 6, 10);
+        canvasCtx.fillRect(p.x - 3, p.topH + cfg.gap, p.w + 6, 10);
+      });
+
+      for (let i = puffs.length - 1; i >= 0; i--) {
+        const pf = puffs[i];
+        pf.x += pf.vx;
+        pf.y += pf.vy;
+        pf.life -= 1;
+        canvasCtx.fillStyle = `rgba(243, 245, 248, ${pf.life / 16})`;
+        canvasCtx.beginPath();
+        canvasCtx.arc(pf.x, pf.y, 3, 0, Math.PI * 2);
+        canvasCtx.fill();
+        if (pf.life <= 0) puffs.splice(i, 1);
+      }
+
+      if (typeof canvasCtx.save === "function") {
+        canvasCtx.save();
+        canvasCtx.translate(88, birdY);
+        canvasCtx.rotate(Math.max(-0.5, Math.min(0.8, birdVy * 0.08)));
+        canvasCtx.fillStyle = "#eab308";
+        canvasCtx.beginPath();
+        canvasCtx.arc(0, 0, 12, 0, Math.PI * 2);
+        canvasCtx.fill();
+        canvasCtx.fillStyle = "#f97316";
+        canvasCtx.fillRect(9, -3, 7, 5);
+        canvasCtx.fillStyle = "#090b10";
+        canvasCtx.beginPath();
+        canvasCtx.arc(5, -3, 2.4, 0, Math.PI * 2);
+        canvasCtx.fill();
+        canvasCtx.restore();
+      } else {
+        canvasCtx.fillStyle = "#eab308";
+        canvasCtx.beginPath();
+        canvasCtx.arc(88, birdY, 12, 0, Math.PI * 2);
+        canvasCtx.fill();
+      }
+
+      if (!started) {
+        canvasCtx.fillStyle = "#8b94a8";
+        canvasCtx.font = "600 13px Segoe UI, sans-serif";
+        canvasCtx.textAlign = "center";
+        canvasCtx.fillText("Tap board or press Space to Flap!", W / 2, H / 2 + 48);
+      }
+    }
+
+    function step() {
+      if (!started) return;
+      birdVy += 0.31;
+      birdY += birdVy;
+
+      if (birdY - 12 <= 0 || birdY + 12 >= H) {
+        running = false;
+        global.ArcadeSound.oops();
+        ctx.onFail({ summary: `Crashed after clearing ${passed}/${cfg.goal} gates` });
+        return;
+      }
+
+      for (const p of pipes) {
+        p.x -= cfg.speed;
+        const inX = 88 + 11 > p.x && 88 - 11 < p.x + p.w;
+        const hitTop = birdY - 11 < p.topH;
+        const hitBot = birdY + 11 > p.topH + cfg.gap;
+        if (inX && (hitTop || hitBot)) {
+          running = false;
+          global.ArcadeSound.boom();
+          ctx.onFail({ summary: `Bonked a gate! Cleared ${passed}/${cfg.goal}` });
+          return;
+        }
+        if (!p.scored && p.x + p.w < 88) {
+          p.scored = true;
+          passed += 1;
+          ctx.updateStat("gates", `${passed}/${cfg.goal}`);
+          global.ArcadeSound.score();
+          if (passed >= cfg.goal) {
+            running = false;
+            draw();
+            ctx.onWin({ stars: 3, summary: `Flew past all ${cfg.goal} gates!` });
+            return;
+          }
+        }
+      }
+
+      pipes = pipes.filter((p) => p.x + p.w > -20);
+      const lastX = pipes.length ? pipes[pipes.length - 1].x : 0;
+      if (lastX < W - 165) spawnPipe(W + 20);
+    }
+
+    function loop() {
+      if (!running) return;
+      step();
+      draw();
+      if (running) rafId = global.requestAnimationFrame(loop);
+    }
+
+    function onKeyDown(e) {
+      if (e.key === " " || e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+        if (!running) return;
+        e.preventDefault();
+        flap();
+      }
+    }
+
+    function stopLoop() {
+      running = false;
+      if (rafId !== null) { global.cancelAnimationFrame(rafId); rafId = null; }
+    }
+
+    function start() {
+      stopLoop();
+      birdY = H / 2;
+      birdVy = 0;
+      pipes = [];
+      puffs = [];
+      passed = 0;
+      started = false;
+      running = true;
+      container.innerHTML = "";
+      spawnPipe(W - 40);
+
+      ctx.initStats([
+        { key: "gates", label: "Gates", value: `0/${cfg.goal}` },
+        { key: "goal", label: "Target", value: String(cfg.goal) },
+      ]);
+
+      const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
+      const canvas = document.createElement("canvas");
+      canvas.className = "sn-canvas";
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.addEventListener("pointerdown", flap);
+      canvasCtx = canvas.getContext("2d");
+      if (canvasCtx && typeof canvasCtx.setTransform === "function") {
+        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      container.appendChild(canvas);
+
+      const tapBtn = document.createElement("button");
+      tapBtn.type = "button";
+      tapBtn.className = "btn btn-primary";
+      tapBtn.textContent = "FLAP (Tap / Space)";
+      tapBtn.addEventListener("pointerdown", flap);
+      container.appendChild(tapBtn);
+
+      draw();
+      if (typeof global.requestAnimationFrame === "function") {
+        rafId = global.requestAnimationFrame(loop);
+      }
+    }
+
+    global.addEventListener("keydown", onKeyDown);
+    start();
+
+    return {
+      restart: start,
+      unmount: () => {
+        stopLoop();
+        global.removeEventListener("keydown", onKeyDown);
+      },
+    };
+  }
+
+  global.ArcadeGames = global.ArcadeGames || [];
+  global.ArcadeGames.push({
+    id: "flappy-dodge",
+    title: "Flappy Dodge",
+    category: "Funny Runner",
+    group: "arcade",
+    cover: "assets/covers/flappy-dodge.svg",
+    summary: "50 responsive tap-to-flap flight levels dodging moving neon gates.",
+    levels: LEVELS,
+    mount,
+  });
+})(window);

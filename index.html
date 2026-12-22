@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARCADE</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Top Application Bar (Logo, Name, Theme preserved) -->
+      <header class="topbar">
+        <button type="button" class="brand" id="brandHome" aria-label="Arcade Home">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="12" rx="4" />
+            <path d="M6 12h4M8 10v4" stroke-linecap="round" />
+            <circle cx="15.5" cy="11" r="1" fill="currentColor" stroke="none" />
+            <circle cx="18" cy="13" r="1" fill="currentColor" stroke="none" />
+          </svg>
+          <span class="brand-name">ARCADE</span>
+        </button>
+
+        <nav class="nav-segment" aria-label="Primary Navigation">
+          <button type="button" class="seg-btn active" id="navLibraryBtn">Games</button>
+          <button type="button" class="seg-btn" id="navHistoryBtn">
+            History <span class="seg-count" id="historyBadgeCount">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <span class="mastery-pill" title="Total Cleared Levels">
+            <span class="dot"></span>
+            <span id="globalProgressText">0/700</span>
+          </span>
+          <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle Sound">
+            Sound: ON
+          </button>
+        </div>
+      </header>
+
+      <!-- LIBRARY VIEW -->
+      <main id="libraryView" class="stage">
+        <div id="heroBanner" class="resume-bar hidden"></div>
+
+        <div class="toolbar">
+          <div class="filter-row" role="tablist" aria-label="Filter games">
+            <button type="button" class="tab-pill active" data-filter="all">All (14)</button>
+            <button type="button" class="tab-pill" data-filter="favorites">★ Favorites</button>
+            <button type="button" class="tab-pill" data-filter="memory">Brain &amp; Word</button>
+            <button type="button" class="tab-pill" data-filter="logic">Logic &amp; Math</button>
+            <button type="button" class="tab-pill" data-filter="arcade">Fun &amp; Arcade</button>
+          </div>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search games..."
+            aria-label="Search games"
+          />
+        </div>
+
+        <div id="gamesGrid" class="game-grid"></div>
+      </main>
+
+      <!-- HISTORY VIEW -->
+      <main id="historyView" class="stage hidden">
+        <div class="section-bar">
+          <div>
+            <h1 class="view-title">Completed History</h1>
+            <p class="view-sub" id="historySummaryLabel"></p>
+          </div>
+          <div class="history-tools">
+            <select id="historyFilterSelect" class="history-select" aria-label="Filter history by game">
+              <option value="all">All Games</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="exportSaveBtn">
+              Export Save
+            </button>
+            <button type="button" class="btn btn-subtle-danger btn-sm" id="clearHistoryBtn">
+              Clear Log
+            </button>
+          </div>
+        </div>
+
+        <div id="historyStatsRow" class="history-kpi-row"></div>
+        <div id="masteryGrid" class="mastery-row"></div>
+        <div class="history-panel">
+          <div class="history-panel-head">
+            <span>Recent Clears</span>
+            <span class="view-sub" id="historyShownCount"></span>
+          </div>
+          <div id="historyList" class="history-scroll"></div>
+        </div>
+      </main>
+
+      <!-- ACTIVE GAMEPLAY VIEW -->
+      <main id="playView" class="stage hidden">
+        <div class="hud-bar">
+          <div class="hud-left">
+            <button type="button" class="btn btn-ghost" id="backToLibraryBtn">&larr; Games</button>
+            <div class="hud-title-block">
+              <div class="hud-title-line">
+                <h2 id="playGameTitle">Game</h2>
+                <button type="button" class="hud-level" id="playLevelBadge" title="Choose from 50 levels">
+                  LV 1/50 &#9662;
+                </button>
+              </div>
+              <p class="hud-obj" id="playObjective"></p>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div id="playStats" class="hud-stats"></div>
+            <button type="button" class="btn btn-ghost" id="tryAgainBtn" title="Restart current level (R)">
+              &#8635; Try Again
+            </button>
+            <button type="button" class="btn btn-subtle-danger" id="resetGameBtn" title="Reset progress to Level 1">
+              &#10226; Reset Lv 1
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact nearby level window + "All 50" toggle -->
+        <div class="level-bar" id="levelStrip" aria-label="Level quick navigation"></div>
+
+        <div class="viewport">
+          <div id="gameMount" class="game-mount"></div>
+
+          <!-- 50-Level Selector Modal -->
+          <div id="levelDrawer" class="modal-backdrop hidden" role="dialog" aria-label="Select Level">
+            <div class="modal-box modal-wide">
+              <div class="modal-head">
+                <h3 id="levelDrawerTitle">Select Stage (1–50)</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn">&times;</button>
+              </div>
+              <div id="levelDrawerGrid" class="drawer-grid"></div>
+            </div>
+          </div>
+
+          <!-- Result Modal (Enter triggers primary action cleanly) -->
+          <div id="resultOverlay" class="modal-backdrop hidden" role="dialog" aria-live="polite">
+            <div class="modal-box">
+              <div class="modal-stars" id="resultStars">★★★</div>
+              <h3 id="resultHeading">Level Cleared</h3>
+              <p class="modal-sub" id="resultSubtext"></p>
+              <div class="modal-actions" id="resultActions"></div>
+              <div class="modal-hint">Press <strong>Enter</strong> to continue &middot; <strong>Esc</strong> for Games</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/games/card-match.js"></script>
+    <script src="js/games/merge-numbers.js"></script>
+    <script src="js/games/sliding-puzzle.js"></script>
+    <script src="js/games/pattern-memory.js"></script>
+    <script src="js/games/minesweeper.js"></script>
+    <script src="js/games/lights-out.js"></script>
+    <script src="js/games/code-breaker.js"></script>
+    <script src="js/games/snake-arcade.js"></script>
+    <script src="js/games/whack-goblin.js"></script>
+    <script src="js/games/reaction-trap.js"></script>
+    <script src="js/games/brick-breaker.js"></script>
+    <script src="js/games/flappy-dodge.js"></script>
+    <script src="js/games/word-guess.js"></script>
+    <script src="js/games/math-sprint.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

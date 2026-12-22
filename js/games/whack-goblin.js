@@ -1,0 +1,182 @@
+(function (global) {
+  "use strict";
+
+  const LEVELS = Array.from({ length: 50 }, (_, idx) => {
+    const level = idx + 1;
+    const holes = level > 20 ? 12 : 9;
+    const cols = level > 20 ? 4 : 3;
+    const goal = Math.min(36, 8 + Math.floor(idx * 0.56));
+    const timeSec = level > 35 ? 30 : 25;
+    const spawnMs = Math.max(410, 860 - idx * 9);
+    const stayMs = Math.max(600, 1180 - idx * 11);
+    const bombRate = Math.min(0.32, 0.12 + idx * 0.004);
+    return {
+      level,
+      holes,
+      cols,
+      goal,
+      timeSec,
+      spawnMs,
+      stayMs,
+      bombRate,
+      objective: `Bonk goblins to score ${goal} pts in ${timeSec}s (dodge bombs!).`,
+    };
+  });
+
+  function mount(container, ctx, levelNum) {
+    const cfg = LEVELS[levelNum - 1] || LEVELS[0];
+    let holeStates = [];
+    let holeEls = [];
+    let score = 0;
+    let timeLeft = cfg.timeSec;
+    let running = true;
+    let spawnTimer = null;
+    let clockTimer = null;
+    const popTimers = new Set();
+
+    function stopAll() {
+      running = false;
+      if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
+      if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+      popTimers.forEach((id) => clearTimeout(id));
+      popTimers.clear();
+    }
+
+    function paintHole(idx, popLabel) {
+      const st = holeStates[idx];
+      const el = holeEls[idx];
+      const critter = el.querySelector(".wg-critter");
+      const tag = el.querySelector(".wg-pop");
+      el.classList.toggle("up", st.type !== null);
+      el.classList.toggle("bomb", st.type === "bomb");
+      el.classList.toggle("king", st.type === "king");
+
+      if (st.type === "goblin") critter.textContent = "😈";
+      else if (st.type === "king") critter.textContent = "👑";
+      else if (st.type === "bomb") critter.textContent = "💣";
+      else critter.textContent = "";
+
+      if (popLabel) {
+        tag.textContent = popLabel;
+        tag.classList.add("show");
+        const tid = setTimeout(() => {
+          popTimers.delete(tid);
+          tag.classList.remove("show");
+        }, 420);
+        popTimers.add(tid);
+      }
+    }
+
+    function spawnCritter() {
+      if (!running) return;
+      const free = [];
+      for (let i = 0; i < cfg.holes; i++) {
+        if (holeStates[i].type === null) free.push(i);
+      }
+      if (!free.length) return;
+      const idx = free[Math.floor(Math.random() * free.length)];
+      const roll = Math.random();
+      const kind = roll < cfg.bombRate ? "bomb" : roll > 0.86 ? "king" : "goblin";
+      holeStates[idx].type = kind;
+      paintHole(idx, null);
+
+      const stayId = setTimeout(() => {
+        popTimers.delete(stayId);
+        if (!running) return;
+        if (holeStates[idx].type === kind) {
+          holeStates[idx].type = null;
+          paintHole(idx, null);
+        }
+      }, cfg.stayMs);
+      popTimers.add(stayId);
+    }
+
+    function hitHole(idx) {
+      if (!running) return;
+      const kind = holeStates[idx].type;
+      if (!kind) return;
+      holeStates[idx].type = null;
+
+      if (kind === "goblin") {
+        score += 1;
+        global.ArcadeSound.bonk();
+        paintHole(idx, "+1 BONK!");
+      } else if (kind === "king") {
+        score += 3;
+        global.ArcadeSound.match();
+        paintHole(idx, "+3 KING!");
+      } else {
+        score = Math.max(0, score - 2);
+        global.ArcadeSound.oops();
+        paintHole(idx, "-2 OOF!");
+      }
+      ctx.updateStat("score", `${score}/${cfg.goal}`);
+
+      if (score >= cfg.goal) {
+        stopAll();
+        const stars = timeLeft >= Math.ceil(cfg.timeSec * 0.35) ? 3 : timeLeft >= 5 ? 2 : 1;
+        ctx.onWin({ stars, summary: `Bonked ${score} pts with ${timeLeft}s left` });
+      }
+    }
+
+    function start() {
+      stopAll();
+      score = 0;
+      timeLeft = cfg.timeSec;
+      running = true;
+      holeStates = Array.from({ length: cfg.holes }, () => ({ type: null }));
+      holeEls = [];
+      container.innerHTML = "";
+
+      ctx.initStats([
+        { key: "score", label: "Score", value: `0/${cfg.goal}` },
+        { key: "time", label: "Time", value: `${timeLeft}s` },
+      ]);
+
+      const grid = document.createElement("div");
+      grid.className = "wg-grid";
+      grid.style.setProperty("--cols", String(cfg.cols));
+      grid.style.maxWidth = `${cfg.cols * 96}px`;
+
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < cfg.holes; i++) {
+        const hole = document.createElement("button");
+        hole.type = "button";
+        hole.className = "wg-hole";
+        hole.innerHTML = `<span class="wg-pop"></span><span class="wg-critter"></span>`;
+        hole.addEventListener("pointerdown", () => hitHole(i));
+        holeEls.push(hole);
+        frag.appendChild(hole);
+      }
+      grid.appendChild(frag);
+      container.appendChild(grid);
+
+      spawnCritter();
+      spawnTimer = setInterval(spawnCritter, cfg.spawnMs);
+      clockTimer = setInterval(() => {
+        if (!running) return;
+        timeLeft -= 1;
+        ctx.updateStat("time", `${Math.max(0, timeLeft)}s`);
+        if (timeLeft <= 0) {
+          stopAll();
+          ctx.onFail({ summary: `Time's up! Scored ${score}/${cfg.goal}` });
+        }
+      }, 1000);
+    }
+
+    start();
+    return { restart: start, unmount: stopAll };
+  }
+
+  global.ArcadeGames = global.ArcadeGames || [];
+  global.ArcadeGames.push({
+    id: "whack-goblin",
+    title: "Whack-a-Goblin",
+    category: "Comedy Reflex",
+    group: "arcade",
+    cover: "assets/covers/whack-goblin.svg",
+    summary: "50 levels of chaotic burrow bonking — smash kings, dodge explosive bombs!",
+    levels: LEVELS,
+    mount,
+  });
+})(window);
