@@ -2,6 +2,10 @@
 
 Responsive browser arcade launcher built for desktop, tablet, and mobile with **14 unique games**, **50 progressive levels per game**, custom game cover artwork, synthesized WebAudio SFX, persistent level auto-resume, **Completed History**, **Try Again** vs **Reset Lv 1**, and **Enter** / keyboard shortcuts.
 
+## Live Preview
+
+Play live on GitHub Pages: https://rootsyntax-dev.github.io/Mini-Games-Hub/
+
 ## 14 Games Included (50 Levels Each)
 
 1. **Card Matching** — 3 to 15 pairs, combo streaks, and 1s emergency peek.
