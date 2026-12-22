@@ -39,6 +39,7 @@
     let minesPlaced = false;
     let flagMode = false;
     let finished = false;
+    let paused = false;
     let revealedSafe = 0;
     let flagsUsed = 0;
     let seconds = 0;
@@ -96,6 +97,7 @@
       }
       minesPlaced = true;
       tickId = setInterval(() => {
+        if (paused) return;
         seconds += 1;
         ctx.updateStat("time", `${seconds}s`);
       }, 1000);
@@ -232,7 +234,12 @@
     }
 
     start();
-    return { restart: start, unmount: stopTimer };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: stopTimer,
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

@@ -27,6 +27,7 @@
     let passed = 0;
     let started = false;
     let running = true;
+    let paused = false;
     let rafId = null;
 
     function spawnPipe(xPos) {
@@ -145,7 +146,7 @@
 
     function loop() {
       if (!running) return;
-      step();
+      if (!paused) step();
       draw();
       if (running) rafId = global.requestAnimationFrame(loop);
     }
@@ -172,6 +173,7 @@
       passed = 0;
       started = false;
       running = true;
+      paused = false;
       container.innerHTML = "";
       spawnPipe(W - 40);
 
@@ -210,6 +212,8 @@
 
     return {
       restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", onKeyDown);

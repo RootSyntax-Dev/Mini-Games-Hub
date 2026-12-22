@@ -73,6 +73,10 @@
     let solved = 0;
     let currentQ = null;
     let running = true;
+    let paused = false;
+    let inputLocked = false;
+    let lockTimer = null;
+    let pausedRemainingMs = null;
     let fuseStart = 0;
     let fuseRaf = null;
     let eqEl = null;
@@ -82,6 +86,7 @@
     function stopFuse() {
       running = false;
       if (fuseRaf !== null) { global.cancelAnimationFrame(fuseRaf); fuseRaf = null; }
+      if (lockTimer !== null) { clearTimeout(lockTimer); lockTimer = null; }
     }
 
     function nextProblem() {
@@ -97,7 +102,10 @@
     }
 
     function pickAnswer(valStr) {
-      if (!running || !currentQ) return;
+      if (!running || paused || inputLocked || !currentQ) return;
+      inputLocked = true;
+      lockTimer = setTimeout(() => { inputLocked = false; lockTimer = null; }, 95);
+
       const chosen = Number(valStr);
       if (chosen === currentQ.ans) {
         solved += 1;
@@ -105,7 +113,7 @@
         ctx.updateStat("solved", `${solved}/${cfg.goal}`);
         if (solved >= cfg.goal) {
           stopFuse();
-          ctx.onWin({ stars: 3, summary: `Solved ${cfg.goal} equations under pressure` });
+          ctx.onWin({ stars: 3, summary: `Solved ${cfg.goal} equations cleanly` });
         } else {
           nextProblem();
         }
@@ -116,10 +124,27 @@
       }
     }
 
+    function tickFuse() {
+      if (!running || paused) return;
+      const elapsed = Date.now() - fuseStart;
+      const pct = Math.max(0, 100 - (elapsed / cfg.fuseMs) * 100);
+      if (fuseFill) fuseFill.style.width = `${pct}%`;
+      if (elapsed >= cfg.fuseMs) {
+        stopFuse();
+        global.ArcadeSound.oops();
+        ctx.onFail({ summary: `Timed out at ${solved}/${cfg.goal} solved` });
+        return;
+      }
+      fuseRaf = global.requestAnimationFrame(tickFuse);
+    }
+
     function start() {
       stopFuse();
       solved = 0;
       running = true;
+      paused = false;
+      inputLocked = false;
+      pausedRemainingMs = null;
       choiceBtns = [];
       container.innerHTML = "";
 
@@ -160,26 +185,29 @@
       container.appendChild(wrap);
 
       nextProblem();
-      function tickFuse() {
-        if (!running) return;
-        const elapsed = Date.now() - fuseStart;
-        const pct = Math.max(0, 100 - (elapsed / cfg.fuseMs) * 100);
-        if (fuseFill) fuseFill.style.width = `${pct}%`;
-        if (elapsed >= cfg.fuseMs) {
-          stopFuse();
-          global.ArcadeSound.oops();
-          ctx.onFail({ summary: `Timed out at ${solved}/${cfg.goal} solved` });
-          return;
-        }
+      if (typeof global.requestAnimationFrame === "function") {
         fuseRaf = global.requestAnimationFrame(tickFuse);
       }
+    }
+
+    function pause() {
+      if (!running || paused) return;
+      paused = true;
+      pausedRemainingMs = Math.max(0, cfg.fuseMs - (Date.now() - fuseStart));
+      if (fuseRaf !== null) { global.cancelAnimationFrame(fuseRaf); fuseRaf = null; }
+    }
+
+    function resume() {
+      if (!running || !paused) return;
+      paused = false;
+      fuseStart = Date.now() - (cfg.fuseMs - (pausedRemainingMs || cfg.fuseMs));
       if (typeof global.requestAnimationFrame === "function") {
         fuseRaf = global.requestAnimationFrame(tickFuse);
       }
     }
 
     function onKeyDown(e) {
-      if (!running) return;
+      if (!running || paused) return;
       const n = Number(e.key);
       if (n >= 1 && n <= 4 && choiceBtns[n - 1]) {
         e.preventDefault();
@@ -191,6 +219,8 @@
     start();
     return {
       restart: start,
+      pause,
+      resume,
       unmount: () => {
         stopFuse();
         global.removeEventListener("keydown", onKeyDown);

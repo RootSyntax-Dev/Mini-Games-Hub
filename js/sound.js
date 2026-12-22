@@ -2,18 +2,26 @@
   "use strict";
 
   let audioCtx = null;
-  let masterGain = null;
+  let sfxGain = null;
+  let musicGain = null;
+  let musicTimer = null;
+  let musicStep = 0;
 
-  function ensureAudio() {
-    if (!global.ArcadeStorage || !global.ArcadeStorage.isSoundEnabled()) return null;
+  const PENTATONIC = [220, 261.63, 293.66, 329.63, 392.0, 440];
+
+  function getCtx() {
     const Ctx = global.AudioContext || global.webkitAudioContext;
     if (!Ctx) return null;
     if (!audioCtx) {
       try {
         audioCtx = new Ctx();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.7;
-        masterGain.connect(audioCtx.destination);
+        sfxGain = audioCtx.createGain();
+        sfxGain.gain.value = 0.72;
+        sfxGain.connect(audioCtx.destination);
+
+        musicGain = audioCtx.createGain();
+        musicGain.gain.value = 0.14;
+        musicGain.connect(audioCtx.destination);
       } catch (_) {
         return null;
       }
@@ -24,10 +32,50 @@
     return audioCtx;
   }
 
-  // Unlock AudioContext immediately on the first user interaction
-  function bindAutoUnlock() {
+  function ensureSfx() {
+    if (!global.ArcadeStorage || !global.ArcadeStorage.isSoundEnabled()) return null;
+    return getCtx();
+  }
+
+  function playMusicPulse() {
+    if (!global.ArcadeStorage || !global.ArcadeStorage.isMusicEnabled()) return;
+    if (global.document && global.document.hidden) return;
+    const ctx = getCtx();
+    if (!ctx || !musicGain) return;
+    try {
+      const freq = PENTATONIC[musicStep % PENTATONIC.length];
+      musicStep += 1 + (musicStep % 3 === 0 ? 1 : 0);
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      env.gain.setValueAtTime(0.001, now);
+      env.gain.linearRampToValueAtTime(0.18, now + 0.18);
+      env.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+      osc.connect(env);
+      env.connect(musicGain);
+      osc.start(now);
+      osc.stop(now + 0.95);
+    } catch (_) {}
+  }
+
+  function syncMusicState() {
+    const enabled = global.ArcadeStorage && global.ArcadeStorage.isMusicEnabled();
+    if (enabled && musicTimer === null) {
+      musicTimer = setInterval(playMusicPulse, 950);
+    } else if (!enabled && musicTimer !== null) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function bindLifecycle() {
     const unlock = () => {
-      ensureAudio();
+      if (global.ArcadeStorage && (global.ArcadeStorage.isSoundEnabled() || global.ArcadeStorage.isMusicEnabled())) {
+        getCtx();
+      }
+      syncMusicState();
     };
     ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
       global.addEventListener(evt, unlock, { passive: true });
@@ -35,8 +83,8 @@
   }
 
   function tone(freq, durationSec = 0.08, type = "sine", vol = 0.16, slideTo = null, delaySec = 0) {
-    const ctx = ensureAudio();
-    if (!ctx || !masterGain) return;
+    const ctx = ensureSfx();
+    if (!ctx || !sfxGain) return;
     try {
       const now = ctx.currentTime + delaySec;
       const osc = ctx.createOscillator();
@@ -50,17 +98,16 @@
       gain.gain.linearRampToValueAtTime(vol, now + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
       osc.connect(gain);
-      gain.connect(masterGain);
+      gain.connect(sfxGain);
       osc.start(now);
       osc.stop(now + durationSec + 0.02);
-    } catch (_) {
-      // Ignore WebAudio failures in restricted/headless contexts
-    }
+    } catch (_) {}
   }
 
-  bindAutoUnlock();
+  bindLifecycle();
 
   global.ArcadeSound = {
+    syncMusicState,
     ui: () => tone(520, 0.045, "triangle", 0.1, 440),
     click: () => tone(620, 0.055, "triangle", 0.12, 480),
     flip: () => tone(340, 0.07, "sine", 0.13, 620),
@@ -103,6 +150,11 @@
     fail: () => {
       [349.2, 311.1, 277.2, 220].forEach((f, i) => {
         tone(f, 0.17, "sawtooth", 0.11, null, i * 0.11);
+      });
+    },
+    levelUp: () => {
+      [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+        tone(f, 0.18, "triangle", 0.16, null, i * 0.07);
       });
     },
   };

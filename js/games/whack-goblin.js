@@ -30,16 +30,21 @@
     let score = 0;
     let timeLeft = cfg.timeSec;
     let running = true;
+    let paused = false;
     let spawnTimer = null;
     let clockTimer = null;
     const popTimers = new Set();
 
-    function stopAll() {
-      running = false;
+    function clearTimers() {
       if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
       popTimers.forEach((id) => clearTimeout(id));
       popTimers.clear();
+    }
+
+    function stopAll() {
+      running = false;
+      clearTimers();
     }
 
     function paintHole(idx, popLabel) {
@@ -92,7 +97,7 @@
     }
 
     function hitHole(idx) {
-      if (!running) return;
+      if (!running || paused) return;
       const kind = holeStates[idx].type;
       if (!kind) return;
       holeStates[idx].type = null;
@@ -119,11 +124,26 @@
       }
     }
 
+    function beginLoops() {
+      clearTimers();
+      spawnTimer = setInterval(() => { if (!paused) spawnCritter(); }, cfg.spawnMs);
+      clockTimer = setInterval(() => {
+        if (!running || paused) return;
+        timeLeft -= 1;
+        ctx.updateStat("time", `${Math.max(0, timeLeft)}s`);
+        if (timeLeft <= 0) {
+          stopAll();
+          ctx.onFail({ summary: `Time's up! Scored ${score}/${cfg.goal}` });
+        }
+      }, 1000);
+    }
+
     function start() {
       stopAll();
       score = 0;
       timeLeft = cfg.timeSec;
       running = true;
+      paused = false;
       holeStates = Array.from({ length: cfg.holes }, () => ({ type: null }));
       holeEls = [];
       container.innerHTML = "";
@@ -152,20 +172,16 @@
       container.appendChild(grid);
 
       spawnCritter();
-      spawnTimer = setInterval(spawnCritter, cfg.spawnMs);
-      clockTimer = setInterval(() => {
-        if (!running) return;
-        timeLeft -= 1;
-        ctx.updateStat("time", `${Math.max(0, timeLeft)}s`);
-        if (timeLeft <= 0) {
-          stopAll();
-          ctx.onFail({ summary: `Time's up! Scored ${score}/${cfg.goal}` });
-        }
-      }, 1000);
+      beginLoops();
     }
 
     start();
-    return { restart: start, unmount: stopAll };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: stopAll,
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

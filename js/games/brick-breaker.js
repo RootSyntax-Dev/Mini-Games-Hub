@@ -279,6 +279,8 @@
 
     return {
       restart: start,
+      pause: () => { if (running) paused = true; },
+      resume: () => { if (running) paused = false; },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", downFn);

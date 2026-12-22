@@ -352,6 +352,8 @@
 
     return {
       restart: start,
+      pause: () => { if (running && !awaitingStart && !paused) togglePause(); },
+      resume: () => { if (running && paused) togglePause(); },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", onKeyDown);
