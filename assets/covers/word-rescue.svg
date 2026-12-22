@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#14182a"/><stop offset="100%" stop-color="#2a0e1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#22c55e" stop-opacity="0.16"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,136) skewX(-12) rotate(-5)">
+    <rect x="-176" y="-88" width="352" height="176" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-176" y="-88" width="352" height="176" rx="16" fill="#0e1422" stroke="#e11d48" stroke-width="2.5"/>
+    <!-- Masked Secret Letter Slots -->
+    <g font-family="system-ui,sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#ffffff">
+      <rect x="-152" y="-56" width="46" height="54" rx="8" fill="#14532d" stroke="#22c55e"/><text x="-129" y="-19">G</text>
+      <rect x="-98" y="-56" width="46" height="54" rx="8" fill="#14532d" stroke="#22c55e"/><text x="-75" y="-19">A</text>
+      <rect x="-44" y="-56" width="46" height="54" rx="8" fill="#1e293b" stroke="#475569"/><text x="-21" y="-19" fill="#94a3b8">_</text>
+      <rect x="10" y="-56" width="46" height="54" rx="8" fill="#14532d" stroke="#22c55e"/><text x="33" y="-19">A</text>
+      <rect x="64" y="-56" width="46" height="54" rx="8" fill="#1e293b" stroke="#475569"/><text x="87" y="-19" fill="#94a3b8">_</text>
+      <rect x="118" y="-56" width="46" height="54" rx="8" fill="#14532d" stroke="#22c55e"/><text x="141" y="-19">Y</text>
+    </g>
+    <!-- Shield Integrity Meter -->
+    <g stroke-width="7" stroke-linecap="round">
+      <line x1="-130" y1="36" x2="-82" y2="36" stroke="#22c55e"/>
+      <line x1="-70" y1="36" x2="-22" y2="36" stroke="#22c55e"/>
+      <line x1="-10" y1="36" x2="38" y2="36" stroke="#22c55e"/>
+      <line x1="50" y1="36" x2="98" y2="36" stroke="#e11d48"/>
+      <line x1="110" y1="36" x2="150" y2="36" stroke="#e11d48"/>
+    </g>
+  </g>
+</svg>

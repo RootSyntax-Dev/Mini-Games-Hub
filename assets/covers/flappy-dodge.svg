@@ -1,45 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#070d14"/>
-      <stop offset="55%" stop-color="#0f1c26"/>
-      <stop offset="100%" stop-color="#1e1120"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070e18"/><stop offset="55%" stop-color="#0f2030"/><stop offset="100%" stop-color="#221020"/>
     </linearGradient>
-    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#16a34a"/>
-      <stop offset="45%" stop-color="#4ade80"/>
-      <stop offset="100%" stop-color="#15803d"/>
+    <linearGradient id="pipe3d" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#14532d"/><stop offset="30%" stop-color="#4ade80"/><stop offset="70%" stop-color="#16a34a"/><stop offset="100%" stop-color="#052e16"/>
     </linearGradient>
-    <radialGradient id="glow" cx="165" cy="92" r="130" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#facc15" stop-opacity="0.22"/>
-      <stop offset="60%" stop-color="#e11d48" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#070d14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="195" cy="128" r="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.26"/><stop offset="60%" stop-color="#e11d48" stop-opacity="0.16"/><stop offset="100%" stop-color="#070e18" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <!-- Parallax stars/horizon -->
-  <g fill="#e2e8f0" opacity="0.55">
-    <circle cx="48" cy="34" r="1.5"/><circle cx="114" cy="24" r="1.2"/><circle cx="290" cy="32" r="1.8"/><circle cx="352" cy="54" r="1.2"/>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Horizon skyline silhouettes + Neon Floor -->
+  <path d="M0 232H480" stroke="#e11d48" stroke-width="3"/>
+  <rect x="0" y="232" width="480" height="38" fill="#090f19"/>
+  <g fill="#0e1a29" opacity="0.7">
+    <rect x="20" y="160" width="42" height="72"/><rect x="74" y="140" width="54" height="92"/>
+    <rect x="348" y="150" width="48" height="82"/><rect x="410" y="128" width="52" height="104"/>
   </g>
-  <rect x="0" y="156" width="400" height="24" fill="#0b121c"/>
-  <path d="M0 156H400" stroke="#e11d48" stroke-width="2" opacity="0.7"/>
-  <!-- Neon Pipes -->
-  <rect x="210" y="0" width="42" height="48" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
-  <rect x="204" y="42" width="54" height="14" rx="4" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
-  <rect x="210" y="114" width="42" height="42" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
-  <rect x="204" y="106" width="54" height="14" rx="4" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
-  <rect x="314" y="0" width="40" height="64" fill="url(#pipe)" opacity="0.7"/>
-  <rect x="314" y="124" width="40" height="32" fill="url(#pipe)" opacity="0.7"/>
-  <!-- Motion flight arc -->
-  <path d="M62 112Q106 80 152 84T232 82" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.65"/>
-  <!-- Neon Cyber Bird -->
-  <g transform="translate(152,82) rotate(-10)">
-    <ellipse cx="0" cy="0" rx="22" ry="16" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
-    <ellipse cx="-6" cy="2" rx="11" ry="7" fill="#fef08a"/>
-    <circle cx="9" cy="-5" r="5" fill="#fff"/>
-    <circle cx="11" cy="-5" r="2.2" fill="#090c14"/>
-    <polygon points="18,-2 30,3 18,8" fill="#e11d48" stroke="#fda4af" stroke-width="1"/>
+  <!-- Background Pipe pair -->
+  <rect x="382" y="0" width="52" height="95" fill="url(#pipe3d)" opacity="0.6"/>
+  <rect x="376" y="84" width="64" height="18" rx="4" fill="url(#pipe3d)" opacity="0.7"/>
+  <rect x="382" y="175" width="52" height="57" fill="url(#pipe3d)" opacity="0.6"/>
+  <rect x="376" y="168" width="64" height="18" rx="4" fill="url(#pipe3d)" opacity="0.7"/>
+  <!-- Foreground 3D Glowing Pipes -->
+  <rect x="260" y="0" width="58" height="74" fill="url(#pipe3d)" stroke="#86efac" stroke-width="1"/>
+  <rect x="252" y="64" width="74" height="22" rx="5" fill="url(#pipe3d)" stroke="#bbf7d0" stroke-width="1.5"/>
+  <rect x="260" y="168" width="58" height="64" fill="url(#pipe3d)" stroke="#86efac" stroke-width="1"/>
+  <rect x="252" y="158" width="74" height="22" rx="5" fill="url(#pipe3d)" stroke="#bbf7d0" stroke-width="1.5"/>
+  <!-- Dynamic Flight Boost Arc -->
+  <path d="M52 162Q114 106 184 120T290 124" stroke="#38bdf8" stroke-width="5" stroke-dasharray="8 6" stroke-linecap="round" opacity="0.7"/>
+  <!-- 3D Cyber Bird with Wing & Rim Highlight -->
+  <g transform="translate(184,122) rotate(-12)">
+    <ellipse cx="0" cy="4" rx="34" ry="24" fill="#92400e"/>
+    <ellipse cx="0" cy="0" rx="32" ry="23" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
+    <ellipse cx="-10" cy="4" rx="16" ry="10" fill="#fef08a"/>
+    <circle cx="13" cy="-7" r="7.5" fill="#ffffff"/>
+    <circle cx="16" cy="-7" r="3.5" fill="#090c14"/>
+    <polygon points="26,-3 44,4 26,11" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
   </g>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

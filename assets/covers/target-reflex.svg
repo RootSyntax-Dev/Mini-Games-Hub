@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="60%" stop-color="#14182a"/><stop offset="100%" stop-color="#2a0e1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.2"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Flanking shrinking targets -->
+  <circle cx="96" cy="96" r="34" stroke="#38bdf8" stroke-width="3" opacity="0.55"/>
+  <circle cx="96" cy="96" r="18" fill="#38bdf8"/>
+  <circle cx="386" cy="182" r="28" stroke="#22c55e" stroke-width="3" opacity="0.6"/>
+  <circle cx="386" cy="182" r="14" fill="#22c55e"/>
+  <!-- Hero Bullseye Centerpiece -->
+  <circle cx="240" cy="135" r="78" stroke="#38bdf8" stroke-width="4" opacity="0.8"/>
+  <circle cx="240" cy="135" r="54" fill="#e11d48" stroke="#fecdd3" stroke-width="3"/>
+  <circle cx="240" cy="135" r="28" fill="#ffffff"/>
+  <circle cx="240" cy="135" r="11" fill="#e11d48"/>
+  <!-- Crosshair ticks -->
+  <g stroke="#f8fafc" stroke-width="3" stroke-linecap="round">
+    <line x1="240" y1="36" x2="240" y2="56"/><line x1="240" y1="214" x2="240" y2="234"/>
+    <line x1="142" y1="135" x2="162" y2="135"/><line x1="318" y1="135" x2="338" y2="135"/>
+  </g>
+</svg>

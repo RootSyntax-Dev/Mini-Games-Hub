@@ -8,8 +8,8 @@
   const PATTERNS = ["solid", "checker", "pyramid", "tunnel", "fortress"];
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const rows = Math.min(6, 3 + Math.floor(idx / 12));
-    const cols = Math.min(8, 5 + Math.floor(idx / 14));
+    const rows = Math.min(7, 4 + Math.floor(idx / 14));
+    const cols = Math.min(9, 6 + Math.floor(idx / 18));
     const speed = Number((2.9 + idx * 0.04).toFixed(2));
     const paddleW = Math.max(58, 88 - Math.floor(idx * 0.55));
     const pattern = PATTERNS[idx % PATTERNS.length];
@@ -257,6 +257,9 @@
             spawnParticles(b.x + b.w / 2, b.y + b.h / 2, b.color);
             global.ArcadeSound.bounce(combo);
             ctx.updateStat("bricks", `${broken}/${bricks.length}`);
+            if (typeof ctx.updateProgress === "function") {
+              ctx.updateProgress(broken / bricks.length, `${broken} / ${bricks.length} Bricks`);
+            }
             if (broken >= bricks.length) {
               running = false;
               draw();

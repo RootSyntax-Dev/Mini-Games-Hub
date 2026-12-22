@@ -5,7 +5,7 @@
   const H = 300;
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const goal = Math.min(25, 4 + Math.floor(idx * 0.42));
+    const goal = Math.min(40, 12 + Math.floor(idx * 0.58));
     const speed = Number((2.0 + idx * 0.036).toFixed(2));
     const gap = Math.max(76, 118 - Math.floor(idx * 0.85));
     return {
@@ -155,6 +155,9 @@
           p.scored = true;
           passed += 1;
           ctx.updateStat("gates", `${passed}/${cfg.goal}`);
+          if (typeof ctx.updateProgress === "function") {
+            ctx.updateProgress(passed / cfg.goal, `${passed} / ${cfg.goal} Gates`);
+          }
           global.ArcadeSound.score();
           if (passed >= cfg.goal) {
             running = false;

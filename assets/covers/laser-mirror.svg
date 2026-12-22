@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="60%" stop-color="#13182a"/><stop offset="100%" stop-color="#290d1b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.18"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-15) rotate(-6)">
+    <rect x="-156" y="-90" width="312" height="180" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-156" y="-90" width="312" height="180" rx="16" fill="#0d121f" stroke="#2c354a" stroke-width="2.5"/>
+    <!-- Crimson Laser Bounce Beam -->
+    <polyline points="-118,-48 16,-48 16,42 114,42" stroke="#e11d48" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/>
+    <polyline points="-118,-48 16,-48 16,42 114,42" stroke="#fff1f2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Emitter -->
+    <rect x="-138" y="-66" width="34" height="34" rx="8" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+    <!-- 45-degree Mirrors -->
+    <line x1="-2" y1="-64" x2="34" y2="-30" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+    <line x1="-2" y1="24" x2="34" y2="58" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+    <!-- Hit Target Crystal -->
+    <polygon points="116,14 140,42 116,70 92,42" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
+  </g>
+</svg>

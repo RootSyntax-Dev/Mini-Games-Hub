@@ -5,13 +5,11 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    let pairs = 3, cols = 3;
+    let pairs = 6, cols = 4;
     if (level > 40) { pairs = 15; cols = 5; }
     else if (level > 30) { pairs = 12; cols = 4; }
     else if (level > 20) { pairs = 10; cols = 5; }
     else if (level > 12) { pairs = 8; cols = 4; }
-    else if (level > 5) { pairs = 6; cols = 4; }
-    else if (level > 2) { pairs = 4; cols = 4; }
 
     const par = Math.max(pairs + 1, Math.round(pairs * 1.55) - Math.floor((level % 8) / 3));
     const previewMs = level <= 12 ? 1050 : level <= 25 ? 750 : level <= 38 ? 500 : 0;
@@ -123,6 +121,9 @@
         flipped = [];
         ctx.updateStat("pairs", `${matchedPairs}/${cfg.pairs}`);
         ctx.updateStat("streak", `x${streak}`);
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(matchedPairs / cfg.pairs, `${matchedPairs} / ${cfg.pairs} Pairs`);
+        }
         global.ArcadeSound.match();
 
         if (matchedPairs === cfg.pairs) {

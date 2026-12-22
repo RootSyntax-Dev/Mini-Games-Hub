@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#141826"/><stop offset="100%" stop-color="#280f1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.2"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-16) rotate(-7)">
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#182032" stroke="#eab308" stroke-width="2.5"/>
+    <g fill="#0c1018">
+      <rect x="-130" y="-82" width="64" height="54"/><rect x="-2" y="-82" width="64" height="54"/>
+      <rect x="-66" y="-28" width="64" height="54"/><rect x="62" y="-28" width="64" height="54"/>
+      <rect x="-130" y="26" width="64" height="54"/><rect x="-2" y="26" width="64" height="54"/>
+    </g>
+    <!-- Checkmate Threat Arrow + King & Queen Glyphs -->
+    <line x1="-98" y1="54" x2="94" y2="-54" stroke="#e11d48" stroke-width="6" stroke-dasharray="8 5" stroke-linecap="round"/>
+    <text x="94" y="-38" fill="#fb7185" font-family="serif" font-size="48" text-anchor="middle">♚</text>
+    <text x="-98" y="70" fill="#f8fafc" font-family="serif" font-size="52" text-anchor="middle">♕</text>
+    <text x="30" y="70" fill="#facc15" font-family="serif" font-size="44" text-anchor="middle">♘</text>
+  </g>
+</svg>

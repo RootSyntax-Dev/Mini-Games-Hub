@@ -1,36 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="100%" stop-color="#191624"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#141826"/><stop offset="100%" stop-color="#290f1e"/>
     </linearGradient>
-    <radialGradient id="glow" cx="200" cy="76" r="140" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.1"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="240" cy="115" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.16"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <!-- Equation Banner -->
-  <rect x="66" y="24" width="268" height="62" rx="12" fill="#0d111a" stroke="#e11d48" stroke-width="2"/>
-  <text x="200" y="64" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="28" text-anchor="middle">12 &times; 8 + 4 = ?</text>
-  <!-- Fuse bar -->
-  <rect x="86" y="96" width="228" height="7" rx="3.5" fill="#1e293b"/>
-  <rect x="86" y="96" width="164" height="7" rx="3.5" fill="#e11d48"/>
-  <!-- 4 Answer Pills -->
-  <g font-family="system-ui,sans-serif" font-weight="800" font-size="18" text-anchor="middle">
-    <rect x="66" y="114" width="60" height="40" rx="9" fill="#131926" stroke="#2c354a" stroke-width="1.5"/>
-    <text x="96" y="140" fill="#cbd5e1">96</text>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Tilted 3D Equation Display + Buttons -->
+  <g transform="translate(240,136) skewX(-10) rotate(-4)">
+    <rect x="-184" y="-88" width="368" height="84" rx="16" fill="#03050a" opacity="0.72" transform="translate(8,14)"/>
+    <rect x="-184" y="-92" width="368" height="84" rx="16" fill="#0e1420" stroke="#e11d48" stroke-width="2.5"/>
+    <text x="0" y="-38" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="38" text-anchor="middle">12 &times; 8 + 4 = ?</text>
+    <!-- Fuse Bar -->
+    <rect x="-152" y="6" width="304" height="10" rx="5" fill="#1e293b"/>
+    <rect x="-152" y="6" width="224" height="10" rx="5" fill="#e11d48"/>
+    <!-- 3D Extruded Answer Keys -->
+    <g font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle">
+      <rect x="-184" y="34" width="80" height="58" rx="12" fill="#1e293b" transform="translate(0,6)"/>
+      <rect x="-184" y="34" width="80" height="58" rx="12" fill="#334155"/><text x="-144" y="72" fill="#cbd5e1">96</text>
 
-    <rect x="135" y="114" width="60" height="40" rx="9" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
-    <text x="165" y="140" fill="#ffffff">100</text>
+      <rect x="-88" y="30" width="80" height="58" rx="12" fill="#14532d" transform="translate(0,7)"/>
+      <rect x="-88" y="28" width="80" height="58" rx="12" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/><text x="-48" y="66" fill="#ffffff">100</text>
 
-    <rect x="205" y="114" width="60" height="40" rx="9" fill="#131926" stroke="#2c354a" stroke-width="1.5"/>
-    <text x="235" y="140" fill="#cbd5e1">104</text>
+      <rect x="8" y="34" width="80" height="58" rx="12" fill="#1e293b" transform="translate(0,6)"/>
+      <rect x="8" y="34" width="80" height="58" rx="12" fill="#334155"/><text x="48" y="72" fill="#cbd5e1">104</text>
 
-    <rect x="274" y="114" width="60" height="40" rx="9" fill="#131926" stroke="#2c354a" stroke-width="1.5"/>
-    <text x="304" y="140" fill="#cbd5e1">92</text>
+      <rect x="104" y="34" width="80" height="58" rx="12" fill="#1e293b" transform="translate(0,6)"/>
+      <rect x="104" y="34" width="80" height="58" rx="12" fill="#334155"/><text x="144" y="72" fill="#cbd5e1">92</text>
+    </g>
   </g>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

@@ -4,14 +4,13 @@
   const SIZE = 4;
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    let target = 64, parMoves = 45;
+    let target = 128, parMoves = 75;
     if (level > 44) { target = 4096; parMoves = 1550 - (level - 45) * 40; }
     else if (level > 36) { target = 2048; parMoves = 950 - (level - 37) * 30; }
     else if (level > 28) { target = 1024; parMoves = 520 - (level - 29) * 14; }
     else if (level > 19) { target = 512; parMoves = 290 - (level - 20) * 8; }
     else if (level > 11) { target = 256; parMoves = 160 - (level - 12) * 5; }
-    else if (level > 5) { target = 128; parMoves = 90 - (level - 6) * 4; }
-    else { target = 64; parMoves = 55 - idx * 3; }
+    else { target = 128; parMoves = 95 - idx * 3; }
 
     const starterBonus = level >= 18 && level % 3 === 0 ? 4 : 0;
     return {
@@ -110,9 +109,12 @@
       const best = maxTile();
       ctx.updateStat("score", String(score));
       ctx.updateStat("bestTile", `${best}/${cfg.target}`);
+      const ratio = Math.min(1, Math.log2(Math.max(2, best)) / Math.log2(cfg.target));
       if (progBar) {
-        const pct = Math.min(100, Math.round((Math.log2(Math.max(2, best)) / Math.log2(cfg.target)) * 100));
-        progBar.style.width = `${pct}%`;
+        progBar.style.width = `${Math.round(ratio * 100)}%`;
+      }
+      if (typeof ctx.updateProgress === "function") {
+        ctx.updateProgress(ratio, `Max ${best} / ${cfg.target}`);
       }
       if (undoBtn) undoBtn.disabled = !prevSnapshot || finished;
     }
@@ -318,7 +320,7 @@
     id: "merge-numbers",
     title: "2048 Merge",
     category: "Math Merge",
-    group: "logic",
+    group: "puzzle",
     cover: "assets/covers/merge-numbers.svg",
     summary: "50 stages scaling from 64 up to 4096 with Undo, swipe & merge bursts.",
     levels: LEVELS,

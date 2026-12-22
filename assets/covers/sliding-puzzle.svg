@@ -1,40 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="100%" stop-color="#171b28"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#141a2b"/><stop offset="100%" stop-color="#26101e"/>
     </linearGradient>
-    <radialGradient id="glow" cx="200" cy="90" r="140" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#e11d48" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="240" cy="135" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.26"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.18"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <rect x="128" y="18" width="144" height="144" rx="14" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
-  <g font-family="system-ui,sans-serif" font-weight="900" font-size="18" text-anchor="middle">
-    <rect x="139" y="29" width="38" height="38" rx="7" fill="#142622" stroke="#22c55e" stroke-width="1.5"/>
-    <text x="158" y="54" fill="#86efac">1</text>
-    <rect x="181" y="29" width="38" height="38" rx="7" fill="#142622" stroke="#22c55e" stroke-width="1.5"/>
-    <text x="200" y="54" fill="#86efac">2</text>
-    <rect x="223" y="29" width="38" height="38" rx="7" fill="#142622" stroke="#22c55e" stroke-width="1.5"/>
-    <text x="242" y="54" fill="#86efac">3</text>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Isometric 3D Puzzle Board -->
+  <g transform="translate(240,142) skewX(-16) rotate(-7)">
+    <rect x="-126" y="-96" width="252" height="196" rx="18" fill="#03050a" opacity="0.72" transform="translate(12,18)"/>
+    <rect x="-126" y="-96" width="252" height="196" rx="18" fill="#0f1522" stroke="#2c354a" stroke-width="2.5"/>
+    <g font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle">
+      <!-- Locked emerald tiles -->
+      <rect x="-110" y="-82" width="68" height="54" rx="9" fill="#14532d" transform="translate(0,5)"/>
+      <rect x="-110" y="-82" width="68" height="54" rx="9" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="-76" y="-47" fill="#dcfce7">1</text>
 
-    <rect x="139" y="71" width="38" height="38" rx="7" fill="#142622" stroke="#22c55e" stroke-width="1.5"/>
-    <text x="158" y="96" fill="#86efac">4</text>
-    <rect x="181" y="71" width="38" height="38" rx="7" fill="#1c2536" stroke="#3b4963"/>
-    <text x="200" y="96" fill="#f1f5f9">5</text>
-    <rect x="223" y="71" width="38" height="38" rx="7" fill="#1c2536" stroke="#3b4963"/>
-    <text x="242" y="96" fill="#f1f5f9">6</text>
+      <rect x="-34" y="-82" width="68" height="54" rx="9" fill="#14532d" transform="translate(0,5)"/>
+      <rect x="-34" y="-82" width="68" height="54" rx="9" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="0" y="-47" fill="#dcfce7">2</text>
 
-    <rect x="139" y="113" width="38" height="38" rx="7" fill="#1c2536" stroke="#3b4963"/>
-    <text x="158" y="138" fill="#f1f5f9">7</text>
-    <rect x="181" y="113" width="38" height="38" rx="7" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
-    <text x="200" y="138" fill="#ffffff">8</text>
-    <!-- Empty slide slot with arrow -->
-    <rect x="223" y="113" width="38" height="38" rx="7" fill="#090b10" stroke="#e11d48" stroke-dasharray="4 3" stroke-width="1.5"/>
-    <path d="M233 132H249M244 127L250 132L244 137" stroke="#fb7185" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="42" y="-82" width="68" height="54" rx="9" fill="#14532d" transform="translate(0,5)"/>
+      <rect x="42" y="-82" width="68" height="54" rx="9" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="76" y="-47" fill="#dcfce7">3</text>
+
+      <!-- Row 2 -->
+      <rect x="-110" y="-20" width="68" height="54" rx="9" fill="#14532d" transform="translate(0,5)"/>
+      <rect x="-110" y="-20" width="68" height="54" rx="9" fill="#166534" stroke="#22c55e" stroke-width="1.5"/>
+      <text x="-76" y="15" fill="#dcfce7">4</text>
+
+      <rect x="-34" y="-20" width="68" height="54" rx="9" fill="#1e293b" transform="translate(0,5)"/>
+      <rect x="-34" y="-20" width="68" height="54" rx="9" fill="#334155" stroke="#475569"/>
+      <text x="0" y="15" fill="#f1f5f9">5</text>
+
+      <rect x="42" y="-20" width="68" height="54" rx="9" fill="#1e293b" transform="translate(0,5)"/>
+      <rect x="42" y="-20" width="68" height="54" rx="9" fill="#334155" stroke="#475569"/>
+      <text x="76" y="15" fill="#f1f5f9">6</text>
+
+      <!-- Row 3 with Raised Hero Sliding Tile 8 -->
+      <rect x="-110" y="42" width="68" height="54" rx="9" fill="#1e293b" transform="translate(0,5)"/>
+      <rect x="-110" y="42" width="68" height="54" rx="9" fill="#334155" stroke="#475569"/>
+      <text x="-76" y="77" fill="#f1f5f9">7</text>
+
+      <!-- Sliding 8 tile -->
+      <rect x="-16" y="40" width="68" height="54" rx="9" fill="#881337" transform="translate(0,6)"/>
+      <rect x="-16" y="37" width="68" height="54" rx="9" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+      <text x="18" y="72" fill="#ffffff">8</text>
+
+      <!-- Empty recessed groove -->
+      <rect x="60" y="42" width="50" height="54" rx="9" fill="#070a10" stroke="#e11d48" stroke-dasharray="5 4" stroke-width="1.5"/>
+    </g>
   </g>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

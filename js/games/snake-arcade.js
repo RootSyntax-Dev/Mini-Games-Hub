@@ -16,7 +16,7 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const goal = Math.min(28, 5 + Math.floor(idx * 0.48));
+    const goal = Math.min(35, 12 + Math.floor(idx * 0.48));
     const speedMs = Math.max(76, 152 - Math.floor(idx * 1.5));
     const presetIdx = level <= 12 ? 0 : Math.min(WALL_PRESETS.length - 1, 1 + Math.floor((level - 13) / 8));
     return {
@@ -233,6 +233,9 @@
           spawnFood();
         }
         ctx.updateStat("orbs", `${eaten}/${cfg.goal}`);
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(eaten / cfg.goal, `${eaten} / ${cfg.goal} Orbs`);
+        }
         if (eaten >= cfg.goal) {
           running = false;
           draw();

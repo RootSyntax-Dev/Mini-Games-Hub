@@ -3,12 +3,11 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    let rows = 6, cols = 6, mines = 3 + Math.floor(idx / 3);
+    let rows = 7, cols = 7, mines = 6 + Math.floor(idx / 2);
     if (level > 42) { rows = 10; cols = 10; mines = Math.min(22, 16 + Math.floor((level - 43) / 1.5)); }
     else if (level > 32) { rows = 9; cols = 9; mines = Math.min(18, 12 + Math.floor((level - 33) / 2)); }
     else if (level > 19) { rows = 8; cols = 8; mines = Math.min(14, 9 + Math.floor((level - 20) / 3)); }
-    else if (level > 8) { rows = 7; cols = 7; mines = Math.min(10, 6 + Math.floor((level - 9) / 3)); }
-    else { mines = Math.min(6, 3 + Math.floor(idx / 2)); }
+    else { mines = Math.min(10, 6 + Math.floor(idx / 3)); }
 
     return {
       level,
@@ -157,6 +156,9 @@
       }
       global.ArcadeSound.click();
       ctx.updateStat("cleared", `${Math.round((revealedSafe / totalSafe) * 100)}%`);
+      if (typeof ctx.updateProgress === "function") {
+        ctx.updateProgress(revealedSafe / totalSafe, `${revealedSafe} / ${totalSafe} Cleared`);
+      }
 
       if (revealedSafe === totalSafe) {
         finished = true;
@@ -258,7 +260,7 @@
     id: "minesweeper",
     title: "Minesweeper",
     category: "Logic",
-    group: "logic",
+    group: "puzzle",
     cover: "assets/covers/minesweeper.svg",
     summary: "50 boards from 6x6 to 9x9 with safe first-click and Flag Mode.",
     levels: LEVELS,

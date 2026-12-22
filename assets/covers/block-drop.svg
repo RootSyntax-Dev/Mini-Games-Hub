@@ -1,91 +1,86 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="60%" stop-color="#131928"/>
-      <stop offset="100%" stop-color="#1f1120"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/>
+      <stop offset="55%" stop-color="#111829"/>
+      <stop offset="100%" stop-color="#280e1d"/>
     </linearGradient>
-    <radialGradient id="glow" cx="205" cy="95" r="145" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
-      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="rim" cx="260" cy="135" r="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="cyanBlk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#7dd3fc"/>
-      <stop offset="100%" stop-color="#0284c7"/>
+    <linearGradient id="topPurp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f3e8ff"/><stop offset="40%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/>
     </linearGradient>
-    <linearGradient id="redBlk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="100%" stop-color="#be123c"/>
+    <linearGradient id="topCyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/>
     </linearGradient>
-    <linearGradient id="purpBlk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#c084fc"/>
-      <stop offset="100%" stop-color="#7e22ce"/>
+    <linearGradient id="topRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe4e6"/><stop offset="45%" stop-color="#fb7185"/><stop offset="100%" stop-color="#be123c"/>
     </linearGradient>
-    <linearGradient id="goldBlk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fde047"/>
-      <stop offset="100%" stop-color="#ca8a04"/>
-    </linearGradient>
-    <linearGradient id="greenBlk" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4ade80"/>
-      <stop offset="100%" stop-color="#15803d"/>
+    <linearGradient id="topGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/>
     </linearGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <g stroke="#242c3e" stroke-width="1" opacity="0.45">
-    <path d="M0 36H400M0 72H400M0 108H400M0 144H400"/>
-    <path d="M50 0V180M100 0V180M150 0V180M200 0V180M250 0V180M300 0V180M350 0V180"/>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#rim)"/>
+  <!-- Perspective arcade floor -->
+  <g stroke="#25324c" stroke-width="1" opacity="0.55">
+    <path d="M-40 270L170 150H310L520 270"/>
+    <path d="M60 270L200 150M140 270L225 150M240 270V150M340 270L255 150M420 270L280 150"/>
+    <path d="M20 235H460M70 205H410M115 180H365"/>
   </g>
-  <!-- Well frame -->
-  <rect x="116" y="14" width="168" height="154" rx="8" fill="#0b0f18" stroke="#2c354a" stroke-width="2"/>
-  <path d="M116 140H284" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>
-  <!-- Falling motion trails -->
-  <rect x="172" y="16" width="24" height="32" fill="#c084fc" opacity="0.12"/>
-  <rect x="148" y="34" width="72" height="22" fill="#c084fc" opacity="0.08"/>
-  <!-- Active falling T-piece -->
-  <g stroke="#ffffff" stroke-opacity="0.28" stroke-width="1">
-    <rect x="174" y="30" width="22" height="22" rx="4" fill="url(#purpBlk)"/>
-    <rect x="150" y="54" width="22" height="22" rx="4" fill="url(#purpBlk)"/>
-    <rect x="174" y="54" width="22" height="22" rx="4" fill="url(#purpBlk)"/>
-    <rect x="198" y="54" width="22" height="22" rx="4" fill="url(#purpBlk)"/>
-  </g>
-  <!-- Ghost preview at bottom -->
-  <g stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.65">
-    <rect x="174" y="96" width="22" height="22" rx="4"/>
-    <rect x="150" y="120" width="22" height="22" rx="4"/>
-    <rect x="174" y="120" width="22" height="22" rx="4"/>
-    <rect x="198" y="120" width="22" height="22" rx="4"/>
-  </g>
-  <!-- Stacked bottom blocks -->
-  <g stroke="#090c14" stroke-width="1">
-    <rect x="126" y="142" width="22" height="22" rx="4" fill="url(#cyanBlk)"/>
-    <rect x="150" y="142" width="22" height="22" rx="4" fill="url(#cyanBlk)"/>
-    <rect x="174" y="142" width="22" height="22" rx="4" fill="url(#cyanBlk)"/>
-    <rect x="198" y="142" width="22" height="22" rx="4" fill="url(#goldBlk)"/>
-    <rect x="222" y="142" width="22" height="22" rx="4" fill="url(#goldBlk)"/>
-    <rect x="246" y="142" width="22" height="22" rx="4" fill="url(#redBlk)"/>
-    <rect x="126" y="118" width="22" height="22" rx="4" fill="url(#greenBlk)"/>
-    <rect x="222" y="118" width="22" height="22" rx="4" fill="url(#goldBlk)"/>
-    <rect x="246" y="118" width="22" height="22" rx="4" fill="url(#redBlk)"/>
-    <rect x="246" y="94" width="22" height="22" rx="4" fill="url(#redBlk)"/>
-  </g>
-  <!-- Side HOLD & NEXT cards -->
-  <rect x="38" y="28" width="60" height="58" rx="8" fill="#101522" stroke="#2c354a" stroke-width="1.5"/>
-  <rect x="52" y="42" width="15" height="15" rx="3" fill="url(#goldBlk)"/>
-  <rect x="69" y="42" width="15" height="15" rx="3" fill="url(#goldBlk)"/>
-  <rect x="52" y="59" width="15" height="15" rx="3" fill="url(#goldBlk)"/>
-  <rect x="69" y="59" width="15" height="15" rx="3" fill="url(#goldBlk)"/>
+  <!-- 3D Isometric Stacked Row Base with Cast Shadow -->
+  <polygon points="88,240 240,178 392,240 240,268" fill="#04060b" opacity="0.65"/>
+  <!-- Left Gold Cubes -->
+  <g>
+    <polygon points="106,192 142,175 178,192 142,209" fill="url(#topGold)" stroke="#fef08a" stroke-width="1"/>
+    <polygon points="106,192 142,209 142,238 106,221" fill="#ca8a04"/>
+    <polygon points="142,209 178,192 178,221 142,238" fill="#854d0e"/>
 
-  <rect x="302" y="28" width="60" height="58" rx="8" fill="#101522" stroke="#e11d48" stroke-opacity="0.6" stroke-width="1.5"/>
-  <rect x="311" y="50" width="10" height="10" rx="2" fill="url(#cyanBlk)"/>
-  <rect x="322" y="50" width="10" height="10" rx="2" fill="url(#cyanBlk)"/>
-  <rect x="333" y="50" width="10" height="10" rx="2" fill="url(#cyanBlk)"/>
-  <rect x="344" y="50" width="10" height="10" rx="2" fill="url(#cyanBlk)"/>
-  <!-- Spark particles -->
-  <circle cx="132" cy="84" r="2.5" fill="#fb7185"/>
-  <circle cx="294" cy="128" r="2" fill="#38bdf8"/>
-  <circle cx="88" cy="124" r="3" fill="#fde047" opacity="0.8"/>
-  <!-- Corner vignette accents -->
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
+    <polygon points="144,210 180,193 216,210 180,227" fill="url(#topCyan)" stroke="#bae6fd" stroke-width="1"/>
+    <polygon points="144,210 180,227 180,256 144,239" fill="#0284c7"/>
+    <polygon points="180,227 216,210 216,239 180,256" fill="#0c4a6e"/>
+
+    <polygon points="222,210 258,193 294,210 258,227" fill="url(#topRed)" stroke="#fecdd3" stroke-width="1"/>
+    <polygon points="222,210 258,227 258,256 222,239" fill="#e11d48"/>
+    <polygon points="258,227 294,210 294,239 258,256" fill="#881337"/>
+
+    <polygon points="260,192 296,175 332,192 296,209" fill="url(#topRed)" stroke="#fecdd3" stroke-width="1"/>
+    <polygon points="260,192 296,209 296,238 260,221" fill="#e11d48"/>
+    <polygon points="296,209 332,192 332,221 296,238" fill="#881337"/>
+
+    <polygon points="298,174 334,157 370,174 334,191" fill="url(#topCyan)" stroke="#bae6fd" stroke-width="1"/>
+    <polygon points="298,174 334,191 334,220 298,203" fill="#0284c7"/>
+    <polygon points="334,191 370,174 370,203 334,220" fill="#0c4a6e"/>
+  </g>
+  <!-- Motion trails behind falling T-tetromino -->
+  <polygon points="204,0 276,0 276,84 204,84" fill="#c084fc" opacity="0.1"/>
+  <line x1="204" y1="10" x2="204" y2="112" stroke="#c084fc" stroke-width="2" stroke-dasharray="6 5" opacity="0.5"/>
+  <line x1="276" y1="10" x2="276" y2="112" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5" opacity="0.5"/>
+  <!-- Hero 3D Falling T-Tetromino -->
+  <g>
+    <!-- Left wing -->
+    <polygon points="164,86 202,68 240,86 202,104" fill="url(#topPurp)" stroke="#f5d0fe" stroke-width="1.2"/>
+    <polygon points="164,86 202,104 202,134 164,116" fill="#9333ea"/>
+    <polygon points="202,104 240,86 240,116 202,134" fill="#581c87"/>
+    <!-- Center block -->
+    <polygon points="202,104 240,86 278,104 240,122" fill="url(#topPurp)" stroke="#f5d0fe" stroke-width="1.2"/>
+    <polygon points="202,104 240,122 240,152 202,134" fill="#a855f7"/>
+    <polygon points="240,122 278,104 278,134 240,152" fill="#6b21a8"/>
+    <!-- Right wing -->
+    <polygon points="240,86 278,68 316,86 278,104" fill="url(#topPurp)" stroke="#f5d0fe" stroke-width="1.2"/>
+    <polygon points="240,86 278,104 278,134 240,116" fill="#9333ea"/>
+    <polygon points="278,104 316,86 316,116 278,134" fill="#581c87"/>
+    <!-- Top peak -->
+    <polygon points="202,52 240,34 278,52 240,70" fill="url(#topPurp)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.3"/>
+    <polygon points="202,52 240,70 240,104 202,86" fill="#a855f7"/>
+    <polygon points="240,70 278,52 278,86 240,104" fill="#6b21a8"/>
+  </g>
+  <!-- Edge neon particles -->
+  <circle cx="96" cy="82" r="3" fill="#38bdf8" opacity="0.8"/>
+  <circle cx="384" cy="70" r="3.5" fill="#fb7185" opacity="0.85"/>
+  <circle cx="412" cy="148" r="2.5" fill="#facc15" opacity="0.8"/>
+  <circle cx="66" cy="158" r="2.5" fill="#c084fc" opacity="0.8"/>
 </svg>

@@ -5,7 +5,7 @@
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     const padCount = level >= 38 ? 6 : level >= 24 ? 5 : 4;
-    const targetRounds = Math.min(12, 3 + Math.floor(idx / 5));
+    const targetRounds = Math.min(14, 5 + Math.floor(idx / 5));
     const baseDelay = Math.max(230, 580 - idx * 7);
     return {
       level,
@@ -105,6 +105,9 @@
       setPhase(`YOUR TURN (${cursor}/${sequence.length})`, "go");
       if (cursor === sequence.length) {
         locked = true;
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(round / cfg.targetRounds, `Round ${round} / ${cfg.targetRounds}`);
+        }
         if (round >= cfg.targetRounds) {
           ctx.onWin({ stars: 3, summary: `Memorized all ${cfg.targetRounds} sequences` });
         } else {

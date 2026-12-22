@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="60%" stop-color="#11192b"/><stop offset="100%" stop-color="#22101f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/><stop offset="60%" stop-color="#22c55e" stop-opacity="0.16"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-15) rotate(-7)">
+    <rect x="-152" y="-90" width="304" height="180" rx="16" fill="#03050a" opacity="0.7" transform="translate(10,16)"/>
+    <rect x="-152" y="-90" width="304" height="180" rx="16" fill="#0d1320" stroke="#2c3549" stroke-width="2.5"/>
+    <!-- Energized 3D Conduit Path -->
+    <path d="M-110 -48H0V22H110V48" stroke="#0284c7" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-110 -48H0V22H110V48" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-110 48H-56V-2" stroke="#334155" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Crimson Source & Green Reactor Core -->
+    <circle cx="-110" cy="-48" r="22" fill="#e11d48" stroke="#fda4af" stroke-width="3"/>
+    <circle cx="110" cy="48" r="24" fill="#22c55e" stroke="#bbf7d0" stroke-width="3"/>
+    <circle cx="0" cy="-48" r="10" fill="#bae6fd"/>
+    <circle cx="0" cy="22" r="10" fill="#bae6fd"/>
+  </g>
+</svg>

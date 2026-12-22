@@ -22,7 +22,7 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const goalLines = Math.min(26, 4 + Math.floor(idx * 0.45));
+    const goalLines = Math.min(30, 8 + Math.floor(idx * 0.45));
     const dropMs = Math.max(185, 640 - idx * 9);
     const junkRows = level <= 14 ? 0 : Math.min(6, 1 + Math.floor((level - 15) / 7));
     return {
@@ -167,6 +167,9 @@
         global.ArcadeSound.match();
         ctx.updateStat("lines", `${Math.min(cfg.goalLines, linesCleared)}/${cfg.goalLines}`);
         ctx.updateStat("score", String(score));
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(linesCleared / cfg.goalLines, `${Math.min(cfg.goalLines, linesCleared)} / ${cfg.goalLines} Lines`);
+        }
         if (linesCleared >= cfg.goalLines) {
           running = false;
           draw();
@@ -407,10 +410,10 @@
           ? ctx.getViewportSize()
           : { width: 340, height: 460, isLandscape: false };
         const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
-        const availW = vp.isLandscape ? vp.width - 150 : vp.width;
-        const availH = vp.isLandscape ? vp.height - 8 : vp.height - 52;
+        const availW = vp.isLandscape ? vp.width - 140 : vp.width;
+        const availH = vp.isLandscape ? vp.height - 42 : vp.height - 52;
         const scale = Math.min(availW / W, availH / H);
-        const dispW = Math.max(195, Math.min(360, Math.floor(W * scale)));
+        const dispW = Math.max(vp.isLandscape ? 148 : 190, Math.min(360, Math.floor(W * scale)));
         const dispH = Math.floor((dispW * H) / W);
         canvas.style.width = `${dispW}px`;
         canvas.style.height = `${dispH}px`;

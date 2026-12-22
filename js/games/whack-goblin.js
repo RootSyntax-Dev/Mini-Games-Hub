@@ -5,12 +5,12 @@
     const level = idx + 1;
     const holes = level > 20 ? 12 : 9;
     const cols = level > 20 ? 4 : 3;
-    const goal = Math.min(36, 8 + Math.floor(idx * 0.56));
-    const timeSec = level > 35 ? 30 : 25;
-    const spawnMs = Math.max(410, 860 - idx * 9);
+    const goal = Math.min(75, 25 + Math.floor(idx * 1.02));
+    const timeSec = Math.min(65, 45 + Math.floor(idx * 0.42));
+    const spawnMs = Math.max(380, 820 - idx * 9);
     const stayMs = Math.max(600, 1180 - idx * 11);
     const bombRate = Math.min(0.32, 0.12 + idx * 0.004);
-    const simultaneous = level >= 32 ? 2 : 1;
+    const simultaneous = level >= 18 ? 2 : 1;
     return {
       level,
       holes,
@@ -122,6 +122,9 @@
         paintHole(idx, "-2 OOF!");
       }
       ctx.updateStat("score", `${score}/${cfg.goal}`);
+      if (typeof ctx.updateProgress === "function") {
+        ctx.updateProgress(score / cfg.goal, `${score} / ${cfg.goal} Pts · ${Math.max(0, timeLeft)}s left`);
+      }
 
       if (score >= cfg.goal) {
         stopAll();
@@ -150,6 +153,9 @@
         if (!running || paused) return;
         timeLeft -= 1;
         ctx.updateStat("time", `${Math.max(0, timeLeft)}s`);
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(score / cfg.goal, `${score} / ${cfg.goal} Pts · ${Math.max(0, timeLeft)}s left`);
+        }
         if (timeLeft <= 0) {
           stopAll();
           ctx.onFail({ summary: `Time's up! Scored ${score}/${cfg.goal}` });

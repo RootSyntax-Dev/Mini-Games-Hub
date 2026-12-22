@@ -1,11 +1,106 @@
 (function (global) {
   "use strict";
 
-  const games = global.ArcadeGames || [];
+  const GAME_CATALOG = global.ArcadeCatalog || global.ArcadeGames || [];
+  const games = GAME_CATALOG;
   const Storage = global.ArcadeStorage;
   const Sound = global.ArcadeSound;
   const Icons = global.ArcadeIcons;
   const Guides = global.ArcadeGuides;
+  const loadingGamePromises = new Map();
+  const pendingResolvers = new Map();
+  let pendingLaunchToken = 0;
+
+  function findLoadedGame(gameId) {
+    global.ArcadeGames = global.ArcadeGames || [];
+    if (Array.isArray(global.ArcadeGames)) {
+      return global.ArcadeGames.find((g) => g && g.id === gameId && typeof g.mount === "function") || null;
+    }
+    if (global.ArcadeGames && typeof global.ArcadeGames === "object") {
+      const mod = global.ArcadeGames[gameId];
+      return mod && typeof mod.mount === "function" ? mod : null;
+    }
+    return null;
+  }
+
+  global.registerArcadeGame = function registerArcadeGame(gameObj) {
+    if (!gameObj || !gameObj.id) return;
+    global.ArcadeGames = global.ArcadeGames || [];
+    if (Array.isArray(global.ArcadeGames)) {
+      const idx = global.ArcadeGames.findIndex((g) => g && g.id === gameObj.id);
+      if (idx >= 0) global.ArcadeGames[idx] = gameObj;
+      else global.ArcadeGames.push(gameObj);
+    } else {
+      global.ArcadeGames[gameObj.id] = gameObj;
+    }
+    const resolver = pendingResolvers.get(gameObj.id);
+    if (resolver) resolver(gameObj);
+  };
+
+  function ensureGameLoaded(gameId) {
+    const existing = findLoadedGame(gameId);
+    if (existing) {
+      return Promise.resolve(existing);
+    }
+    if (loadingGamePromises.has(gameId)) {
+      return loadingGamePromises.get(gameId);
+    }
+    const meta = GAME_CATALOG.find((g) => g.id === gameId);
+    const src = (meta && meta.script) || `./js/games/${gameId}.js`;
+
+    const promise = new Promise((resolve, reject) => {
+      if (!global.document || typeof global.document.createElement !== "function") {
+        reject(new Error(`Cannot dynamically load ${src}`));
+        return;
+      }
+      let settled = false;
+      let timeoutId = null;
+
+      function cleanup() {
+        if (timeoutId !== null) { clearTimeout(timeoutId); timeoutId = null; }
+        pendingResolvers.delete(gameId);
+      }
+
+      function succeed(mod) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(mod);
+      }
+
+      function fail(err) {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        loadingGamePromises.delete(gameId);
+        reject(err);
+      }
+
+      pendingResolvers.set(gameId, succeed);
+
+      timeoutId = setTimeout(() => {
+        const lateMod = findLoadedGame(gameId);
+        if (lateMod) succeed(lateMod);
+        else fail(new Error(`Timed out loading ${src}`));
+      }, 8000);
+
+      const script = global.document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.onload = () => {
+        const mod = findLoadedGame(gameId);
+        if (mod) succeed(mod);
+        else fail(new Error(`Game module '${gameId}' did not register in window.ArcadeGames`));
+      };
+      script.onerror = () => {
+        fail(new Error(`Failed to load script ${src}`));
+      };
+      const host = global.document.head || global.document.body;
+      host.appendChild(script);
+    });
+    loadingGamePromises.set(gameId, promise);
+    return promise;
+  }
 
   const GAME_INSTRUCTIONS = {
     "block-drop": "Rotate & slide falling blocks to clear lines. Space hard-drops; C holds a piece.",
@@ -15,7 +110,6 @@
     "sliding-puzzle": "Tap any tile aligned with the blank space (or swipe/Arrows) to order 1–N cleanly.",
     "pattern-memory": "Watch the glowing sequence and click pads back in exact order. Don't tap during Watch phase.",
     "minesweeper": "Left-click reveals tiles; Right-click or Flag Mode marks mines. Click revealed numbers to chord-reveal.",
-    "code-breaker": "Click a slot or pick a color below, then Submit. Green peg = exact spot, Amber = wrong spot.",
     "snake-arcade": "Press Arrow/WASD or Swipe to steer. Collect glowing orbs while avoiding walls, barriers, and your tail.",
     "whack-goblin": "Bonk Goblins (+1) and Golden Kings (+3) fast. Avoid Bombs (-2) before time expires!",
     "brick-breaker": "Steer paddle with drag or Arrow/AD keys. Catch WIDE, MULTI-ball, and +1♥ drops!",
@@ -23,7 +117,32 @@
     "space-blitz": "Drag or use Arrow/AD keys to dodge incoming meteors and blast targets with auto-fire plasma.",
     "word-guess": "Enter 5-letter guesses via keyboard or QWERTY pad. Green = exact spot, Amber = wrong spot.",
     "math-sprint": "Pick the correct solution (or press keys 1–4) before the timer fuse burns out!",
-    "tactical-grid": "Outsmart the AI on 3×3 or 4×4 grids by completing a full row, column, or diagonal first.",
+    "tactical-grid": "Outsmart the AI on 3×3, 4×4, or 5×5 blocked grids by completing a full row, column, or diagonal.",
+    "neon-pong": "Move your crimson paddle to deflect energy balls past the AI.",
+    "bubble-shooter": "Aim plasma bubbles to match 3+ colors and drop clusters cleanly.",
+    "alien-swarm": "Steer your cannon behind green shields to blast descending invaders.",
+    "stack-tower": "Tap or press Space at the exact moment to stack blocks vertically.",
+    "blade-slicer": "Swipe across flying neon orbs cleanly while dodging crimson bombs.",
+    "lane-dash": "Switch lanes quickly to grab green energy cells and avoid cones.",
+    "helix-drop": "Rotate tower platforms left/right to drop through safe gaps.",
+    "cyber-pinball": "Control left and right flippers to rack up bumper & target points.",
+    "nonogram-grid": "Fill squares matching each row and column clue number sequence.",
+    "pipe-flow": "Tap interior conduit pieces to route flow from Source to Reactor Core.",
+    "sokoban-push": "Walk behind reactor crates and push them onto green floor pads.",
+    "water-sort": "Pour top colors onto matching colors or empty tubes until sorted.",
+    "laser-mirror": "Tap 45-degree mirrors to bounce the laser beam onto all crystal targets.",
+    "unblock-exit": "Tap vehicles and glide them along open lanes to free the red car.",
+    "hexa-fit": "Pick polyomino shapes below and tap board cells to tile every slot.",
+    "island-bridges": "Tap pairs of islands to cycle 1 or 2 bridges matching each circle count.",
+    "reversi-flip": "Place crimson discs on highlighted spots to outflank and flip AI discs.",
+    "checkers-pro": "Move & capture diagonally across dark squares; reach row 1 for Kings!",
+    "chess-mate": "Tap a White piece and move it to deliver instant Checkmate in 1.",
+    "naval-radar": "Tap radar grid squares to locate and sink every hidden enemy ship.",
+    "dots-boxes": "Tap edges between dots to close boxes and chain bonus turns.",
+    "word-search": "Tap the start and end letter of each hidden word in the matrix.",
+    "word-rescue": "Guess secret letters before your protective shield integrity breaks.",
+    "chimp-memory": "Study numbers 1..N, tap 1, then tap the hidden sequence in exact order!",
+    "target-reflex": "Tap inside shrinking precision targets before they expire.",
   };
 
   function difficultyBand(levelNum) {
@@ -93,12 +212,17 @@
   const exportSaveBtn = document.getElementById("exportSaveBtn");
   const clearHistoryBtn = document.getElementById("clearHistoryBtn");
   const historyStatsRow = document.getElementById("historyStatsRow");
+  const activityWeekTotal = document.getElementById("activityWeekTotal");
   const activityChart = document.getElementById("activityChart");
-  const categoryBars = document.getElementById("categoryBars");
+  const highlightsStreakBadge = document.getElementById("highlightsStreakBadge");
+  const highlightsList = document.getElementById("highlightsList");
+  const playedSectionTitle = document.getElementById("playedSectionTitle");
+  const playedSectionMeta = document.getElementById("playedSectionMeta");
   const masteryGrid = document.getElementById("masteryGrid");
+  const playedGamesToggleWrap = document.getElementById("playedGamesToggleWrap");
+  const playedGamesToggleBtn = document.getElementById("playedGamesToggleBtn");
   const historyShownCount = document.getElementById("historyShownCount");
   const historyList = document.getElementById("historyList");
-  const recentEventsList = document.getElementById("recentEventsList");
 
   // Profile & Settings
   const profileHeroAvatar = document.getElementById("profileHeroAvatar");
@@ -139,6 +263,8 @@
   const playModeBadge = document.getElementById("playModeBadge");
   const playObjective = document.getElementById("playObjective");
   const playStats = document.getElementById("playStats");
+  const stageProgressText = document.getElementById("stageProgressText");
+  const stageProgressFill = document.getElementById("stageProgressFill");
   const rulesBanner = document.getElementById("rulesBanner");
   const pauseGameBtn = document.getElementById("pauseGameBtn");
   const tryAgainBtn = document.getElementById("tryAgainBtn");
@@ -205,6 +331,7 @@
   let activeFilter = "all";
   let sortBy = "default";
   let historyGameFilter = "all";
+  let showAllPlayedGames = false;
   let searchQuery = "";
   let searchDebounce = null;
 
@@ -370,6 +497,7 @@
   }
 
   function unmountActive() {
+    pendingLaunchToken += 1;
     stopRunClock();
     clearResultDelay();
     isRunActive = false;
@@ -426,7 +554,6 @@
     "sliding-puzzle": "LOGIC",
     "pattern-memory": "MEMORY",
     "minesweeper": "LOGIC",
-    "code-breaker": "LOGIC",
     "snake-arcade": "ARCADE",
     "whack-goblin": "REFLEX",
     "brick-breaker": "ARCADE",
@@ -448,43 +575,27 @@
   function buildGameCard(game) {
     const prog = Storage.getGameProgress(game.id);
     const done = prog.completedLevels.length;
-    const total = game.levels.length;
+    const total = (game.levels && game.levels.length) || game.totalLevels || Storage.TOTAL_LEVELS_PER_GAME;
     const pct = Math.round((done / total) * 100);
-    const highestUnlocked = Math.min(total, done ? Math.max(...prog.completedLevels) + 1 : 1);
-    const genreLabel = GENRE_LABELS[game.id] || game.group.toUpperCase();
-    const bestLabel = getPersonalBestLabel(prog);
     const isFav = Storage.isFavorite(game.id);
 
     const card = document.createElement("article");
     card.className = "tile-card";
     card.innerHTML = `
       <div class="tile-cover">
-        <img class="tile-cover-img" src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)} cover" loading="lazy" />
+        <img class="tile-cover-img" src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)} cover" />
         <button type="button" class="fav-btn${isFav ? " fav" : ""}" data-act="fav" aria-label="Toggle favorite ${escapeHtml(game.title)}">${isFav ? "★" : "☆"}</button>
-        <div class="tile-cover-badges">
-          <span class="tile-cat">${escapeHtml(genreLabel)}</span>
-          <span class="tile-stages-pill">${total} STAGES</span>
-        </div>
       </div>
       <div class="tile-body">
-        <div class="tile-title-row">
-          <div class="tile-title">${escapeHtml(game.title)}</div>
-          <span class="diff-pill">${difficultyBand(highestUnlocked)}</span>
-        </div>
+        <div class="tile-title">${escapeHtml(game.title)}</div>
         <p class="tile-desc" title="${escapeHtml(game.summary)}">${escapeHtml(game.summary)}</p>
-        <div class="tile-meta-block">
-          <div class="tile-progress-row">
-            <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
-            <span class="pip-label">${done}/${total} Cleared</span>
-          </div>
-          <div class="tile-meta-row">
-            <span>Unlocked: Lv ${highestUnlocked}</span>
-            <span>${escapeHtml(bestLabel)}</span>
-          </div>
+        <div class="tile-progress-row">
+          <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
+          <span class="pip-label">${done}/${total}</span>
         </div>
         <div class="tile-footer">
           <button type="button" class="btn btn-primary btn-sm" data-act="play">Play Lv ${prog.nextLevel}</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-act="stages">Stages</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="stages">Levels</button>
         </div>
       </div>
     `;
@@ -762,160 +873,338 @@
     });
   }
 
+  function formatCompactTime(entry) {
+    if (!entry) return "";
+    let ts = Number(entry.completedTs);
+    if (!Number.isFinite(ts) || ts <= 0) {
+      const idPrefix = String(entry.id || "").split("_")[0];
+      const parsedIdTs = Number(idPrefix);
+      if (Number.isFinite(parsedIdTs) && parsedIdTs > 1577836800000) ts = parsedIdTs;
+    }
+    if (!Number.isFinite(ts) || ts <= 0) {
+      const parsedDate = Date.parse(entry.completedAt || "");
+      if (Number.isFinite(parsedDate)) ts = parsedDate;
+    }
+    if (!Number.isFinite(ts) || ts <= 0) return String(entry.completedAt || "");
+
+    const now = Date.now();
+    const diffSec = Math.max(0, Math.floor((now - ts) / 1000));
+    if (diffSec < 60) return "Just now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+
+    const d = new Date(ts);
+    const todayStr = Storage.getLocalDateStr(new Date(now));
+    const yestDate = new Date(now);
+    yestDate.setDate(yestDate.getDate() - 1);
+    const yestStr = Storage.getLocalDateStr(yestDate);
+    const entryStr = Storage.getLocalDateStr(d);
+    const timeStr = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+
+    if (entryStr === todayStr) return `Today, ${timeStr}`;
+    if (entryStr === yestStr) return `Yesterday, ${timeStr}`;
+    const dateStr = d.toLocaleDateString([], { month: "short", day: "numeric" });
+    return `${dateStr}, ${timeStr}`;
+  }
+
+  function groupConsecutiveHistory(entries) {
+    const groups = [];
+    entries.forEach((entry) => {
+      const prev = groups[groups.length - 1];
+      if (prev && prev.gameId === entry.gameId) {
+        prev.items.push(entry);
+      } else {
+        groups.push({ gameId: entry.gameId, items: [entry] });
+      }
+    });
+    return groups;
+  }
+
   function renderProgress() {
     populateHistoryFilter();
+    if (historyFilterSelect) historyFilterSelect.value = historyGameFilter;
     const gStats = Storage.getGlobalStats(games);
     const allHistory = Storage.getHistory();
     const filteredHistory =
       historyGameFilter === "all" ? allHistory : allHistory.filter((h) => h.gameId === historyGameFilter);
 
-    const avgStars = allHistory.length > 0
-      ? (allHistory.reduce((acc, h) => acc + (h.stars || 1), 0) / allHistory.length).toFixed(1)
-      : "—";
     const totalAttempts = gStats.stats.wins + gStats.stats.losses;
     const winRate = totalAttempts > 0 ? `${Math.round((gStats.stats.wins / totalAttempts) * 100)}%` : "—";
-    const avgAttempts = gStats.cleared > 0 ? (totalAttempts / gStats.cleared).toFixed(1) : "—";
-    const favGame = games.find((g) => g.id === gStats.topGameId);
 
     historyStatsRow.innerHTML = `
-      <div class="history-kpi"><span class="history-kpi-label">Cleared</span><span class="history-kpi-val">${gStats.cleared}/${gStats.total}</span></div>
-      <div class="history-kpi"><span class="history-kpi-label">Sessions</span><span class="history-kpi-val">${gStats.stats.totalSessions}</span></div>
+      <div class="history-kpi"><span class="history-kpi-label">Stages Cleared</span><span class="history-kpi-val">${gStats.cleared}/${gStats.total}</span></div>
+      <div class="history-kpi"><span class="history-kpi-label">Total Stars</span><span class="history-kpi-val">${gStats.totalStars} ★</span></div>
       <div class="history-kpi"><span class="history-kpi-label">Win Rate</span><span class="history-kpi-val">${winRate}</span></div>
-      <div class="history-kpi"><span class="history-kpi-label">Avg Rating</span><span class="history-kpi-val">${avgStars} ★</span></div>
       <div class="history-kpi"><span class="history-kpi-label">Playtime</span><span class="history-kpi-val">${formatDuration(gStats.stats.totalPlaySeconds)}</span></div>
-      <div class="history-kpi"><span class="history-kpi-label">Top Game</span><span class="history-kpi-val">${favGame ? escapeHtml(favGame.title) : "—"} (${avgAttempts}x)</span></div>
     `;
 
-    // 7-day CSS bar chart
+    // Compact 7-day CSS bar chart
     activityChart.innerHTML = "";
     const days = [];
+    let weekPlays = 0;
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const key = Storage.getLocalDateStr(d);
       const cnt = Number(gStats.stats.dailyActivity[key]) || 0;
+      weekPlays += cnt;
       days.push({ label: d.toLocaleDateString(undefined, { weekday: "short" }), cnt });
+    }
+    if (activityWeekTotal) {
+      activityWeekTotal.textContent = `${weekPlays} ${weekPlays === 1 ? "run" : "runs"}`;
     }
     const maxDay = Math.max(1, ...days.map((x) => x.cnt));
     days.forEach((d) => {
       const col = document.createElement("div");
       col.className = "bar-col";
-      const hPct = Math.round((d.cnt / maxDay) * 76);
-      col.innerHTML = `<div class="bar-rect" style="height:${Math.max(4, hPct)}px" title="${d.cnt} plays"></div><span class="bar-lbl">${d.label}</span>`;
+      const hPx = d.cnt > 0 ? Math.max(8, Math.round((d.cnt / maxDay) * 68)) : 4;
+      col.innerHTML = `
+        <span class="bar-count${d.cnt === 0 ? " zero" : ""}">${d.cnt}</span>
+        <div class="bar-rect${d.cnt === 0 ? " zero" : ""}" style="height:${hPx}px" title="${d.cnt} ${d.cnt === 1 ? "play" : "plays"}"></div>
+        <span class="bar-lbl">${d.label}</span>
+      `;
       activityChart.appendChild(col);
     });
 
-    // Category Mastery Bars
-    categoryBars.innerHTML = "";
-    [
-      { key: "memory", label: "Memory & Word" },
-      { key: "logic", label: "Logic & Math" },
-      { key: "arcade", label: "Fun & Arcade" },
-    ].forEach((cat) => {
-      const catTotal = games.filter((g) => g.group === cat.key).length * Storage.TOTAL_LEVELS_PER_GAME;
-      const catCleared = gStats.byGroup[cat.key] || 0;
-      const pct = catTotal > 0 ? Math.round((catCleared / catTotal) * 100) : 0;
-      const wrap = document.createElement("div");
-      wrap.innerHTML = `
-        <div class="mastery-top"><span>${cat.label}</span><span class="pip-label">${catCleared}/${catTotal} (${pct}%)</span></div>
-        <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
-      `;
-      categoryBars.appendChild(wrap);
-    });
-
-    masteryGrid.innerHTML = "";
-    const playedGames = games.filter((game) => {
-      const p = Storage.getGameProgress(game.id);
-      return p.attempts > 0 || p.completedLevels.length > 0;
-    });
-    if (!playedGames.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-box";
-      empty.innerHTML = `<strong>No games played yet</strong><p class="view-sub">Launch any game from the library to start tracking per-stage stats here.</p>`;
-      const browseBtn = document.createElement("button");
-      browseBtn.type = "button";
-      browseBtn.className = "btn btn-primary btn-sm";
-      browseBtn.textContent = "Browse Games";
-      browseBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
-      empty.appendChild(browseBtn);
-      masteryGrid.appendChild(empty);
-    } else {
-      playedGames.forEach((game) => {
-        const prog = Storage.getGameProgress(game.id);
-        const pct = Math.round((prog.completedLevels.length / game.levels.length) * 100);
-        const wr = prog.attempts > 0 ? `${Math.round((prog.wins / prog.attempts) * 100)}% WR` : "0% WR";
-        const bestTime = prog.personalBest && prog.personalBest.bestSec ? ` · Best ${prog.personalBest.bestSec}s` : "";
-        const chip = document.createElement("div");
-        chip.className = "prog-game-card";
-        chip.innerHTML = `
-          <div class="mastery-top">
-            <span>${escapeHtml(game.title)}</span>
-            <span class="pip-label">${prog.completedLevels.length}/${game.levels.length} (Lv ${prog.nextLevel})</span>
-          </div>
-          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
-          <div class="view-sub" style="font-size:0.72rem;">${prog.attempts} sessions &middot; ${wr}${bestTime}</div>
-        `;
-        masteryGrid.appendChild(chip);
+    // Compute played games & Top Highlights
+    const gameRecords = games.map((game) => ({
+      game,
+      prog: Storage.getGameProgress(game.id),
+    }));
+    const playedRecords = gameRecords
+      .filter((item) => item.prog.attempts > 0)
+      .sort((a, b) => {
+        const tsDiff = (Number(b.prog.lastPlayedAt) || 0) - (Number(a.prog.lastPlayedAt) || 0);
+        if (tsDiff !== 0) return tsDiff;
+        const clearDiff = b.prog.completedLevels.length - a.prog.completedLevels.length;
+        if (clearDiff !== 0) return clearDiff;
+        return b.prog.attempts - a.prog.attempts;
       });
+
+    if (highlightsList) {
+      let mostPlayed = null;
+      let fastestRec = null;
+      playedRecords.forEach(({ game, prog }) => {
+        if (
+          !mostPlayed ||
+          prog.attempts > mostPlayed.prog.attempts ||
+          (prog.attempts === mostPlayed.prog.attempts && prog.completedLevels.length > mostPlayed.prog.completedLevels.length)
+        ) {
+          mostPlayed = { game, prog };
+        }
+        const pbSec = prog.personalBest && Number(prog.personalBest.bestSec);
+        if (pbSec > 0 && (!fastestRec || pbSec < fastestRec.sec)) {
+          fastestRec = { game, sec: pbSec };
+        }
+      });
+
+      const mostPlayedText = mostPlayed
+        ? `${mostPlayed.game.title} (${mostPlayed.prog.attempts} ${mostPlayed.prog.attempts === 1 ? "session" : "sessions"})`
+        : "No games played yet";
+      const fastestText = fastestRec
+        ? `${fastestRec.game.title} · ${formatDuration(fastestRec.sec)}`
+        : "No timed record yet";
+      const curStreak = gStats.daily.streak || 0;
+      const bestStreak = gStats.daily.bestStreak || 0;
+      const streakText = `${curStreak}d current · ${bestStreak}d best`;
+
+      if (highlightsStreakBadge) {
+        highlightsStreakBadge.textContent = curStreak > 0 ? `${curStreak}-day streak` : "Daily streak";
+      }
+
+      highlightsList.innerHTML = `
+        <div class="highlight-row">
+          <span class="highlight-lbl">Most Played</span>
+          <span class="highlight-val" title="${escapeHtml(mostPlayedText)}">${escapeHtml(mostPlayedText)}</span>
+        </div>
+        <div class="highlight-row">
+          <span class="highlight-lbl">Fastest Record</span>
+          <span class="highlight-val" title="${escapeHtml(fastestText)}">${escapeHtml(fastestText)}</span>
+        </div>
+        <div class="highlight-row">
+          <span class="highlight-lbl">Daily Streak</span>
+          <span class="highlight-val">${escapeHtml(streakText)}</span>
+        </div>
+      `;
     }
 
-    historySummaryLabel.textContent = `${allHistory.length} saved milestone${allHistory.length === 1 ? "" : "s"}`;
-    const visible = filteredHistory.slice(0, 50);
-    historyShownCount.textContent = filteredHistory.length > 50 ? `Latest 50 of ${filteredHistory.length}` : `${visible.length} shown`;
+    masteryGrid.innerHTML = "";
+    const selectedGame = historyGameFilter === "all" ? null : games.find((g) => g.id === historyGameFilter);
+
+    if (selectedGame) {
+      masteryGrid.classList.add("single-col");
+      if (playedGamesToggleWrap) playedGamesToggleWrap.classList.add("hidden");
+      if (playedSectionTitle) playedSectionTitle.textContent = "Game Breakdown";
+      if (playedSectionMeta) playedSectionMeta.textContent = selectedGame.title;
+
+      const prog = Storage.getGameProgress(selectedGame.id);
+      const total = (selectedGame.levels && selectedGame.levels.length) || selectedGame.totalLevels || Storage.TOTAL_LEVELS_PER_GAME;
+      const pct = Math.round((prog.completedLevels.length / total) * 100);
+      const gAttempts = Number(prog.attempts) || 0;
+      const gWins = Math.max(prog.completedLevels.length, Number(prog.wins) || 0);
+      const gWinRate = gAttempts > 0 ? `${Math.min(100, Math.round((gWins / gAttempts) * 100))}%` : "—";
+      const fastestSec = prog.personalBest && Number(prog.personalBest.bestSec) > 0
+        ? formatDuration(prog.personalBest.bestSec)
+        : "—";
+      const sessionWord = gAttempts === 1 ? "session" : "sessions";
+
+      const card = document.createElement("div");
+      card.className = "single-game-card";
+      card.innerHTML = `
+        <div class="single-game-head">
+          <div class="single-game-id">
+            <img class="single-game-cover" src="${escapeHtml(selectedGame.cover)}" alt="${escapeHtml(selectedGame.title)}" />
+            <div style="min-width:0;">
+              <div class="single-game-title">${escapeHtml(selectedGame.title)}</div>
+              <div class="view-sub">${prog.completedLevels.length} of ${total} stages cleared (${pct}%)</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="breakdownPlayBtn">Play Lv ${prog.nextLevel}</button>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="single-game-stats">
+          <div class="sg-stat"><span class="sg-stat-lbl">Stages Cleared</span><span class="sg-stat-val">${prog.completedLevels.length}/${total}</span></div>
+          <div class="sg-stat"><span class="sg-stat-lbl">Win Rate</span><span class="sg-stat-val">${gWinRate}</span></div>
+          <div class="sg-stat"><span class="sg-stat-lbl">Fastest Clear</span><span class="sg-stat-val">${fastestSec}</span></div>
+          <div class="sg-stat"><span class="sg-stat-lbl">Total Sessions</span><span class="sg-stat-val">${gAttempts} ${sessionWord}</span></div>
+        </div>
+      `;
+      wireCoverFallback(card);
+      card.querySelector("#breakdownPlayBtn").addEventListener("click", () => {
+        Sound.ui();
+        openGame(selectedGame, prog.nextLevel);
+      });
+      masteryGrid.appendChild(card);
+    } else {
+      masteryGrid.classList.remove("single-col");
+      if (playedSectionTitle) playedSectionTitle.textContent = "Played Games";
+      if (playedSectionMeta) {
+        playedSectionMeta.textContent = playedRecords.length
+          ? `${playedRecords.length} active`
+          : "";
+      }
+
+      if (!playedRecords.length) {
+        if (playedGamesToggleWrap) playedGamesToggleWrap.classList.add("hidden");
+        const empty = document.createElement("div");
+        empty.className = "empty-box";
+        empty.innerHTML = `<strong>No games played yet</strong><p class="view-sub">Launch any game from the library to start tracking per-stage stats here.</p>`;
+        const browseBtn = document.createElement("button");
+        browseBtn.type = "button";
+        browseBtn.className = "btn btn-primary btn-sm";
+        browseBtn.textContent = "Browse Games";
+        browseBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
+        empty.appendChild(browseBtn);
+        masteryGrid.appendChild(empty);
+      } else {
+        const visiblePlayed = showAllPlayedGames ? playedRecords : playedRecords.slice(0, 6);
+        visiblePlayed.forEach(({ game, prog }) => {
+          const total = (game.levels && game.levels.length) || game.totalLevels || Storage.TOTAL_LEVELS_PER_GAME;
+          const pct = Math.round((prog.completedLevels.length / total) * 100);
+          const sessionWord = prog.attempts === 1 ? "session" : "sessions";
+          const hasBestTime = prog.personalBest && Number(prog.personalBest.bestSec) > 0;
+          const metaLine = hasBestTime
+            ? `${prog.attempts} ${sessionWord} · Best: ${formatDuration(prog.personalBest.bestSec)}`
+            : `${prog.attempts} ${sessionWord}`;
+          const chip = document.createElement("div");
+          chip.className = "prog-game-card";
+          chip.innerHTML = `
+            <div class="mastery-top">
+              <span class="mastery-title-wrap">
+                <img class="prog-thumb" src="${escapeHtml(game.cover)}" alt="" />
+                <span class="mastery-name">${escapeHtml(game.title)}</span>
+              </span>
+              <span class="pip-label">${prog.completedLevels.length}/${total}</span>
+            </div>
+            <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            <div class="view-sub" style="font-size:0.72rem;">${escapeHtml(metaLine)}</div>
+          `;
+          wireCoverFallback(chip);
+          masteryGrid.appendChild(chip);
+        });
+
+        if (playedGamesToggleWrap && playedGamesToggleBtn) {
+          if (playedRecords.length > 6) {
+            playedGamesToggleWrap.classList.remove("hidden");
+            playedGamesToggleBtn.textContent = showAllPlayedGames
+              ? "Show Fewer"
+              : `Show All Played Games (${playedRecords.length})`;
+          } else {
+            playedGamesToggleWrap.classList.add("hidden");
+          }
+        }
+      }
+    }
+
+    historySummaryLabel.textContent = `${playedRecords.length} played game${playedRecords.length === 1 ? "" : "s"} · ${allHistory.length} recorded clear${allHistory.length === 1 ? "" : "s"}`;
+
+    const groupedHistory = groupConsecutiveHistory(filteredHistory);
+    const visible = groupedHistory.slice(0, 10);
+    historyShownCount.textContent = visible.length
+      ? `Latest ${visible.length} ${visible.length === 1 ? "entry" : "entries"}`
+      : "0 matches";
     historyList.innerHTML = "";
 
     if (!visible.length) {
-      historyList.innerHTML = `<div class="history-empty">No completed levels recorded for this filter yet.</div>`;
+      historyList.innerHTML = `<div class="history-empty">No recent matches recorded for this filter yet.</div>`;
       return;
     }
 
+    const coverById = {};
+    games.forEach((g) => { coverById[g.id] = g.cover; });
+
     const frag = document.createDocumentFragment();
-    visible.forEach((entry) => {
+    visible.forEach((group) => {
+      const first = group.items[0];
+      const coverSrc = coverById[first.gameId] || "";
+      const timeLabel = formatCompactTime(first);
       const row = document.createElement("div");
       row.className = "history-item";
-      const starsStr = "★".repeat(entry.stars || 1) + "☆".repeat(Math.max(0, 3 - (entry.stars || 1)));
-      row.innerHTML = `
-        <div class="history-left">
-          <span class="history-lv">LV ${entry.level}</span>
-          <div>
-            <strong>${escapeHtml(entry.gameTitle)}</strong>
-            <span class="view-sub"> &mdash; ${escapeHtml(entry.summary)}</span>
+
+      if (group.items.length > 1) {
+        const levels = group.items.map((x) => Number(x.level) || 1);
+        const minLv = Math.min(...levels);
+        const maxLv = Math.max(...levels);
+        const avgStars = Math.max(
+          1,
+          Math.min(3, Math.round(group.items.reduce((acc, x) => acc + (Number(x.stars) || 1), 0) / group.items.length))
+        );
+        const starsStr = "★".repeat(avgStars) + "☆".repeat(3 - avgStars);
+        const stageTag = minLv === maxLv ? `Stage ${minLv}` : `Stages ${minLv}–${maxLv}`;
+        row.innerHTML = `
+          <div class="history-left">
+            ${coverSrc ? `<img class="history-thumb" src="${escapeHtml(coverSrc)}" alt="" />` : ""}
+            <span class="history-lv">${stageTag}</span>
+            <div>
+              <strong>${escapeHtml(first.gameTitle)}</strong>
+              <span class="view-sub"> &middot; ${group.items.length} clears</span>
+            </div>
           </div>
-        </div>
-        <div>
-          <span class="history-stars">${starsStr}</span>
-          <span class="view-sub" style="margin-left: 10px">${escapeHtml(entry.completedAt)}</span>
-        </div>
-      `;
+          <div>
+            <span class="history-stars">${starsStr}</span>
+            <span class="view-sub" style="margin-left: 10px">${escapeHtml(timeLabel)}</span>
+          </div>
+        `;
+      } else {
+        const starsStr = "★".repeat(first.stars || 1) + "☆".repeat(Math.max(0, 3 - (first.stars || 1)));
+        row.innerHTML = `
+          <div class="history-left">
+            ${coverSrc ? `<img class="history-thumb" src="${escapeHtml(coverSrc)}" alt="" />` : ""}
+            <span class="history-lv">Stage ${first.level}</span>
+            <div>
+              <strong>${escapeHtml(first.gameTitle)}</strong>
+              ${first.summary ? `<span class="view-sub"> &mdash; ${escapeHtml(first.summary)}</span>` : ""}
+            </div>
+          </div>
+          <div>
+            <span class="history-stars">${starsStr}</span>
+            <span class="view-sub" style="margin-left: 10px">${escapeHtml(timeLabel)}</span>
+          </div>
+        `;
+      }
+      wireCoverFallback(row);
       frag.appendChild(row);
     });
     historyList.appendChild(frag);
-
-    if (recentEventsList) {
-      const events = Storage.getRecentEvents();
-      recentEventsList.innerHTML = "";
-      if (!events.length) {
-        recentEventsList.innerHTML = `<div class="history-empty">No recent events recorded yet.</div>`;
-      } else {
-        const eFrag = document.createDocumentFragment();
-        events.slice(0, 30).forEach((ev) => {
-          const row = document.createElement("div");
-          row.className = "history-item";
-          row.innerHTML = `
-            <div class="history-left">
-              <span class="history-lv">${escapeHtml(String(ev.type || "win").toUpperCase())}</span>
-              <div>
-                <strong>${escapeHtml(ev.text)}</strong>
-                ${ev.meta ? `<span class="view-sub"> &mdash; ${escapeHtml(ev.meta)}</span>` : ""}
-              </div>
-            </div>
-            <span class="view-sub">${escapeHtml(ev.date || "")}</span>
-          `;
-          eFrag.appendChild(row);
-        });
-        recentEventsList.appendChild(eFrag);
-      }
-    }
   }
 
   function syncSettingsTabs() {
@@ -1030,7 +1319,7 @@
     const g = targetGame || currentGame;
     if (!g) return;
     const prog = Storage.getGameProgress(g.id);
-    const total = g.levels.length;
+    const total = (g.levels && g.levels.length) || g.totalLevels || Storage.TOTAL_LEVELS_PER_GAME;
     const highestAllowed = Math.min(total, prog.completedLevels.length ? Math.max(...prog.completedLevels) + 1 : 1);
     const activeLv = currentView === "play" && currentGame && currentGame.id === g.id ? currentLevel : prog.nextLevel;
 
@@ -1287,6 +1576,17 @@
 
     renderLevelStrip();
 
+    function setStageProgress(ratio, detailLabel) {
+      const pct = Math.max(0, Math.min(100, Math.round((Number(ratio) || 0) * 100)));
+      if (stageProgressFill) stageProgressFill.style.width = `${pct}%`;
+      if (stageProgressText) {
+        const total = currentGame ? currentGame.levels.length : 50;
+        const suffix = detailLabel ? ` (${detailLabel})` : "";
+        stageProgressText.textContent = `Stage ${levelNumber}/${total} • ${pct}% Complete${suffix}`;
+      }
+    }
+    setStageProgress(0, "");
+
     const ctx = {
       initStats: (items) => {
         playStats.innerHTML = "";
@@ -1312,6 +1612,9 @@
       updateStat: (key, value) => {
         if (statValueNodes[key]) statValueNodes[key].textContent = value;
       },
+      updateProgress: (ratio, detailLabel) => {
+        setStageProgress(ratio, detailLabel);
+      },
       getViewportSize,
       onResize: (fn) => {
         if (typeof fn === "function") resizeSubscribers.add(fn);
@@ -1320,6 +1623,7 @@
       requestPause: () => togglePauseModal(true),
       onWin: ({ stars = 3, summary = "" }) => {
         if (!isRunActive) return;
+        setStageProgress(1, "Stage Cleared");
         isRunActive = false;
         stopRunClock();
         Sound.win();
@@ -1388,13 +1692,53 @@
     }
   }
 
-  function openGame(game, explicitLevel, opts = {}) {
-    currentGame = game;
+  function openGame(gameMeta, explicitLevel, opts = {}) {
+    switchView("play");
+    const token = ++pendingLaunchToken;
+    currentGame = gameMeta;
     currentRunIsPractice = Boolean(opts.practice);
     currentRunIsDaily = Boolean(opts.daily);
-    const prog = Storage.getGameProgress(game.id);
-    switchView("play");
-    launchLevel(explicitLevel || prog.nextLevel);
+    const prog = Storage.getGameProgress(gameMeta.id);
+    const targetLevel = explicitLevel || prog.nextLevel;
+    const total = (gameMeta.levels && gameMeta.levels.length) || gameMeta.totalLevels || Storage.TOTAL_LEVELS_PER_GAME;
+    playGameTitle.textContent = gameMeta.title;
+    playLevelBadge.textContent = `LV ${targetLevel}/${total} ▾`;
+    playDiffBadge.textContent = difficultyBand(targetLevel);
+    playObjective.textContent = gameMeta.summary || "";
+    if (stageProgressFill) stageProgressFill.style.width = "0%";
+    if (stageProgressText) stageProgressText.textContent = `Stage ${targetLevel}/${total} • 0% Complete`;
+
+    const cached = typeof gameMeta.mount === "function" ? gameMeta : findLoadedGame(gameMeta.id);
+    if (cached) {
+      currentGame = cached;
+      launchLevel(targetLevel);
+      return Promise.resolve(cached);
+    }
+
+    gameMount.innerHTML = `<div class="view-sub" style="padding: 36px 12px;">Loading ${escapeHtml(gameMeta.title)}...</div>`;
+    return ensureGameLoaded(gameMeta.id)
+      .then((loadedGame) => {
+        if (token !== pendingLaunchToken || currentView !== "play") return null;
+        currentGame = loadedGame;
+        launchLevel(targetLevel);
+        return loadedGame;
+      })
+      .catch((err) => {
+        if (token !== pendingLaunchToken || currentView !== "play") return null;
+        gameMount.innerHTML = `
+          <div class="empty-box">
+            <strong>Unable to load ${escapeHtml(gameMeta.title)}</strong>
+            <p class="view-sub">${escapeHtml((err && err.message) || "Check script files and try again.")}</p>
+            <button type="button" class="btn btn-primary btn-sm" id="retryLoadGameBtn">Retry</button>
+          </div>
+        `;
+        const retryLoadBtn = document.getElementById("retryLoadGameBtn");
+        if (retryLoadBtn) {
+          retryLoadBtn.addEventListener("click", () => openGame(gameMeta, targetLevel, opts));
+        }
+        showToast("Load Failed", `Could not load ${gameMeta.title}.`);
+        return null;
+      });
   }
 
   function retryCurrentLevel() {
@@ -1409,6 +1753,8 @@
     if (Sound.setPaused) Sound.setPaused(false);
     runElapsedSec = 0;
     if (timerNode) timerNode.textContent = "0:00";
+    if (stageProgressFill) stageProgressFill.style.width = "0%";
+    if (stageProgressText && currentGame) stageProgressText.textContent = `Stage ${currentLevel}/${currentGame.levels.length} • 0% Complete`;
     if (activeInstance && typeof activeInstance.restart === "function") {
       activeInstance.restart();
       startRunClock();
@@ -1757,8 +2103,17 @@
 
   historyFilterSelect.addEventListener("change", () => {
     historyGameFilter = historyFilterSelect.value || "all";
+    showAllPlayedGames = false;
     renderProgress();
   });
+
+  if (playedGamesToggleBtn) {
+    playedGamesToggleBtn.addEventListener("click", () => {
+      Sound.ui();
+      showAllPlayedGames = !showAllPlayedGames;
+      renderProgress();
+    });
+  }
 
   clearHistoryBtn.addEventListener("click", () => {
     openConfirm({
@@ -1885,7 +2240,7 @@
   resetAllDataBtn.addEventListener("click", () => {
     openConfirm({
       title: "Reset ALL Player Data?",
-      message: "Permanently wipe all 800 levels, XP, achievements, profile settings, and history?",
+      message: "Permanently wipe all 2,000 levels, XP, achievements, profile settings, and history?",
       confirmLabel: "Wipe All Data",
       onConfirm: () => {
         Storage.resetAllData();

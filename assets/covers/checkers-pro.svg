@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#141826"/><stop offset="100%" stop-color="#280f1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.32"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.16"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-16) rotate(-7)">
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#182032" stroke="#2c354a" stroke-width="2.5"/>
+    <!-- Checkerboard Dark Squares -->
+    <g fill="#0c1018">
+      <rect x="-130" y="-82" width="64" height="54"/><rect x="-2" y="-82" width="64" height="54"/>
+      <rect x="-66" y="-28" width="64" height="54"/><rect x="62" y="-28" width="64" height="54"/>
+      <rect x="-130" y="26" width="64" height="54"/><rect x="-2" y="26" width="64" height="54"/>
+    </g>
+    <!-- Crimson King & Cyan Checker + Jump Arc -->
+    <path d="M-98 54Q-34 -34 94 -55" stroke="#fde047" stroke-width="4" stroke-dasharray="6 5" fill="none"/>
+    <circle cx="-34" cy="-1" r="24" fill="#075985" transform="translate(0,6)"/><circle cx="-34" cy="-1" r="24" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+    <circle cx="-98" cy="52" r="26" fill="#881337" transform="translate(0,7)"/><circle cx="-98" cy="52" r="26" fill="#e11d48" stroke="#fecdd3" stroke-width="2.5"/>
+    <text x="-98" y="60" fill="#facc15" font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle">★</text>
+  </g>
+</svg>

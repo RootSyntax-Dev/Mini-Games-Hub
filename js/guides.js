@@ -114,22 +114,6 @@
         { title: "Smart Conflict Radar", text: "Red cells flag clashes right away, or tap 💡 Hint if you get stuck." },
       ],
     },
-    "code-breaker": {
-      objective: "Deduce the hidden color code using exact and misplaced peg clues before tries run out.",
-      howTo: [
-        "Tap any slot in the active row (or press Left/Right), pick a color swatch below, then press Submit.",
-        "Green feedback dot = Right color in the exact spot. Amber dot = Right color in a different spot.",
-        "Check the Rules pill: Levels 1–14 use Unique colors only; Level 15+ allows duplicate colors!",
-      ],
-      controls: "Tap slots & color swatches · Keys 1–6 & Enter to submit.",
-      scoring: "Solve in half the max tries for 3★.",
-      failCondition: "Using all attempts without an exact match reveals the code and fails.",
-      tutorial: [
-        { title: "Fill & Submit", text: "Pick colors for each slot, then tap Submit to test your hypothesis." },
-        { title: "Read the Dots", text: "Green dots count exact matches; Amber dots count right colors in wrong slots." },
-        { title: "Check Duplicate Rule", text: "Stages 1–14 never repeat colors. Stage 15+ can repeat colors!" },
-      ],
-    },
     "snake-arcade": {
       objective: "Steer the snake to eat glowing energy orbs without hitting walls, barriers, or your tail.",
       howTo: [
@@ -179,19 +163,19 @@
       ],
     },
     "tactical-grid": {
-      objective: "Outsmart the AI opponent by completing lines on 3×3 or 4×4 tactical grids.",
+      objective: "Outsmart the AI across Best-of-3, Best-of-5, and 4x4/5x5 Blocked Tactical Arenas.",
       howTo: [
-        "Tap any empty cell to place your Crimson X mark.",
-        "Complete a full row, column, or diagonal (3-in-a-row on Lv 1–20, 4-in-a-row on Lv 21–50) to score a round win.",
-        "Block the AI's Cyan O traps to win the required rounds in the match.",
+        "Tap any open cell to place your Crimson X mark.",
+        "Lv 1–15 play Best of 3 on 3×3; Lv 16–30 Best of 5 on 3×3; Lv 31–40 Best of 5 on 4×4; Lv 41–50 Best of 5 on 5×5 with blocked cells (Connect-4).",
+        "Block the AI's Cyan O traps and strike full lines to capture the series!",
       ],
-      controls: "Tap/Click empty squares directly.",
-      scoring: "Win the required match rounds undefeated against the AI for 3★.",
-      failCondition: "Letting the AI reach the target round wins first loses the match.",
+      controls: "Tap/Click open cells directly.",
+      scoring: "Capture the required round wins ahead of the AI for 3★.",
+      failCondition: "Letting the AI reach the target round wins first loses the series.",
       tutorial: [
-        { title: "Control Center & Corners", text: "Claim center/corner forks early to force two winning threats at once." },
-        { title: "Watch for AI Blocks", text: "Higher stages sharpen AI minimax & fork tactics — always block open lines!" },
-        { title: "4×4 Connect Arena", text: "From Stage 21 onward, connect 4 marks across an expanded 4×4 tactical grid." },
+        { title: "Best-of-Series Format", text: "Win the target number of tactical rounds to clear each stage!" },
+        { title: "Watch for AI Forks", text: "Higher stages sharpen minimax & fork-blocking tactics — defend open lines early." },
+        { title: "4x4 & 5x5 Arenas", text: "Stages 31–50 expand to 4-in-a-row grids with blocked sector barriers on Lv 41+." },
       ],
     },
     "brick-breaker": {
@@ -258,15 +242,221 @@
         { title: "Quick Keys 1–4", text: "On keyboard, keys 1–4 correspond cleanly to all four choices." },
       ],
     },
+    "neon-pong": {
+      objective: "Outscore the AI paddle in high-speed neon rallies.",
+      howTo: ["Move your crimson paddle via drag, mouse, or Arrow/AD keys.", "Hit near paddle edges for sharp spin shots."],
+      controls: "Touch drag / Mouse / Arrow keys / A & D.",
+      scoring: "Win 3★ by shutting out the AI.",
+      failCondition: "AI reaches the target point goal first.",
+      tutorial: [{ title: "Move & Deflect", text: "Slide left/right to intercept incoming energy balls." }, { title: "Edge Spin", text: "Clip the ball with your paddle edge for sharp angles." }, { title: "Reach Goal Points", text: "Score the required goals before the AI!" }],
+    },
+    "bubble-shooter": {
+      objective: "Match 3+ same-color plasma bubbles before clusters drop too low.",
+      howTo: ["Aim canon by moving/tapping or Arrow keys, then tap/Space to fire.", "Floating orphan bubbles automatically drop cleanly!"],
+      controls: "Pointer aim & tap / Arrow keys & Space.",
+      scoring: "Hit target pop count quickly.",
+      failCondition: "Any bubble crossing the danger line ends the run.",
+      tutorial: [{ title: "Bank Off Walls", text: "Bounce shots off side walls to reach tucked clusters." }, { title: "Cut Anchors", text: "Pop high clusters so dangling bubbles fall for bonus credit!" }, { title: "Watch the Ceiling", text: "The ceiling descends every few shots." }],
+    },
+    "alien-swarm": {
+      objective: "Protect bunker shields and blast every descending alien.",
+      howTo: ["Steer left/right with drag or Arrow/AD keys while plasma auto-fires.", "Use green bunkers to block enemy fire."],
+      controls: "Touch drag / Mouse / Arrow keys / A & D.",
+      scoring: "Eliminate the swarm with full shields for 3★.",
+      failCondition: "Losing all 3 shields or letting aliens reach bottom fails.",
+      tutorial: [{ title: "Auto-Fire Cannon", text: "Focus on dodging shots and picking off outer columns." }, { title: "Bunker Cover", text: "Green bunkers absorb enemy fire — watch their color." }, { title: "Clear the Swarm", text: "Destroy every alien invader before they breach." }],
+    },
+    "stack-tower": {
+      objective: "Time taps cleanly to stack moving blocks to target height.",
+      howTo: ["Tap or press Space when the moving layer aligns with the base.", "Any overhanging trim falls off, shrinking your landing pad!"],
+      controls: "Tap canvas / Space / Enter.",
+      scoring: "Reach target floors with frequent perfect alignments for 3★.",
+      failCondition: "Missing the tower top completely ends the stack.",
+      tutorial: [{ title: "Drop on Rhythm", text: "Tap cleanly when the moving slab covers the stack." }, { title: "Perfect Locks", text: "Tight alignments keep full block width intact!" }, { title: "Reach Target Height", text: "Build up to the floor objective cleanly." }],
+    },
+    "blade-slicer": {
+      objective: "Swipe across flying plasma orbs while avoiding crimson bombs.",
+      howTo: ["Drag across the arena to slice flying orbs (+1, Gold +2).", "Never slice crimson bombs marked ✕!"],
+      controls: "Touch / Mouse swipe drag.",
+      scoring: "Reach the target slices with all 3 lives intact for 3★.",
+      failCondition: "Slicing 3 bombs ends the run.",
+      tutorial: [{ title: "Continuous Swipe", text: "Hold and sweep smoothly across multiple orbs in one stroke." }, { title: "Dodge Bombs", text: "Pause your stroke around red ✕ bombs." }, { title: "Chase Gold Orbs", text: "Smaller golden orbs count +2 toward your target!" }],
+    },
+    "lane-dash": {
+      objective: "Switch lanes cleanly to collect green energy cells and dodge roadblocks.",
+      howTo: ["Swipe left/right, tap sides, or press Arrow/AD to change lanes.", "Grab green energy cells while avoiding crimson barriers."],
+      controls: "Swipe / Tap side / Arrow keys / A & D.",
+      scoring: "Collect all energy cells with 3 shields left for 3★.",
+      failCondition: "Crashing 3 times depletes shields.",
+      tutorial: [{ title: "3-Lane Highway", text: "Switch cleanly between Left, Center, and Right lanes." }, { title: "Collect Green Cells", text: "Hit energy orbs to fill the stage target." }, { title: "Protect Shields", text: "Dodge red barrier cones." }],
+    },
+    "helix-drop": {
+      objective: "Rotate tower platforms so the bouncing ball drops through safe gaps.",
+      howTo: ["Drag left/right or press Arrow/AD keys to spin the helix rings.", "Avoid landing on crimson hazard wedges!"],
+      controls: "Touch drag / Arrow keys / A & D.",
+      scoring: "Drop past target floors cleanly for 3★.",
+      failCondition: "Touching any red wedge ends the descent.",
+      tutorial: [{ title: "Spin the Gaps", text: "Line open gaps right under the bouncing ball." }, { title: "Smash Combos", text: "Fall through 2+ gaps uninterrupted to smash the next platform!" }, { title: "Dodge Crimson", text: "Never bounce onto red hazard segments." }],
+    },
+    "cyber-pinball": {
+      objective: "Keep the silver pinball alive using dual flippers to hit bumpers and targets.",
+      howTo: ["Tap left/right half of table (or press A/D / Left/Right) to fire flippers.", "Hit bumpers (+50) and clear all 3 green drop targets (+150/200 bonus)."],
+      controls: "Tap Left/Right half / Arrow keys / A & D.",
+      scoring: "Reach the target score before losing 3 balls.",
+      failCondition: "Draining all 3 pinballs past the flippers ends the run.",
+      tutorial: [{ title: "Dual Flippers", text: "Left controls fire the crimson flipper; Right controls fire cyan." }, { title: "Hit Bumpers", text: "Bouncing inside the 3 bumpers racks up fast points." }, { title: "Drop Targets", text: "Hit all 3 top green targets to trigger a +200 sweep bonus!" }],
+    },
+    "nonogram-grid": {
+      objective: "Decode row and column clue sequences to fill the hidden matrix.",
+      howTo: ["Each number indicates consecutive filled squares in that line.", "Switch between ■ Fill and × Blank markers anytime."],
+      controls: "Tap cell · Right-click or × mode marks blanks.",
+      scoring: "Satisfy every row and column clue cleanly.",
+      failCondition: "Unlimited tries — experiment freely!",
+      tutorial: [{ title: "Read Clues", text: "'2 1' means a group of 2 filled cells, a gap, then 1 filled cell." }, { title: "Mark Blanks", text: "Use × Mark Blank to rule out empty cells." }, { title: "Complete Matrix", text: "Match every row & column clue to clear." }],
+    },
+    "pipe-flow": {
+      objective: "Rotate conduit pieces to route energy from the crimson Source to the Core.",
+      howTo: ["Tap any interior pipe tile to rotate it 90 degrees.", "Energized pipes glow cyan once connected to Source."],
+      controls: "Tap/Click pipe squares.",
+      scoring: "Connect the Reactor Core within Par turns for 3★.",
+      failCondition: "Unlimited turns!",
+      tutorial: [{ title: "Trace from Top-Left", text: "Follow the crimson Source outward as pipes light cyan." }, { title: "Rotate 90°", text: "Tap any elbow or straight pipe to spin it." }, { title: "Power the Core", text: "Reach bottom-right Reactor Core to win!" }],
+    },
+    "sokoban-push": {
+      objective: "Push all reactor crates onto glowing floor target pads.",
+      howTo: ["Swipe, press Arrows/WASD, or tap adjacent squares to walk and push.", "Use Undo Move if a crate gets wedged in a corner."],
+      controls: "Arrow keys / WASD / Swipe / Tap adjacent.",
+      scoring: "Place all crates efficiently for 3★.",
+      failCondition: "Use Undo or Try Again if crates lock in a corner.",
+      tutorial: [{ title: "Push, Never Pull", text: "Crates move forward when pushed from behind." }, { title: "Avoid Corners", text: "Keep crates off outer wall corners unless a target pad sits there." }, { title: "Undo Anytime", text: "Tap ↶ Undo Move cleanly if you trap a crate." }],
+    },
+    "water-sort": {
+      objective: "Sort all glowing liquids until every filled tube holds 4 matching units.",
+      howTo: ["Tap a source tube, then tap a matching-top or empty target tube.", "Use Undo Pour to step backward cleanly."],
+      controls: "Tap tubes directly.",
+      scoring: "Minimize pours for 3★.",
+      failCondition: "Restart or Undo anytime if tubes lock.",
+      tutorial: [{ title: "Pour Matching Tops", text: "Liquid only pours onto an identical top color or an empty tube." }, { title: "Free Empty Tubes", text: "Always keep at least one empty buffer tube open." }, { title: "Complete All Colors", text: "Fill each color tube with 4 matching units!" }],
+    },
+    "laser-mirror": {
+      objective: "Rotate 45-degree mirrors so the laser strikes every green crystal.",
+      howTo: ["Tap any mirror cell to toggle between ╱ and ╲ angles.", "Watch the crimson laser trace live across the grid."],
+      controls: "Tap mirror cells.",
+      scoring: "Light all crystal targets cleanly for 3★.",
+      failCondition: "Unlimited rotations!",
+      tutorial: [{ title: "Check Beam Path", text: "The crimson emitter fires rightward from top-left." }, { title: "Flip 45° Prisms", text: "Tap a mirror to flip its bounce direction 90 degrees." }, { title: "Hit All Crystals", text: "Light up every diamond crystal target to clear!" }],
+    },
+    "unblock-exit": {
+      objective: "Slide vehicles inside the 6x6 grid to free the crimson car through EXIT.",
+      howTo: ["Tap any car to select it, then tap an open lane square ahead/behind it (or use -1/+1 buttons).", "Clear blocking trucks vertically so the red car reaches the right edge."],
+      controls: "Tap vehicle & destination cell · -1 / +1 buttons.",
+      scoring: "Escape in minimal moves for 3★.",
+      failCondition: "Unlimited moves!",
+      tutorial: [{ title: "Horizontal vs Vertical", text: "Vehicles only slide along their long axis." }, { title: "Tap Vehicle then Space", text: "Select any car and tap ahead/behind to glide it." }, { title: "Reach Right Gate", text: "Slide the crimson car all the way right!" }],
+    },
+    "hexa-fit": {
+      objective: "Place all colored polyomino blocks to fill the board completely.",
+      howTo: ["Select a piece below, then tap an empty origin square to place it.", "Tap any placed piece to pick it back up."],
+      controls: "Tap piece chip · Tap board cell.",
+      scoring: "Fill 100% of squares cleanly.",
+      failCondition: "Tap placed blocks anytime to rearrange.",
+      tutorial: [{ title: "Pick Piece Below", text: "Chips show each block's size (e.g. 3u) and color." }, { title: "Anchor Top-Left", text: "Tap an empty board square to drop the active block." }, { title: "Rearrange Freely", text: "Tap any placed block to return it to the tray." }],
+    },
+    "island-bridges": {
+      objective: "Connect numbered islands with single or double orthogonal bridges.",
+      howTo: ["Tap one island then an aligned neighbor to cycle 0 → 1 → 2 → 0 bridges.", "Numbers show how many total bridges must attach to that island."],
+      controls: "Tap island pairs.",
+      scoring: "Satisfy every island count cleanly.",
+      failCondition: "Unlimited edits!",
+      tutorial: [{ title: "Select Pair", text: "Tap one island circle, then tap its horizontal or vertical neighbor." }, { title: "Single or Double", text: "Each tap cycles 1 bridge, 2 bridges, then removes them." }, { title: "Match All Counts", text: "Green circles mean that island's exact count is met!" }],
+    },
+    "reversi-flip": {
+      objective: "Outflank AI discs on the 8x8 board to finish with more crimson discs.",
+      howTo: ["Tap any highlighted dot to place a disc trapping cyan discs between yours.", "Trapped lines flip to crimson across all 8 directions."],
+      controls: "Tap valid highlighted squares.",
+      scoring: "Win by ≥16 discs for 3★.",
+      failCondition: "AI finishing with more discs loses the match.",
+      tutorial: [{ title: "Trap Between Discs", text: "Every legal move must sandwich at least one cyan disc." }, { title: "Guard Corners", text: "Corners can never be flipped back — seize them first!" }, { title: "Majority Wins", text: "Hold more crimson discs when all moves end." }],
+    },
+    "checkers-pro": {
+      objective: "Capture all AI checkers diagonally or force zero legal moves.",
+      howTo: ["Tap a crimson checker, then tap a highlighted diagonal destination.", "Reach the top rank to crown a King (★) with backward movement!"],
+      controls: "Tap piece & highlighted square.",
+      scoring: "Sweep the AI cleanly for 3★.",
+      failCondition: "Losing all checkers ends the match.",
+      tutorial: [{ title: "Mandatory Jumps", text: "When a diagonal capture is available, you must take it!" }, { title: "Crown Kings", text: "Reach row 1 to earn ★ Kings that move both forward and back." }, { title: "Control Center", text: "Keep back-row guards until needed." }],
+    },
+    "chess-mate": {
+      objective: "Deliver Checkmate in 1 move for White on authentic 8x8 boards.",
+      howTo: ["Tap a White piece, then tap the square delivering unavoidable checkmate.", "Use 💡 Hint if you want to spotlight the winning piece."],
+      controls: "Tap White piece & destination square.",
+      scoring: "Solve on first attempt for 3★.",
+      failCondition: "Wrong attempts warn cleanly so you can retry immediately.",
+      tutorial: [{ title: "Spot the Black King", text: "Inspect every escape square around the Black King." }, { title: "Find the Force Move", text: "Pick the White Queen, Rook, Bishop, or Knight to seal all exits!" }, { title: "Use Hints Wisely", text: "Stuck? Tap 💡 Hint to reveal the winning tactical motif." }],
+    },
+    "naval-radar": {
+      objective: "Sink the entire hidden fleet before running out of torpedoes.",
+      howTo: ["Tap radar squares to fire torpedoes (💥 = Hit, • = Miss).", "Follow hits orthogonally to sink full ship lengths."],
+      controls: "Tap radar grid squares.",
+      scoring: "Clear the fleet efficiently for 3★.",
+      failCondition: "Spending all torpedoes before sinking every ship fails.",
+      tutorial: [{ title: "Checkerboard Search", text: "Fire in spaced gaps first — every ship is at least 2 cells long!" }, { title: "Chase Hits", text: "When you score a 💥 Hit, target adjacent squares to finish the ship." }, { title: "Watch Torpedo Count", text: "Each miss burns ammo." }],
+    },
+    "dots-boxes": {
+      objective: "Draw connecting lines to close territory boxes and outscore the AI.",
+      howTo: ["Tap between adjacent dots to claim a crimson edge.", "Closing the 4th side of any box scores +1 and grants an instant Bonus Turn!"],
+      controls: "Tap dashed gap lines between dots.",
+      scoring: "Finish with more claimed boxes than AI.",
+      failCondition: "AI claiming more boxes loses.",
+      tutorial: [{ title: "Claim 4th Edge", text: "Look for 3-sided boxes to capture them and earn an extra turn!" }, { title: "Avoid Freebies", text: "Don't draw the 3rd edge on a box if AI can immediately close it." }, { title: "Chain Combos", text: "Chain multiple captures in a single turn!" }],
+    },
+    "word-search": {
+      objective: "Find every hidden theme word inside the letter matrix.",
+      howTo: ["Tap the first letter of a word, then tap its last letter (horizontal, vertical, or diagonal).", "Found words glow green cleanly across the board."],
+      controls: "Tap Start letter & End letter.",
+      scoring: "Locate all hidden words.",
+      failCondition: "Unlimited tries!",
+      tutorial: [{ title: "Check Word List", text: "Words shown in the top bar sit horizontally, vertically, or diagonally." }, { title: "Two-Tap Select", text: "Tap the first letter, then tap the final letter to claim it!" }, { title: "Clear All Chips", text: "Find every listed word to clear the stage." }],
+    },
+    "word-rescue": {
+      objective: "Reveal the secret themed cipher word letter by letter.",
+      howTo: ["Tap keys on the A–Z keyboard or type on your keyboard.", "Each wrong guess damages one shield segment."],
+      controls: "On-screen A–Z keys or Physical keyboard.",
+      scoring: "Solve with ≤1 miss for 3★.",
+      failCondition: "Breaking all shields ends the rescue.",
+      tutorial: [{ title: "Check Theme Clue", text: "Use the top category clue + first revealed letter to narrow guesses." }, { title: "Start with Vowels", text: "Try common vowels (E, A, O, I) and frequent consonants early." }, { title: "Protect Shields", text: "Every wrong letter breaks one shield." }],
+    },
+    "chimp-memory": {
+      objective: "Memorize scattered number spots 1–N and tap them in ascending order.",
+      howTo: ["Scan where 1 through N sit before tapping 1.", "Once you tap 1, the rest hide behind blank squares — tap 2, 3, ... by memory!"],
+      controls: "Tap grid tiles directly.",
+      scoring: "Clear all rounds cleanly for 3★.",
+      failCondition: "Tapping any out-of-order square ends the run.",
+      tutorial: [{ title: "Take Your Time Before 1", text: "Numbers stay visible until you tap #1 — snapshot the whole layout!" }, { title: "Trace Path #2→N", text: "Trace the sequence visually with your eyes before starting." }, { title: "Clear Multi-Rounds", text: "Complete all target rounds to finish the stage." }],
+    },
+    "target-reflex": {
+      objective: "Snap-click shrinking precision targets before they vanish.",
+      howTo: ["Tap inside the outer cyan ring before the crimson core decays.", "Don't let 3 targets expire."],
+      controls: "Tap / Click targets directly.",
+      scoring: "Hit all targets with full 3 lives for 3★.",
+      failCondition: "Letting 3 targets decay loses all lives.",
+      tutorial: [{ title: "Fast Reaction", text: "Click inside the ring while it shrinks — earlier hits feel effortless." }, { title: "Watch Multi-Spawns", text: "Up to 3 targets can shrink simultaneously!" }, { title: "Protect 3 Lives", text: "Complete the hit goal cleanly." }],
+    },
   };
 
   function validateAllLevels(gamesList) {
     const issues = [];
     const list = gamesList || global.ArcadeGames || [];
-    if (list.length !== 16) {
-      issues.push(`Expected 16 games, found ${list.length}`);
+    if (list.length !== 40) {
+      issues.push(`Expected 40 games, found ${list.length}`);
     }
+    const seenIds = new Set();
+    const seenTitles = new Set();
     list.forEach((g) => {
+      if (seenIds.has(g.id)) issues.push(`Duplicate game id: ${g.id}`);
+      seenIds.add(g.id);
+      if (seenTitles.has(g.title)) issues.push(`Duplicate game title: ${g.title}`);
+      seenTitles.add(g.title);
       if (!GUIDES[g.id]) issues.push(`Missing guide/tutorial for ${g.id}`);
       if (!Array.isArray(g.levels) || g.levels.length !== 50) {
         issues.push(`${g.id}: expected 50 levels`);
@@ -292,14 +482,11 @@
         if (g.id === "space-blitz" && (!lv.goal || lv.goal < 5 || lv.meteorSpeed <= 0)) {
           issues.push(`space-blitz Lv ${lv.level}: invalid meteor goal or speed`);
         }
-        if (g.id === "tactical-grid" && (![3, 4].includes(lv.size) || lv.targetWins < 1)) {
+        if (g.id === "tactical-grid" && (![3, 4, 5].includes(lv.size) || lv.targetWins < 2)) {
           issues.push(`tactical-grid Lv ${lv.level}: invalid board size or targetWins`);
         }
         if (g.id === "card-match" && lv.maxMoves && lv.maxMoves < lv.pairs) {
           issues.push(`card-match Lv ${lv.level}: impossible move cap`);
-        }
-        if (g.id === "code-breaker" && !lv.allowRepeats && lv.slots > lv.colors) {
-          issues.push(`code-breaker Lv ${lv.level}: unique slots exceed color count`);
         }
         if (g.id === "sliding-puzzle" && ![3, 4, 5].includes(lv.size)) {
           issues.push(`sliding-puzzle Lv ${lv.level}: invalid size`);
@@ -311,7 +498,7 @@
           const blockedSpawn = lv.walls.some(([r, c]) => r === 8 && c >= 2 && c <= 7);
           if (blockedSpawn) issues.push(`snake-arcade Lv ${lv.level}: barrier blocks snake spawn lane`);
         }
-        if (g.id === "whack-goblin" && lv.goal > Math.floor((lv.timeSec * 1000) / lv.spawnMs) * 2) {
+        if (g.id === "whack-goblin" && lv.goal > Math.floor((lv.timeSec * 1000) / lv.spawnMs) * (lv.simultaneous || 1) * 2) {
           issues.push(`whack-goblin Lv ${lv.level}: unreachable goal`);
         }
         if (g.id === "flappy-dodge" && (lv.gap < 70 || lv.speed <= 0 || lv.goal < 1)) {

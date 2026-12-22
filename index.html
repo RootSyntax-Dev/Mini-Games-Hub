@@ -51,7 +51,7 @@
         <section class="home-section">
           <div class="section-mini-head">
             <h2>Game of the Day &amp; Recommended</h2>
-            <button type="button" class="link-btn" id="homeBrowseAllBtn">Browse All 16 &rarr;</button>
+            <button type="button" class="link-btn" id="homeBrowseAllBtn">Browse All 40 &rarr;</button>
           </div>
           <div id="homeRecommendedGrid" class="game-grid compact-grid"></div>
         </section>
@@ -77,11 +77,12 @@
       <main id="libraryView" class="stage hidden">
         <div class="toolbar">
           <div class="filter-row" role="tablist" aria-label="Filter games">
-            <button type="button" class="tab-pill active" data-filter="all">All (16)</button>
+            <button type="button" class="tab-pill active" data-filter="all">All (40)</button>
             <button type="button" class="tab-pill" data-filter="favorites">★ Favorites</button>
-            <button type="button" class="tab-pill" data-filter="memory">Memory &amp; Word</button>
-            <button type="button" class="tab-pill" data-filter="logic">Logic &amp; Math</button>
-            <button type="button" class="tab-pill" data-filter="arcade">Fun &amp; Arcade</button>
+            <button type="button" class="tab-pill" data-filter="arcade">Arcade</button>
+            <button type="button" class="tab-pill" data-filter="puzzle">Puzzle</button>
+            <button type="button" class="tab-pill" data-filter="board">Board</button>
+            <button type="button" class="tab-pill" data-filter="memory">Word &amp; Memory</button>
           </div>
 
           <div class="library-controls">
@@ -135,34 +136,39 @@
 
         <div id="historyStatsRow" class="history-kpi-grid"></div>
 
-        <div class="analytics-split">
-          <div class="panel-box">
-            <div class="section-mini-head"><h2>7-Day Activity</h2></div>
+        <div class="progress-analytics-grid">
+          <section class="panel-box activity-panel">
+            <div class="section-mini-head">
+              <h2>7-Day Activity</h2>
+              <span class="view-sub" id="activityWeekTotal"></span>
+            </div>
             <div id="activityChart" class="bar-chart"></div>
-          </div>
-          <div class="panel-box">
-            <div class="section-mini-head"><h2>Category Mastery</h2></div>
-            <div id="categoryBars" class="cat-bars"></div>
-          </div>
+          </section>
+
+          <section class="panel-box highlights-panel">
+            <div class="section-mini-head">
+              <h2>Top Highlights</h2>
+              <span class="view-sub" id="highlightsStreakBadge"></span>
+            </div>
+            <div id="highlightsList" class="highlights-list"></div>
+          </section>
         </div>
 
+        <div class="played-section-head">
+          <h2 id="playedSectionTitle">Played Games</h2>
+          <span class="view-sub" id="playedSectionMeta"></span>
+        </div>
         <div id="masteryGrid" class="mastery-row"></div>
+        <div id="playedGamesToggleWrap" class="played-toggle-wrap hidden">
+          <button type="button" class="btn btn-ghost btn-sm" id="playedGamesToggleBtn"></button>
+        </div>
 
-        <div class="analytics-split">
-          <div class="history-panel">
-            <div class="history-panel-head">
-              <span>Completed History Log</span>
-              <span class="view-sub" id="historyShownCount"></span>
-            </div>
-            <div id="historyList" class="history-scroll"></div>
+        <div class="history-panel">
+          <div class="history-panel-head">
+            <span>Recent Matches</span>
+            <span class="view-sub" id="historyShownCount"></span>
           </div>
-          <div class="history-panel">
-            <div class="history-panel-head">
-              <span>Recent Activity Feed</span>
-              <span class="view-sub" id="recentEventsCount">Milestones &amp; Badges</span>
-            </div>
-            <div id="recentEventsList" class="history-scroll"></div>
-          </div>
+          <div id="historyList" class="history-scroll"></div>
         </div>
       </main>
 
@@ -331,6 +337,15 @@
           </div>
         </div>
 
+        <div id="stageProgressWrap" class="stage-progress-wrap">
+          <div class="stage-progress-head">
+            <span id="stageProgressText">Stage 1/50 &bull; 0% Complete</span>
+          </div>
+          <div class="stage-progress-track">
+            <div class="stage-progress-fill" id="stageProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
         <div id="rulesBanner" class="rules-banner hidden"></div>
         <div class="level-bar" id="levelStrip" aria-label="Level quick navigation"></div>
 
@@ -427,26 +442,11 @@
     <!-- Toast Notifications -->
     <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
-    <script src="js/storage.js"></script>
-    <script src="js/sound.js"></script>
-    <script src="js/icons.js"></script>
-    <script src="js/guides.js"></script>
-    <script src="js/games/block-drop.js"></script>
-    <script src="js/games/sudoku-vault.js"></script>
-    <script src="js/games/brick-breaker.js"></script>
-    <script src="js/games/snake-arcade.js"></script>
-    <script src="js/games/merge-numbers.js"></script>
-    <script src="js/games/minesweeper.js"></script>
-    <script src="js/games/flappy-dodge.js"></script>
-    <script src="js/games/space-blitz.js"></script>
-    <script src="js/games/word-guess.js"></script>
-    <script src="js/games/card-match.js"></script>
-    <script src="js/games/sliding-puzzle.js"></script>
-    <script src="js/games/code-breaker.js"></script>
-    <script src="js/games/pattern-memory.js"></script>
-    <script src="js/games/whack-goblin.js"></script>
-    <script src="js/games/math-sprint.js"></script>
-    <script src="js/games/tactical-grid.js"></script>
-    <script src="js/app.js"></script>
+    <script src="./js/storage.js"></script>
+    <script src="./js/sound.js"></script>
+    <script src="./js/icons.js"></script>
+    <script src="./js/catalog.js"></script>
+    <script src="./js/guides.js"></script>
+    <script src="./js/app.js"></script>
   </body>
 </html>

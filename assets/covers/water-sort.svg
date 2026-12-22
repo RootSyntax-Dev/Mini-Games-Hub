@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="60%" stop-color="#13192a"/><stop offset="100%" stop-color="#271022"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.2"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- 4 3D Glass Tubes with Glowing Liquids -->
+  <g>
+    <!-- Tube 1: Pure Crimson -->
+    <rect x="86" y="64" width="56" height="162" rx="28" fill="#0d1320" stroke="#475569" stroke-width="3"/>
+    <rect x="92" y="96" width="44" height="122" rx="20" fill="#e11d48"/>
+    <rect x="98" y="84" width="8" height="120" rx="4" fill="#ffffff" opacity="0.2"/>
+    <!-- Tube 2: Layered Cyan & Gold (tilted pouring) -->
+    <g transform="translate(200,118) rotate(26)">
+      <rect x="-28" y="-76" width="56" height="156" rx="28" fill="#0d1320" stroke="#7dd3fc" stroke-width="3"/>
+      <rect x="-22" y="-10" width="44" height="82" rx="20" fill="#eab308"/>
+      <rect x="-22" y="-44" width="44" height="40" rx="6" fill="#38bdf8"/>
+    </g>
+    <!-- Pouring stream -->
+    <path d="M244 82Q282 98 286 164" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
+    <!-- Tube 3: Receiving Cyan -->
+    <rect x="260" y="64" width="56" height="162" rx="28" fill="#0d1320" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="266" y="136" width="44" height="82" rx="20" fill="#38bdf8"/>
+    <!-- Tube 4: Pure Emerald -->
+    <rect x="346" y="64" width="56" height="162" rx="28" fill="#0d1320" stroke="#22c55e" stroke-width="3"/>
+    <rect x="352" y="96" width="44" height="122" rx="20" fill="#22c55e"/>
+  </g>
+</svg>

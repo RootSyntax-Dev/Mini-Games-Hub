@@ -3,8 +3,8 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const goal = Math.min(18, 6 + Math.floor(idx / 4));
-    const fuseMs = Math.max(2300, 5200 - idx * 58);
+    const goal = Math.min(35, 15 + Math.floor(idx * 0.41));
+    const fuseMs = Math.max(2800, 5600 - idx * 56);
     const tier = level <= 12 ? 1 : level <= 24 ? 2 : level <= 37 ? 3 : 4;
     return {
       level,
@@ -136,6 +136,9 @@
         solved += 1;
         global.ArcadeSound.score();
         ctx.updateStat("solved", `${solved}/${cfg.goal}`);
+        if (typeof ctx.updateProgress === "function") {
+          ctx.updateProgress(solved / cfg.goal, `${solved} / ${cfg.goal} Solved`);
+        }
         if (solved >= cfg.goal) {
           stopFuse();
           ctx.onWin({ stars: 3, summary: `Solved ${cfg.goal} equations cleanly` });
@@ -258,7 +261,7 @@
     id: "math-sprint",
     title: "Math Sprint",
     category: "Quick Math",
-    group: "logic",
+    group: "puzzle",
     cover: "assets/covers/math-sprint.svg",
     summary: "50 fast mental-math stages scaling from addition to rapid division sprints.",
     levels: LEVELS,

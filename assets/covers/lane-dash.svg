@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="60%" stop-color="#111828"/><stop offset="100%" stop-color="#280e1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="150" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.22"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Perspective 3-Lane Highway -->
+  <polygon points="150,0 330,0 440,270 40,270" fill="#0f1524" stroke="#38bdf8" stroke-width="3"/>
+  <line x1="210" y1="0" x2="174" y2="270" stroke="#334155" stroke-width="4" stroke-dasharray="22 18"/>
+  <line x1="270" y1="0" x2="306" y2="270" stroke="#334155" stroke-width="4" stroke-dasharray="22 18"/>
+  <!-- Red Blocker Cones -->
+  <polygon points="164,86 202,86 196,110 156,110" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+  <polygon points="274,118 326,118 334,146 280,146" fill="#e11d48" stroke="#fda4af" stroke-width="2"/>
+  <!-- Green Turbo Energy Orb -->
+  <circle cx="240" cy="96" r="16" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
+  <!-- Player Cyber Racer -->
+  <g transform="translate(240,206)">
+    <polygon points="-28,-28 28,-28 36,34 -36,34" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+    <polygon points="-18,-18 18,-18 22,12 -22,12" fill="#0f172a"/>
+    <rect x="-24" y="28" width="14" height="8" rx="2" fill="#e11d48"/>
+    <rect x="10" y="28" width="14" height="8" rx="2" fill="#e11d48"/>
+  </g>
+</svg>

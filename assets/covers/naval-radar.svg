@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050b12"/><stop offset="60%" stop-color="#0d1c2b"/><stop offset="100%" stop-color="#22101d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.22"/><stop offset="100%" stop-color="#050b12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-16) rotate(-7)">
+    <rect x="-152" y="-92" width="304" height="184" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-152" y="-92" width="304" height="184" rx="16" fill="#091522" stroke="#22c55e" stroke-width="2.5"/>
+    <!-- Radar Sweep Circles -->
+    <circle cx="0" cy="0" r="82" stroke="#166534" stroke-width="2"/>
+    <circle cx="0" cy="0" r="46" stroke="#166534" stroke-width="2"/>
+    <line x1="-148" y1="0" x2="148" y2="0" stroke="#14532d" stroke-width="1.5"/>
+    <line x1="0" y1="-88" x2="0" y2="88" stroke="#14532d" stroke-width="1.5"/>
+    <!-- Battleship Silhouette + Direct Torpedo Hits -->
+    <rect x="-92" y="-22" width="144" height="36" rx="18" fill="#334155" stroke="#64748b" stroke-width="2"/>
+    <circle cx="-54" cy="-4" r="14" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+    <circle cx="-14" cy="-4" r="14" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+    <circle cx="26" cy="-4" r="12" fill="#facc15"/>
+    <circle cx="88" cy="44" r="8" fill="#38bdf8"/>
+  </g>
+</svg>

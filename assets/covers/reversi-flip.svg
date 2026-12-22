@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060d10"/><stop offset="60%" stop-color="#10221e"/><stop offset="100%" stop-color="#22101d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.18"/><stop offset="100%" stop-color="#060d10" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g transform="translate(240,140) skewX(-16) rotate(-7)">
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-142" y="-92" width="284" height="184" rx="16" fill="#10261e" stroke="#22c55e" stroke-width="2.5"/>
+    <g stroke="#1b3a2e" stroke-width="2">
+      <line x1="-48" y1="-88" x2="-48" y2="88"/><line x1="48" y1="-88" x2="48" y2="88"/>
+      <line x1="-138" y1="-30" x2="138" y2="-30"/><line x1="-138" y1="30" x2="138" y2="30"/>
+    </g>
+    <!-- Crimson & Cyan 3D Discs -->
+    <circle cx="-94" cy="-58" r="24" fill="#881337" transform="translate(0,6)"/><circle cx="-94" cy="-58" r="24" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+    <circle cx="0" cy="-58" r="24" fill="#075985" transform="translate(0,6)"/><circle cx="0" cy="-58" r="24" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+    <circle cx="-94" cy="0" r="24" fill="#075985" transform="translate(0,6)"/><circle cx="-94" cy="0" r="24" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+    <circle cx="0" cy="0" r="26" fill="#881337" transform="translate(0,7)"/><circle cx="0" cy="0" r="26" fill="#e11d48" stroke="#ffffff" stroke-width="2.5"/>
+    <circle cx="94" cy="0" r="24" fill="#881337" transform="translate(0,6)"/><circle cx="94" cy="0" r="24" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+    <circle cx="0" cy="58" r="24" fill="#881337" transform="translate(0,6)"/><circle cx="0" cy="58" r="24" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+  </g>
+</svg>

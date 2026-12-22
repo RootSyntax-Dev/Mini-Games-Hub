@@ -10,14 +10,14 @@
   const ACHIEVEMENTS = [
     { id: "first_victory", name: "First Victory", desc: "Complete your very first level in any game.", xp: 50, icon: "trophy", check: (m) => m.totalCleared >= 1, progress: (m) => ({ current: Math.min(1, m.totalCleared), target: 1 }) },
     { id: "getting_started", name: "Getting Started", desc: "Complete 10 levels across any games.", xp: 100, icon: "spark", check: (m) => m.totalCleared >= 10, progress: (m) => ({ current: Math.min(10, m.totalCleared), target: 10 }) },
-    { id: "logic_master", name: "Brain Master", desc: "Complete 50 Logic & Math levels.", xp: 200, icon: "brain", check: (m) => m.byGroup.logic >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.logic), target: 50 }) },
-    { id: "memory_expert", name: "Memory Expert", desc: "Complete 50 Memory & Word levels.", xp: 200, icon: "cards", check: (m) => m.byGroup.memory >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.memory), target: 50 }) },
-    { id: "arcade_legend", name: "Arcade Legend", desc: "Complete 50 Fun & Arcade levels.", xp: 200, icon: "bolt", check: (m) => m.byGroup.arcade >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.arcade), target: 50 }) },
+    { id: "logic_master", name: "Puzzle Master", desc: "Complete 50 Puzzle levels.", xp: 200, icon: "brain", check: (m) => m.byGroup.puzzle >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.puzzle), target: 50 }) },
+    { id: "memory_expert", name: "Memory Expert", desc: "Complete 50 Word & Memory levels.", xp: 200, icon: "cards", check: (m) => m.byGroup.memory >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.memory), target: 50 }) },
+    { id: "arcade_legend", name: "Arcade Legend", desc: "Complete 50 Arcade levels.", xp: 200, icon: "bolt", check: (m) => m.byGroup.arcade >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.arcade), target: 50 }) },
     { id: "perfectionist", name: "Perfectionist", desc: "Earn 3 stars on 10 different levels.", xp: 150, icon: "star", check: (m) => m.threeStarLevels >= 10, progress: (m) => ({ current: Math.min(10, m.threeStarLevels), target: 10 }) },
-    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 16 games.", xp: 250, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 16, progress: (m) => ({ current: Math.min(16, m.gamesClearedAtLeastOne), target: 16 }) },
+    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 40 games.", xp: 350, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 40, progress: (m) => ({ current: Math.min(40, m.gamesClearedAtLeastOne), target: 40 }) },
     { id: "dedicated", name: "Dedicated Player", desc: "Complete 100 levels total.", xp: 300, icon: "medal", check: (m) => m.totalCleared >= 100, progress: (m) => ({ current: Math.min(100, m.totalCleared), target: 100 }) },
     { id: "master_gamer", name: "Master Gamer", desc: "Complete 250 levels total.", xp: 400, icon: "crown", check: (m) => m.totalCleared >= 250, progress: (m) => ({ current: Math.min(250, m.totalCleared), target: 250 }) },
-    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 800 arcade levels.", xp: 1000, icon: "flame", check: (m) => m.totalCleared >= 800, progress: (m) => ({ current: Math.min(800, m.totalCleared), target: 800 }) },
+    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 2,000 arcade levels.", xp: 1500, icon: "flame", check: (m) => m.totalCleared >= 2000, progress: (m) => ({ current: Math.min(2000, m.totalCleared), target: 2000 }) },
     { id: "daily_habit", name: "Daily Challenger", desc: "Complete 3 Daily Challenges.", xp: 150, icon: "calendar", check: (m) => m.dailyCompletedCount >= 3, progress: (m) => ({ current: Math.min(3, m.dailyCompletedCount), target: 3 }) },
     { id: "century_stars", name: "Star Collector", desc: "Collect 100 total stars across levels.", xp: 150, icon: "gem", check: (m) => m.totalStars >= 100, progress: (m) => ({ current: Math.min(100, m.totalStars), target: 100 }) },
   ];
@@ -273,7 +273,7 @@
   }
 
   function computeMetrics(state, gamesList) {
-    const list = gamesList || global.ArcadeGames || [];
+    const list = gamesList || global.ArcadeCatalog || global.ArcadeGames || [];
     const groupMap = {};
     list.forEach((g) => { groupMap[g.id] = g.group; });
 
@@ -281,14 +281,15 @@
     let totalStars = 0;
     let threeStarLevels = 0;
     let gamesClearedAtLeastOne = 0;
-    const byGroup = { memory: 0, logic: 0, arcade: 0 };
+    const byGroup = { memory: 0, puzzle: 0, board: 0, arcade: 0 };
 
     Object.keys(state.games).forEach((gid) => {
       const rec = state.games[gid];
       const count = Array.isArray(rec.completedLevels) ? rec.completedLevels.length : 0;
       if (count > 0) gamesClearedAtLeastOne += 1;
       totalCleared += count;
-      const grp = groupMap[gid];
+      const rawGrp = groupMap[gid];
+      const grp = rawGrp === "logic" ? "puzzle" : rawGrp;
       if (grp && Object.prototype.hasOwnProperty.call(byGroup, grp)) {
         byGroup[grp] += count;
       }
@@ -356,7 +357,7 @@
   }
 
   function getDailyChallenge(gamesList, customDateStr) {
-    const list = gamesList && gamesList.length ? gamesList : (global.ArcadeGames || []);
+    const list = gamesList && gamesList.length ? gamesList : (global.ArcadeCatalog || global.ArcadeGames || []);
     const dateStr = customDateStr || getLocalDateStr();
     const state = loadState();
     if (!list.length) return null;
@@ -385,7 +386,7 @@
   }
 
   function getGameOfTheDay(gamesList, customDateStr) {
-    const list = gamesList && gamesList.length ? gamesList : (global.ArcadeGames || []);
+    const list = gamesList && gamesList.length ? gamesList : (global.ArcadeCatalog || global.ArcadeGames || []);
     if (!list.length) return null;
     const dateStr = customDateStr || getLocalDateStr();
     let hash = 0;
@@ -503,6 +504,7 @@
         summary,
         elapsedSec: cleanSecs,
         xpEarned,
+        completedTs: Date.now(),
         completedAt: new Date().toLocaleString(),
       });
       if (state.history.length > 100) state.history.length = 100;
@@ -703,7 +705,7 @@
   }
 
   function getGlobalStats(gamesList) {
-    const list = gamesList || global.ArcadeGames || [];
+    const list = gamesList || global.ArcadeCatalog || global.ArcadeGames || [];
     const state = loadState();
     const metrics = computeMetrics(state, list);
     const totalLevels = list.length * TOTAL_LEVELS_PER_GAME;

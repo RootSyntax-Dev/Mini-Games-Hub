@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#050811"/><stop offset="60%" stop-color="#101526"/><stop offset="100%" stop-color="#280d1b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="110" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#22c55e" stop-opacity="0.16"/><stop offset="100%" stop-color="#050811" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Descending Pixel Invader Squadron -->
+  <g>
+    <rect x="82" y="34" width="44" height="30" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="150" y="34" width="44" height="30" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="218" y="34" width="44" height="30" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="286" y="34" width="44" height="30" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="354" y="34" width="44" height="30" rx="6" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+    <rect x="116" y="84" width="44" height="30" rx="6" fill="#f97316" stroke="#fed7aa" stroke-width="1.5"/>
+    <rect x="184" y="84" width="44" height="30" rx="6" fill="#f97316" stroke="#fed7aa" stroke-width="1.5"/>
+    <rect x="252" y="84" width="44" height="30" rx="6" fill="#f97316" stroke="#fed7aa" stroke-width="1.5"/>
+    <rect x="320" y="84" width="44" height="30" rx="6" fill="#f97316" stroke="#fed7aa" stroke-width="1.5"/>
+  </g>
+  <!-- Invader eyes -->
+  <g fill="#090c14">
+    <rect x="92" y="44" width="8" height="8"/><rect x="108" y="44" width="8" height="8"/>
+    <rect x="228" y="44" width="8" height="8"/><rect x="244" y="44" width="8" height="8"/>
+    <rect x="262" y="94" width="8" height="8"/><rect x="278" y="94" width="8" height="8"/>
+  </g>
+  <!-- Bunker shields -->
+  <g fill="#22c55e" stroke="#86efac" stroke-width="1.5">
+    <rect x="76" y="176" width="76" height="20" rx="5"/>
+    <rect x="202" y="176" width="76" height="20" rx="5"/>
+    <rect x="328" y="176" width="76" height="20" rx="5"/>
+  </g>
+  <!-- Laser beam & Cannon -->
+  <line x1="240" y1="216" x2="240" y2="122" stroke="#38bdf8" stroke-width="6" opacity="0.45"/>
+  <line x1="240" y1="216" x2="240" y2="122" stroke="#ffffff" stroke-width="2.5"/>
+  <polygon points="240,214 268,250 212,250" fill="#f8fafc" stroke="#38bdf8" stroke-width="2"/>
+</svg>

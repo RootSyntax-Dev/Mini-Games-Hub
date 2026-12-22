@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#14182a"/><stop offset="100%" stop-color="#2a0e1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/><stop offset="55%" stop-color="#e11d48" stop-opacity="0.22"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Sliced glowing orbs halves -->
+  <path d="M168 158A42 42 0 0 1 224 102Z" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+  <path d="M192 174A42 42 0 0 0 248 118Z" fill="#0284c7" stroke="#7dd3fc" stroke-width="2"/>
+  <circle cx="348" cy="96" r="32" fill="#eab308" stroke="#fef08a" stroke-width="2.5"/>
+  <circle cx="106" cy="98" r="26" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
+  <!-- Bomb hazard -->
+  <circle cx="368" cy="196" r="24" fill="#1e293b" stroke="#fb7185" stroke-width="2.5"/>
+  <text x="368" y="204" fill="#fb7185" font-family="system-ui,sans-serif" font-weight="900" font-size="22" text-anchor="middle">✕</text>
+  <!-- Blade slash arc -->
+  <path d="M72 224Q216 142 414 48" stroke="#e11d48" stroke-width="14" stroke-linecap="round" opacity="0.32"/>
+  <path d="M72 224Q216 142 414 48" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="240" cy="135" r="5" fill="#fde047"/>
+</svg>

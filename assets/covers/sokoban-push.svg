@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#141826"/><stop offset="100%" stop-color="#28111c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.28"/><stop offset="60%" stop-color="#22c55e" stop-opacity="0.16"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <g stroke="#1e273a" stroke-width="1.5">
+    <path d="M-20 160L240 30L500 160L240 290Z" fill="#0b101b"/>
+  </g>
+  <!-- Green Target Pad -->
+  <polygon points="314,132 368,105 422,132 368,159" fill="#14532d" stroke="#22c55e" stroke-width="3"/>
+  <!-- 3D Reactor Crate -->
+  <g>
+    <polygon points="200,130 256,102 312,130 256,158" fill="#fb923c" stroke="#fed7aa" stroke-width="1.5"/>
+    <polygon points="200,130 256,158 256,204 200,176" fill="#ea580c"/>
+    <polygon points="256,158 312,130 312,176 256,204" fill="#9a3412"/>
+    <line x1="210" y1="146" x2="246" y2="188" stroke="#fed7aa" stroke-width="3"/>
+    <line x1="246" y1="146" x2="210" y2="188" stroke="#fed7aa" stroke-width="3"/>
+  </g>
+  <!-- Pusher Bot -->
+  <g>
+    <polygon points="108,142 152,120 196,142 152,164" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.5"/>
+    <polygon points="108,142 152,164 152,202 108,180" fill="#0284c7"/>
+    <polygon points="152,164 196,142 196,180 152,202" fill="#075985"/>
+  </g>
+  <!-- Push arrow -->
+  <path d="M276 116L334 116" stroke="#86efac" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round"/>
+</svg>

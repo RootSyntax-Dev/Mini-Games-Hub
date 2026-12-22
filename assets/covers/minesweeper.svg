@@ -1,43 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="100%" stop-color="#191622"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="55%" stop-color="#141826"/><stop offset="100%" stop-color="#290f1b"/>
     </linearGradient>
-    <radialGradient id="glow" cx="235" cy="95" r="140" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.1"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="255" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="60%" stop-color="#38bdf8" stop-opacity="0.14"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <rect x="112" y="20" width="176" height="140" rx="12" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
-  <g font-family="system-ui,sans-serif" font-weight="900" font-size="18" text-anchor="middle">
-    <!-- Row 1 -->
-    <rect x="124" y="32" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="141" y="55" fill="#38bdf8">1</text>
-    <rect x="164" y="32" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="181" y="55" fill="#22c55e">2</text>
-    <rect x="204" y="32" width="34" height="34" rx="6" fill="#281622" stroke="#e11d48" stroke-width="1.5"/>
-    <path d="M217 41V57M217 41L228 45L217 49" stroke="#fb7185" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="#fb7185"/>
-    <rect x="244" y="32" width="34" height="34" rx="6" fill="#1c2333" stroke="#334155"/>
-    <!-- Row 2 -->
-    <rect x="124" y="73" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <rect x="164" y="73" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="181" y="96" fill="#f87171">3</text>
-    <rect x="204" y="73" width="34" height="34" rx="6" fill="#3b121e" stroke="#fb7185" stroke-width="2"/>
-    <circle cx="221" cy="90" r="8" fill="#fb7185"/>
-    <path d="M221 79V101M210 90H232M214 83L228 97M228 83L214 97" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round"/>
-    <rect x="244" y="73" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="261" y="96" fill="#eab308">2</text>
-    <!-- Row 3 -->
-    <rect x="124" y="114" width="34" height="34" rx="6" fill="#1c2333" stroke="#334155"/>
-    <rect x="164" y="114" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="181" y="137" fill="#38bdf8">1</text>
-    <rect x="204" y="114" width="34" height="34" rx="6" fill="#172033" stroke="#27324a"/>
-    <text x="221" y="137" fill="#22c55e">2</text>
-    <rect x="244" y="114" width="34" height="34" rx="6" fill="#1c2333" stroke="#334155"/>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Tilted 3D Minefield Slab -->
+  <g transform="translate(240,142) skewX(-16) rotate(-7)">
+    <rect x="-148" y="-92" width="296" height="190" rx="16" fill="#03050a" opacity="0.72" transform="translate(12,18)"/>
+    <rect x="-148" y="-92" width="296" height="190" rx="16" fill="#0e1420" stroke="#2c3549" stroke-width="2.5"/>
+    <g font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle">
+      <!-- Raised 3D Unrevealed Tiles -->
+      <rect x="-132" y="-76" width="58" height="50" rx="8" fill="#1e293b" transform="translate(0,5)"/>
+      <rect x="-132" y="-76" width="58" height="50" rx="8" fill="#334155" stroke="#475569"/>
+      <rect x="74" y="42" width="58" height="50" rx="8" fill="#1e293b" transform="translate(0,5)"/>
+      <rect x="74" y="42" width="58" height="50" rx="8" fill="#334155" stroke="#475569"/>
+      <!-- Revealed Clues -->
+      <rect x="-64" y="-76" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="-35" y="-42" fill="#38bdf8">1</text>
+      <rect x="4" y="-76" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="33" y="-42" fill="#22c55e">2</text>
+      <rect x="74" y="-76" width="58" height="50" rx="8" fill="#2c1220" stroke="#e11d48" stroke-width="2"/>
+      <!-- Flag icon -->
+      <path d="M97 -64V-36M97 -64L118 -56L97 -48" stroke="#fb7185" stroke-width="3.5" fill="#fb7185" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Row 2 + Detonating Hero 3D Mine -->
+      <rect x="-132" y="-17" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="-103" y="17" fill="#38bdf8">1</text>
+      <rect x="-64" y="-17" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="-35" y="17" fill="#f87171">3</text>
+      <rect x="2" y="-21" width="64" height="56" rx="10" fill="#7f1d1d" transform="translate(0,6)"/>
+      <rect x="2" y="-23" width="64" height="56" rx="10" fill="#450a0a" stroke="#fb7185" stroke-width="2.5"/>
+      <circle cx="34" cy="5" r="13" fill="#e11d48"/>
+      <path d="M34 -13V23M16 5H52M22 -7L46 17M46 -7L22 17" stroke="#fda4af" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="1" r="3.5" fill="#fff"/>
+      <rect x="74" y="-17" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="103" y="17" fill="#facc15">2</text>
+      <!-- Row 3 -->
+      <rect x="-64" y="42" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="-35" y="76" fill="#22c55e">2</text>
+      <rect x="4" y="42" width="58" height="50" rx="8" fill="#101624" stroke="#1e293b"/>
+      <text x="33" y="76" fill="#38bdf8">1</text>
+    </g>
   </g>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

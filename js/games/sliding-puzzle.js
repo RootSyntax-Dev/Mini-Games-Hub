@@ -154,6 +154,9 @@
       });
       ctx.updateStat("moves", String(moves));
       ctx.updateStat("aligned", `${aligned}/${size * size - 1}`);
+      if (typeof ctx.updateProgress === "function") {
+        ctx.updateProgress(aligned / (size * size - 1), `${aligned} / ${size * size - 1} Aligned`);
+      }
     }
 
     function trySlide(idx) {
@@ -305,7 +308,7 @@
     id: "sliding-puzzle",
     title: "Tile Slider",
     category: "Spatial",
-    group: "arcade",
+    group: "puzzle",
     cover: "assets/covers/sliding-puzzle.svg",
     summary: "50 guaranteed-solvable 3x3, 4x4 & 5x5 grids with multi-tile row/column sliding.",
     levels: LEVELS,

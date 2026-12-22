@@ -1,44 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="100%" stop-color="#221218"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="55%" stop-color="#141826"/><stop offset="100%" stop-color="#2b0f1b"/>
     </linearGradient>
-    <radialGradient id="glow" cx="200" cy="90" r="145" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#22c55e" stop-opacity="0.1"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="240" cy="145" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#22c55e" stop-opacity="0.16"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <!-- Burrows -->
-  <ellipse cx="106" cy="136" rx="46" ry="15" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
-  <ellipse cx="200" cy="136" rx="52" ry="17" fill="#0d111a" stroke="#e11d48" stroke-width="2"/>
-  <ellipse cx="294" cy="136" rx="46" ry="15" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
-  <!-- King Goblin Center -->
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Perspective Ground Plane -->
+  <path d="M0 185L480 185V270H0Z" fill="#0b101b"/>
+  <path d="M0 185H480" stroke="#2c3549" stroke-width="2"/>
+  <!-- 3D Extruded Burrows -->
+  <ellipse cx="116" cy="214" rx="64" ry="20" fill="#05070c" stroke="#2d374c" stroke-width="2.5"/>
+  <ellipse cx="240" cy="222" rx="74" ry="24" fill="#05070c" stroke="#e11d48" stroke-width="3"/>
+  <ellipse cx="364" cy="214" rx="64" ry="20" fill="#05070c" stroke="#2d374c" stroke-width="2.5"/>
+  <!-- Hero 3D King Goblin Centerpiece -->
   <g>
-    <path d="M168 134V88C168 70 182 58 200 58C218 58 232 70 232 88V134Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
-    <!-- Ears -->
-    <polygon points="168,86 150,76 168,100" fill="#16a34a"/>
-    <polygon points="232,86 250,76 232,100" fill="#16a34a"/>
-    <!-- Crown -->
-    <polygon points="178,60 184,36 196,50 204,34 212,50 222,38 222,60" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+    <path d="M196 220V134C196 106 215 88 240 88C265 88 284 106 284 134V220Z" fill="#15803d"/>
+    <path d="M202 220V136C202 110 218 94 240 94C262 94 278 110 278 136V220Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
+    <polygon points="198,132 170,114 198,154" fill="#16a34a"/>
+    <polygon points="282,132 310,114 282,154" fill="#16a34a"/>
+    <!-- 3D Golden Crown -->
+    <polygon points="208,92 216,52 232,74 242,48 252,74 268,54 272,92" fill="#facc15" stroke="#fef08a" stroke-width="2"/>
     <!-- Eyes & grin -->
-    <circle cx="187" cy="88" r="5" fill="#fff"/><circle cx="188" cy="88" r="2.2" fill="#090c14"/>
-    <circle cx="213" cy="88" r="5" fill="#fff"/><circle cx="212" cy="88" r="2.2" fill="#090c14"/>
-    <path d="M186 105Q200 116 214 105" stroke="#090c14" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="222" cy="136" r="7" fill="#ffffff"/><circle cx="224" cy="136" r="3" fill="#090c14"/>
+    <circle cx="258" cy="136" r="7" fill="#ffffff"/><circle cx="256" cy="136" r="3" fill="#090c14"/>
+    <path d="M220 162Q240 176 260 162" stroke="#090c14" stroke-width="4" stroke-linecap="round"/>
   </g>
-  <!-- Left Bomb Hazard -->
+  <!-- Left Hazard Bomb -->
   <g>
-    <circle cx="106" cy="112" r="20" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
-    <path d="M106 92Q112 80 120 82" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="122" cy="82" r="4" fill="#e11d48"/>
-    <text x="106" y="118" fill="#fb7185" font-family="system-ui,sans-serif" font-weight="900" font-size="16" text-anchor="middle">!</text>
+    <circle cx="116" cy="176" r="28" fill="#1e293b" stroke="#fb7185" stroke-width="2.5"/>
+    <path d="M116 148Q126 128 140 132" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="142" cy="132" r="6" fill="#e11d48"/>
+    <text x="116" y="185" fill="#fb7185" font-family="system-ui,sans-serif" font-weight="900" font-size="24" text-anchor="middle">!</text>
   </g>
-  <!-- Right Goblin + Bonk stars -->
-  <path d="M272 134V104C272 90 282 82 294 82C306 82 316 90 316 104V134Z" fill="#16a34a" stroke="#4ade80" stroke-width="1.5"/>
-  <circle cx="286" cy="102" r="3" fill="#fff"/><circle cx="302" cy="102" r="3" fill="#fff"/>
-  <path d="M248 48L264 62M264 48L248 62" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
+  <!-- Right Goblin + Bonk Impact Flare -->
+  <path d="M330 212V156C330 136 344 124 364 124C384 124 398 136 398 156V212Z" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+  <circle cx="352" cy="154" r="4.5" fill="#fff"/><circle cx="376" cy="154" r="4.5" fill="#fff"/>
+  <path d="M306 72L330 92M330 72L306 92" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
 </svg>

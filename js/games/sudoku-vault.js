@@ -201,6 +201,14 @@
       }
       ctx.updateStat("left", String(emptyCount));
       ctx.updateStat("hints", String(hintsUsed));
+      if (typeof ctx.updateProgress === "function") {
+        let totalOpen = 0;
+        for (let rr = 0; rr < cfg.size; rr++) {
+          for (let cc = 0; cc < cfg.size; cc++) if (puzzle[rr][cc] === 0) totalOpen += 1;
+        }
+        const filled = Math.max(0, totalOpen - emptyCount);
+        ctx.updateProgress(totalOpen > 0 ? filled / totalOpen : 1, `${filled} / ${totalOpen} Cells`);
+      }
 
       if (!finished && emptyCount === 0 && conflicts === 0) {
         const solvedExact = grid.every((row, r) => row.every((v, c) => v === solution[r][c]));
@@ -355,7 +363,7 @@
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
           : { width: 340, height: 460 };
-        const maxSide = Math.max(210, Math.min(vp.width, vp.height - 102, cfg.size >= 9 ? 390 : 340));
+        const maxSide = Math.max(175, Math.min(vp.width, vp.height - (vp.isLandscape ? 86 : 104), cfg.size >= 9 ? 390 : 340));
         board.style.width = `${Math.floor(maxSide)}px`;
       };
       fitBoard();
@@ -383,7 +391,7 @@
     id: "sudoku-vault",
     title: "Sudoku Vault",
     category: "Logic Grid",
-    group: "logic",
+    group: "puzzle",
     cover: "assets/covers/sudoku-vault.svg",
     summary: "50 unique-solution Sudoku grids (4x4, 6x6 & 9x9) with pencil notes & hints.",
     levels: LEVELS,

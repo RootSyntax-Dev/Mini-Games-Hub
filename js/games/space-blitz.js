@@ -6,9 +6,9 @@
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
-    const goal = Math.min(54, 12 + Math.floor(idx * 0.85));
+    const goal = Math.min(60, 24 + Math.floor(idx * 0.75));
     const meteorSpeed = Number((1.75 + idx * 0.036).toFixed(2));
-    const spawnMs = Math.max(360, 820 - idx * 9);
+    const spawnMs = Math.max(360, 780 - idx * 8);
     const hasBoss = level >= 15 && level % 5 === 0;
     return {
       level,
@@ -16,7 +16,7 @@
       meteorSpeed,
       spawnMs,
       hasBoss,
-      objective: `Blast ${goal} meteors cleanly${hasBoss ? " + Boss Meteor wave" : ""} (3 shields).`,
+      objective: `Survive 3 waves & blast ${goal} meteors${hasBoss ? " + Boss Meteor" : ""} (3 shields).`,
     };
   });
 
@@ -173,7 +173,7 @@
       spawnAcc += dtMs;
       if (spawnAcc >= cfg.spawnMs) {
         spawnAcc = 0;
-        if (cfg.hasBoss && !bossSpawned && destroyed >= Math.floor(cfg.goal * 0.55)) {
+        if (cfg.hasBoss && !bossSpawned && destroyed >= Math.floor(cfg.goal * 0.7)) {
           bossSpawned = true;
           spawnMeteor(true);
         } else {
@@ -205,6 +205,10 @@
               spawnBurst(m.x, m.y, m.boss ? "#e11d48" : "#f59e0b");
               global.ArcadeSound.bonk();
               ctx.updateStat("hits", `${Math.min(cfg.goal, destroyed)}/${cfg.goal}`);
+              if (typeof ctx.updateProgress === "function") {
+                const wave = Math.min(3, 1 + Math.floor((Math.min(cfg.goal, destroyed) / cfg.goal) * 3));
+                ctx.updateProgress(destroyed / cfg.goal, `Wave ${wave} / 3 · ${Math.min(cfg.goal, destroyed)} / ${cfg.goal} Meteors`);
+              }
               if (destroyed >= cfg.goal) {
                 running = false;
                 draw();

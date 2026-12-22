@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#060912"/><stop offset="55%" stop-color="#111728"/><stop offset="100%" stop-color="#280e1d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.3"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.18"/><stop offset="100%" stop-color="#060912" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Perspective Table -->
+  <g transform="translate(240,140) skewX(-16) rotate(-7)">
+    <rect x="-185" y="-92" width="370" height="184" rx="16" fill="#03050a" opacity="0.72" transform="translate(10,16)"/>
+    <rect x="-185" y="-92" width="370" height="184" rx="16" fill="#0b111e" stroke="#2c354a" stroke-width="2.5"/>
+    <line x1="0" y1="-88" x2="0" y2="88" stroke="#334155" stroke-width="3" stroke-dasharray="10 8"/>
+    <circle cx="0" cy="0" r="36" stroke="#1e293b" stroke-width="2"/>
+    <!-- Left Crimson 3D Paddle -->
+    <rect x="-162" y="-38" width="18" height="76" rx="8" fill="#881337" transform="translate(0,6)"/>
+    <rect x="-162" y="-38" width="18" height="76" rx="8" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+    <!-- Right Cyan 3D Paddle -->
+    <rect x="144" y="-22" width="18" height="76" rx="8" fill="#075985" transform="translate(0,6)"/>
+    <rect x="144" y="-22" width="18" height="76" rx="8" fill="#38bdf8" stroke="#bae6fd" stroke-width="2"/>
+    <!-- Ball Trail & Glowing Energy Ball -->
+    <path d="M-136 8L46 -32L136 16" stroke="#f8fafc" stroke-width="3" stroke-dasharray="7 6" opacity="0.6"/>
+    <circle cx="46" cy="-32" r="14" fill="#facc15" opacity="0.28"/>
+    <circle cx="46" cy="-32" r="9" fill="#ffffff" stroke="#facc15" stroke-width="2.5"/>
+  </g>
+</svg>

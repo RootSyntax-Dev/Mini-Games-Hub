@@ -1,35 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#090c14"/>
-      <stop offset="100%" stop-color="#21111d"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="270" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070a12"/><stop offset="60%" stop-color="#14192a"/><stop offset="100%" stop-color="#290f1d"/>
     </linearGradient>
-    <radialGradient id="glow" cx="200" cy="90" r="145" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
-      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.1"/>
-      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    <radialGradient id="glow" cx="240" cy="135" r="205" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/><stop offset="55%" stop-color="#38bdf8" stop-opacity="0.14"/><stop offset="100%" stop-color="#070a12" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="cardFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/><stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
   </defs>
-  <rect width="400" height="180" fill="url(#bg)"/>
-  <rect width="400" height="180" fill="url(#glow)"/>
-  <!-- Back hidden cards -->
-  <rect x="74" y="34" width="66" height="92" rx="10" fill="#131926" stroke="#2c354a" stroke-width="2" transform="rotate(-8 107 80)"/>
-  <path d="M98 72L116 90M116 72L98 90" stroke="#334155" stroke-width="3" stroke-linecap="round" transform="rotate(-8 107 80)"/>
-
-  <rect x="260" y="34" width="66" height="92" rx="10" fill="#131926" stroke="#2c354a" stroke-width="2" transform="rotate(8 293 80)"/>
-  <circle cx="293" cy="80" r="10" stroke="#334155" stroke-width="3" transform="rotate(8 293 80)"/>
-
-  <!-- Matched Pair Centerpiece -->
-  <g transform="rotate(-4 162 90)">
-    <rect x="128" y="36" width="70" height="104" rx="11" fill="#192133" stroke="#22c55e" stroke-width="2.5"/>
-    <path d="M163 60L178 88L163 116L148 88Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+  <rect width="480" height="270" fill="url(#bg)"/>
+  <rect width="480" height="270" fill="url(#glow)"/>
+  <!-- Flanking 3D Face-Down Cards with Depth -->
+  <g transform="translate(88,142) rotate(-14) skewX(-6)">
+    <rect x="-44" y="-66" width="92" height="132" rx="14" fill="#03050a" opacity="0.65" transform="translate(8,14)"/>
+    <rect x="-44" y="-66" width="92" height="132" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <path d="M-16 -18L20 18M20 -18L-16 18" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
   </g>
-  <g transform="rotate(4 238 90)">
-    <rect x="202" y="36" width="70" height="104" rx="11" fill="#192133" stroke="#22c55e" stroke-width="2.5"/>
-    <path d="M237 60L252 88L237 116L222 88Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+  <g transform="translate(392,142) rotate(14) skewX(6)">
+    <rect x="-44" y="-66" width="92" height="132" rx="14" fill="#03050a" opacity="0.65" transform="translate(-8,14)"/>
+    <rect x="-44" y="-66" width="92" height="132" rx="14" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+    <circle cx="2" cy="0" r="18" stroke="#475569" stroke-width="5"/>
   </g>
-  <!-- Pair match sparks -->
-  <circle cx="200" cy="40" r="4" fill="#86efac"/>
-  <circle cx="200" cy="142" r="3" fill="#fb7185"/>
-  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
+  <!-- Hero 3D Flipped Matching Pair -->
+  <g transform="translate(182,135) rotate(-6)">
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="#03050a" opacity="0.7" transform="translate(6,16)"/>
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="#15803d" transform="translate(0,7)"/>
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="url(#cardFace)" stroke="#22c55e" stroke-width="3.5"/>
+    <polygon points="1,-44 26,0 1,44 -24,0" fill="#e11d48" stroke="#be123c" stroke-width="2"/>
+  </g>
+  <g transform="translate(298,135) rotate(6)">
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="#03050a" opacity="0.7" transform="translate(6,16)"/>
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="#15803d" transform="translate(0,7)"/>
+    <rect x="-54" y="-82" width="110" height="164" rx="16" fill="url(#cardFace)" stroke="#22c55e" stroke-width="3.5"/>
+    <polygon points="1,-44 26,0 1,44 -24,0" fill="#e11d48" stroke="#be123c" stroke-width="2"/>
+  </g>
+  <!-- Pair Match Sparkle Burst -->
+  <circle cx="240" cy="48" r="6" fill="#86efac"/>
+  <circle cx="226" cy="58" r="3" fill="#fde047"/>
+  <circle cx="254" cy="58" r="3" fill="#38bdf8"/>
 </svg>
