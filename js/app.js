@@ -8,20 +8,22 @@
   const Guides = global.ArcadeGuides;
 
   const GAME_INSTRUCTIONS = {
+    "block-drop": "Rotate & slide falling blocks to clear lines. Space hard-drops; C holds a piece.",
+    "sudoku-vault": "Fill each row, column, and sub-box cleanly without repeating digits. Use ✏️ Notes for guesses.",
     "card-match": "Click cards to flip pairs. Use the 1-second Quick Peek once per level when stuck.",
-    "merge-numbers": "Slide tiles with Arrow keys, WASD, swipe, or D-pad. Matching numbers merge upward.",
-    "sliding-puzzle": "Click any tile aligned with the blank space (or use Arrows/WASD) to order 1–N cleanly.",
+    "merge-numbers": "Slide tiles with Arrow keys, WASD, or swipe. Merge numbers upward toward 2048 & 4096!",
+    "sliding-puzzle": "Tap any tile aligned with the blank space (or swipe/Arrows) to order 1–N cleanly.",
     "pattern-memory": "Watch the glowing sequence and click pads back in exact order. Don't tap during Watch phase.",
     "minesweeper": "Left-click reveals tiles; Right-click or Flag Mode marks mines. Click revealed numbers to chord-reveal.",
-    "lights-out": "Every switch flips itself and 4 orthogonal neighbors. Turn every node OFF within par.",
     "code-breaker": "Click a slot or pick a color below, then Submit. Green peg = exact spot, Amber = wrong spot.",
-    "snake-arcade": "Press Arrow/WASD/Swipe to steer. Collect glowing orbs while avoiding walls, barriers, and your tail.",
+    "snake-arcade": "Press Arrow/WASD or Swipe to steer. Collect glowing orbs while avoiding walls, barriers, and your tail.",
     "whack-goblin": "Bonk Goblins (+1) and Golden Kings (+3) fast. Avoid Bombs (-2) before time expires!",
-    "reaction-trap": "Read the rule pill! Usually tap the INK COLOR (ignore the word), watching out for rule flips.",
-    "brick-breaker": "Move paddle with mouse drag or Arrow/AD keys. Press Space or click board to launch the ball.",
+    "brick-breaker": "Steer paddle with drag or Arrow/AD keys. Catch WIDE, MULTI-ball, and +1♥ drops!",
     "flappy-dodge": "Tap, click, or press Space/Up to flap through moving gates cleanly.",
+    "space-blitz": "Drag or use Arrow/AD keys to dodge incoming meteors and blast targets with auto-fire plasma.",
     "word-guess": "Enter 5-letter guesses via keyboard or QWERTY pad. Green = exact spot, Amber = wrong spot.",
     "math-sprint": "Pick the correct solution (or press keys 1–4) before the timer fuse burns out!",
+    "tactical-grid": "Outsmart the AI on 3×3 or 4×4 grids by completing a full row, column, or diagonal first.",
   };
 
   function difficultyBand(levelNum) {
@@ -55,13 +57,11 @@
     library: document.getElementById("navLibraryBtn"),
     achievements: document.getElementById("navAchievementsBtn"),
     progress: document.getElementById("navProgressBtn"),
-    settings: document.getElementById("navSettingsBtn"),
   };
 
   const brandHome = document.getElementById("brandHome");
   const topProfileBtn = document.getElementById("topProfileBtn");
   const topAvatar = document.getElementById("topAvatar");
-  const topProfileName = document.getElementById("topProfileName");
   const topProfileLv = document.getElementById("topProfileLv");
   const achBadgeCount = document.getElementById("achBadgeCount");
   const soundToggleBtn = document.getElementById("soundToggleBtn");
@@ -98,10 +98,13 @@
   const masteryGrid = document.getElementById("masteryGrid");
   const historyShownCount = document.getElementById("historyShownCount");
   const historyList = document.getElementById("historyList");
-  const profileIdentityCard = document.getElementById("profileIdentityCard");
   const recentEventsList = document.getElementById("recentEventsList");
 
-  // Settings
+  // Profile & Settings
+  const profileHeroAvatar = document.getElementById("profileHeroAvatar");
+  const profileHeroStats = document.getElementById("profileHeroStats");
+  const avatarPhotoInput = document.getElementById("avatarPhotoInput");
+  const removePhotoBtn = document.getElementById("removePhotoBtn");
   const profileNameInput = document.getElementById("profileNameInput");
   const profileNameError = document.getElementById("profileNameError");
   const saveNameBtn = document.getElementById("saveNameBtn");
@@ -116,6 +119,7 @@
   const setMusicVolRange = document.getElementById("setMusicVolRange");
   const musicVolLbl = document.getElementById("musicVolLbl");
   const setReducedMotionCb = document.getElementById("setReducedMotionCb");
+  const setTouchDpadCb = document.getElementById("setTouchDpadCb");
   const setTutorialsCb = document.getElementById("setTutorialsCb");
   const setKeyHintsCb = document.getElementById("setKeyHintsCb");
   const setConfirmExitCb = document.getElementById("setConfirmExitCb");
@@ -177,12 +181,16 @@
   const closeLevelDrawerBtn = document.getElementById("closeLevelDrawerBtn");
 
   const resultOverlay = document.getElementById("resultOverlay");
+  const resultChapterPill = document.getElementById("resultChapterPill");
   const resultStars = document.getElementById("resultStars");
   const resultHeading = document.getElementById("resultHeading");
   const resultSubtext = document.getElementById("resultSubtext");
   const resultXpBadge = document.getElementById("resultXpBadge");
   const resultActions = document.getElementById("resultActions");
   const resultKeyHint = document.getElementById("resultKeyHint");
+
+  let resultDelayId = null;
+  let activeSettingsTab = "audio";
 
   // Global Confirm & Toasts
   const confirmModal = document.getElementById("confirmModal");
@@ -314,12 +322,18 @@
     const s = Storage.getSettings();
     if (global.document && global.document.body) {
       global.document.body.classList.toggle("reduced-motion", Boolean(s.reducedMotion));
+      global.document.body.classList.toggle("show-dpad", Boolean(s.showTouchDpad));
     }
     const sfxLabel = s.soundEnabled ? "SFX: ON" : "SFX: OFF";
-    soundToggleBtn.textContent = sfxLabel;
+    if (soundToggleBtn) {
+      soundToggleBtn.innerHTML = s.soundEnabled ? Icons.SOUND_ON_SVG : Icons.SOUND_OFF_SVG;
+      soundToggleBtn.classList.toggle("muted", !s.soundEnabled);
+      soundToggleBtn.setAttribute("aria-label", sfxLabel);
+    }
     if (moreSoundBtn) moreSoundBtn.textContent = sfxLabel;
     if (Sound.applyVolumes) Sound.applyVolumes();
     if (Sound.syncMusicState) Sound.syncMusicState();
+    scheduleResizeNotify();
   }
 
   function updateHeaderChrome() {
@@ -327,9 +341,8 @@
     const achs = Storage.getAchievements(games);
     const unlockedCount = achs.filter((a) => a.unlocked).length;
 
-    topAvatar.innerHTML = Icons.getAvatarSvg(profile.avatarId);
-    topProfileName.textContent = profile.name;
-    topProfileLv.textContent = `LV ${profile.levelInfo.level}`;
+    if (topAvatar) topAvatar.innerHTML = Icons.renderAvatarHtml(profile.avatarId, profile.customAvatar, profile.name);
+    if (topProfileLv) topProfileLv.textContent = String(profile.levelInfo.level);
     achBadgeCount.textContent = `${unlockedCount}/${achs.length}`;
   }
 
@@ -349,8 +362,16 @@
     }, 1000);
   }
 
+  function clearResultDelay() {
+    if (resultDelayId !== null) {
+      clearTimeout(resultDelayId);
+      resultDelayId = null;
+    }
+  }
+
   function unmountActive() {
     stopRunClock();
+    clearResultDelay();
     isRunActive = false;
     isGamePaused = false;
     resizeSubscribers.clear();
@@ -368,6 +389,7 @@
     statValueNodes = {};
     timerNode = null;
     primaryModalAction = null;
+    gameMount.classList.remove("board-win-fx", "board-fail-fx");
     gameMount.innerHTML = "";
     playStats.innerHTML = "";
     resultOverlay.classList.add("hidden");
@@ -386,6 +408,7 @@
     }
     Object.keys(views).forEach((k) => views[k].classList.toggle("hidden", k !== name));
     Object.keys(navBtns).forEach((k) => navBtns[k].classList.toggle("active", k === name));
+    if (topProfileBtn) topProfileBtn.classList.toggle("active", name === "settings");
 
     updateHeaderChrome();
     if (name === "home") renderHome();
@@ -396,20 +419,22 @@
   }
 
   const GENRE_LABELS = {
+    "block-drop": "ARCADE",
+    "sudoku-vault": "LOGIC",
     "card-match": "MEMORY",
     "merge-numbers": "LOGIC",
     "sliding-puzzle": "LOGIC",
     "pattern-memory": "MEMORY",
     "minesweeper": "LOGIC",
-    "lights-out": "LOGIC",
     "code-breaker": "LOGIC",
     "snake-arcade": "ARCADE",
     "whack-goblin": "REFLEX",
-    "reaction-trap": "REFLEX",
     "brick-breaker": "ARCADE",
     "flappy-dodge": "ARCADE",
+    "space-blitz": "ARCADE",
     "word-guess": "WORD",
     "math-sprint": "MATH",
+    "tactical-grid": "LOGIC",
   };
 
   function getPersonalBestLabel(prog) {
@@ -493,7 +518,7 @@
 
     homeWelcome.innerHTML = `
       <div class="welcome-left">
-        <div class="welcome-avatar">${Icons.getAvatarSvg(profile.avatarId)}</div>
+        <div class="welcome-avatar">${Icons.renderAvatarHtml(profile.avatarId, profile.customAvatar, profile.name)}</div>
         <div>
           <div class="welcome-title">Welcome back, ${escapeHtml(profile.name)}</div>
           <div class="welcome-sub">
@@ -699,19 +724,17 @@
       const card = document.createElement("div");
       card.className = `ach-card${a.unlocked ? " unlocked" : ""}`;
       card.innerHTML = `
-        <div class="ach-icon">${Icons.getBadgeSvg(a.icon)}</div>
+        <div class="ach-medallion" style="--pct:${a.progressPct}%">
+          <div class="ach-icon">${Icons.getBadgeSvg(a.icon)}</div>
+        </div>
         <div class="ach-info">
           <div class="ach-top">
             <span class="ach-name">${escapeHtml(a.name)}</span>
-            <span class="ach-xp">+${a.xp} XP</span>
           </div>
+          <span class="ach-xp">+${a.xp} XP &middot; ${a.progressCurrent}/${a.progressTarget}</span>
           <p class="view-sub">${escapeHtml(a.desc)}</p>
-          <div class="ach-progress">
-            <div class="mastery-top"><span class="pip-label">${a.progressCurrent}/${a.progressTarget}</span><span class="pip-label">${a.progressPct}%</span></div>
-            <div class="tile-track"><div class="tile-fill${a.unlocked ? "" : " accent"}" style="width:${a.progressPct}%"></div></div>
-          </div>
           <div class="ach-foot">
-            <span class="view-sub">${a.unlocked ? `Unlocked ${escapeHtml(a.unlockedAt || "")}` : "In Progress"}</span>
+            <span class="view-sub">${a.unlocked ? `Unlocked ${escapeHtml(a.unlockedAt || "")}` : `${a.progressPct}%`}</span>
             ${a.unlocked ? `<button type="button" class="btn btn-ghost btn-sm">${isPinned ? "Pinned ★" : "Pin"}</button>` : ""}
           </div>
         </div>
@@ -753,29 +776,6 @@
     const winRate = totalAttempts > 0 ? `${Math.round((gStats.stats.wins / totalAttempts) * 100)}%` : "—";
     const avgAttempts = gStats.cleared > 0 ? (totalAttempts / gStats.cleared).toFixed(1) : "—";
     const favGame = games.find((g) => g.id === gStats.topGameId);
-    const masteredCount = games.filter((g) => Storage.getGameProgress(g.id).completedLevels.length >= g.levels.length).length;
-    const lv = gStats.profile.levelInfo;
-
-    if (profileIdentityCard) {
-      profileIdentityCard.innerHTML = `
-        <div class="welcome-left">
-          <div class="welcome-avatar">${Icons.getAvatarSvg(gStats.profile.avatarId)}</div>
-          <div>
-            <div class="welcome-title">${escapeHtml(gStats.profile.name)}</div>
-            <div class="welcome-sub">
-              Joined ${escapeHtml(gStats.profile.createdAt || "Today")} &middot; ${gStats.totalStars} ★ &middot; ${masteredCount}/14 mastered &middot; Streak ${gStats.daily.streak}d (Best ${gStats.daily.bestStreak}d)
-            </div>
-          </div>
-        </div>
-        <div class="welcome-xp">
-          <div class="xp-meta">
-            <span>Player Lv ${lv.level}</span>
-            <span>${lv.currentLevelXp} / ${lv.nextLevelXp} XP (${lv.xp} total)</span>
-          </div>
-          <div class="tile-track"><div class="tile-fill accent" style="width:${lv.progressPct}%"></div></div>
-        </div>
-      `;
-    }
 
     historyStatsRow.innerHTML = `
       <div class="history-kpi"><span class="history-kpi-label">Cleared</span><span class="history-kpi-val">${gStats.cleared}/${gStats.total}</span></div>
@@ -824,23 +824,40 @@
     });
 
     masteryGrid.innerHTML = "";
-    games.forEach((game) => {
-      const prog = Storage.getGameProgress(game.id);
-      const pct = Math.round((prog.completedLevels.length / game.levels.length) * 100);
-      const wr = prog.attempts > 0 ? `${Math.round((prog.wins / prog.attempts) * 100)}% WR` : "No runs";
-      const bestTime = prog.personalBest && prog.personalBest.bestSec ? ` · Best ${prog.personalBest.bestSec}s` : "";
-      const chip = document.createElement("div");
-      chip.className = "mastery-chip";
-      chip.innerHTML = `
-        <div class="mastery-top">
-          <span>${escapeHtml(game.title)}</span>
-          <span class="pip-label">${prog.completedLevels.length}/${game.levels.length} (Lv ${prog.nextLevel})</span>
-        </div>
-        <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
-        <div class="view-sub" style="font-size:0.7rem;">${prog.attempts} sessions &middot; ${wr}${bestTime}</div>
-      `;
-      masteryGrid.appendChild(chip);
+    const playedGames = games.filter((game) => {
+      const p = Storage.getGameProgress(game.id);
+      return p.attempts > 0 || p.completedLevels.length > 0;
     });
+    if (!playedGames.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-box";
+      empty.innerHTML = `<strong>No games played yet</strong><p class="view-sub">Launch any game from the library to start tracking per-stage stats here.</p>`;
+      const browseBtn = document.createElement("button");
+      browseBtn.type = "button";
+      browseBtn.className = "btn btn-primary btn-sm";
+      browseBtn.textContent = "Browse Games";
+      browseBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
+      empty.appendChild(browseBtn);
+      masteryGrid.appendChild(empty);
+    } else {
+      playedGames.forEach((game) => {
+        const prog = Storage.getGameProgress(game.id);
+        const pct = Math.round((prog.completedLevels.length / game.levels.length) * 100);
+        const wr = prog.attempts > 0 ? `${Math.round((prog.wins / prog.attempts) * 100)}% WR` : "0% WR";
+        const bestTime = prog.personalBest && prog.personalBest.bestSec ? ` · Best ${prog.personalBest.bestSec}s` : "";
+        const chip = document.createElement("div");
+        chip.className = "prog-game-card";
+        chip.innerHTML = `
+          <div class="mastery-top">
+            <span>${escapeHtml(game.title)}</span>
+            <span class="pip-label">${prog.completedLevels.length}/${game.levels.length} (Lv ${prog.nextLevel})</span>
+          </div>
+          <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+          <div class="view-sub" style="font-size:0.72rem;">${prog.attempts} sessions &middot; ${wr}${bestTime}</div>
+        `;
+        masteryGrid.appendChild(chip);
+      });
+    }
 
     historySummaryLabel.textContent = `${allHistory.length} saved milestone${allHistory.length === 1 ? "" : "s"}`;
     const visible = filteredHistory.slice(0, 50);
@@ -901,22 +918,46 @@
     }
   }
 
+  function syncSettingsTabs() {
+    document.querySelectorAll("#settingsTabs .tab-pill").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.stab === activeSettingsTab);
+    });
+    document.querySelectorAll(".settings-tab-panel").forEach((panel) => {
+      panel.classList.toggle("hidden", panel.dataset.spanel !== activeSettingsTab);
+    });
+  }
+
   function renderSettings() {
-    const profile = Storage.getProfile();
+    const gStats = Storage.getGlobalStats(games);
+    const profile = gStats.profile;
     const s = Storage.getSettings();
     const lv = profile.levelInfo;
 
     profileNameInput.value = profile.name;
+    if (profileHeroAvatar) {
+      profileHeroAvatar.innerHTML = Icons.renderAvatarHtml(profile.avatarId, profile.customAvatar, profile.name);
+    }
+    if (removePhotoBtn) {
+      removePhotoBtn.classList.toggle("hidden", !profile.customAvatar);
+    }
+    if (profileHeroStats) {
+      profileHeroStats.innerHTML = `
+        <div class="history-kpi"><span class="history-kpi-label">Cleared Stages</span><span class="history-kpi-val">${gStats.cleared}/${gStats.total}</span></div>
+        <div class="history-kpi"><span class="history-kpi-label">Total Stars</span><span class="history-kpi-val">${gStats.totalStars} ★</span></div>
+        <div class="history-kpi"><span class="history-kpi-label">Daily Streak</span><span class="history-kpi-val">${gStats.daily.streak}d (Best ${gStats.daily.bestStreak}d)</span></div>
+      `;
+    }
+
     avatarPicker.innerHTML = "";
     Icons.AVATARS.forEach((av) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `avatar-opt${av.id === profile.avatarId ? " selected" : ""}`;
+      btn.className = `avatar-opt${!profile.customAvatar && av.id === profile.avatarId ? " selected" : ""}`;
       btn.title = av.label;
       btn.innerHTML = av.svg;
       btn.addEventListener("click", () => {
         Sound.ui();
-        Storage.updateProfile({ avatarId: av.id });
+        Storage.updateProfile({ avatarId: av.id, customAvatar: null });
         updateHeaderChrome();
         renderSettings();
       });
@@ -924,8 +965,8 @@
     });
 
     profileLevelBox.innerHTML = `
-      <div class="xp-meta"><span>Player Level ${lv.level}</span><span>${lv.currentLevelXp} / ${lv.nextLevelXp} XP</span></div>
-      <div class="tile-track"><div class="tile-fill accent" style="width:${lv.progressPct}%"></div></div>
+      <div class="xp-meta"><span>Player Level ${lv.level}</span><span>${lv.currentLevelXp} / ${lv.nextLevelXp} XP (${lv.xp} total)</span></div>
+      <div class="prog-track"><div class="tile-fill accent" style="width:${lv.progressPct}%"></div></div>
     `;
 
     setSoundCb.checked = s.soundEnabled;
@@ -936,11 +977,13 @@
     if (sfxVolLbl) sfxVolLbl.textContent = `${s.sfxVolume}%`;
     if (setMusicVolRange) setMusicVolRange.value = s.musicVolume;
     if (musicVolLbl) musicVolLbl.textContent = `${s.musicVolume}%`;
+    if (setTouchDpadCb) setTouchDpadCb.checked = Boolean(s.showTouchDpad);
     if (setTutorialsCb) setTutorialsCb.checked = s.showTutorials !== false;
     setReducedMotionCb.checked = s.reducedMotion;
     setKeyHintsCb.checked = s.showKeyHints;
     setConfirmExitCb.checked = s.confirmExit;
     if (profileNameError) profileNameError.classList.add("hidden");
+    syncSettingsTabs();
 
     if (resetGameSelect.children.length === 0) {
       games.forEach((g) => {
@@ -1129,17 +1172,44 @@
     let primaryBtn = null;
 
     if (won) {
+      const chInfo = Guides && typeof Guides.getChapterInfo === "function"
+        ? Guides.getChapterInfo(currentLevel)
+        : { isMilestone: currentLevel % 5 === 0, title: `Chapter ${Math.ceil(currentLevel / 5)}` };
+      const isChapter = chInfo.isMilestone;
+      const prog = Storage.getGameProgress(currentGame.id);
+      let chStars = 0;
+      let chCleared = 0;
+      if (isChapter) {
+        for (let lv = chInfo.startLv; lv <= chInfo.endLv; lv++) {
+          if (prog.completedLevels.includes(lv)) chCleared += 1;
+          chStars += Number((prog.bestByLevel[lv] && prog.bestByLevel[lv].stars) || (lv === currentLevel ? stars : 0));
+        }
+      }
+
+      if (resultChapterPill) {
+        if (isChapter) {
+          resultChapterPill.textContent = `★ Chapter ${chInfo.chapter} Milestone ★`;
+          resultChapterPill.classList.remove("hidden");
+        } else {
+          resultChapterPill.classList.add("hidden");
+        }
+      }
+
       resultStars.textContent = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-      resultHeading.textContent = `Stage ${currentLevel} Complete`;
-      resultSubtext.textContent = `${summary} · Time ${formatDuration(runElapsedSec)}`;
+      resultHeading.textContent = isChapter ? chInfo.title : `Stage ${currentLevel} Complete`;
+      resultSubtext.textContent = isChapter
+        ? `Chapter ${chCleared}/5 cleared (${chStars}/15 ★) · ${summary}`
+        : `${summary} · Time ${formatDuration(runElapsedSec)}`;
 
       const hasNext = currentLevel < currentGame.levels.length;
       if (hasNext) {
         const nextAction = () => launchLevel(currentLevel + 1);
         primaryBtn = document.createElement("button");
         primaryBtn.type = "button";
-        primaryBtn.className = "btn btn-primary";
-        primaryBtn.textContent = `Next Stage ${currentLevel + 1} (Enter)`;
+        primaryBtn.className = isChapter ? "btn btn-accent" : "btn btn-primary";
+        primaryBtn.textContent = isChapter
+          ? `Continue to Stage ${currentLevel + 1}`
+          : `Next Stage ${currentLevel + 1}`;
         primaryBtn.addEventListener("click", nextAction);
         resultActions.appendChild(primaryBtn);
         primaryModalAction = nextAction;
@@ -1157,12 +1227,13 @@
         primaryBtn = document.createElement("button");
         primaryBtn.type = "button";
         primaryBtn.className = "btn btn-primary";
-        primaryBtn.textContent = "Restart Stage 1 (Enter)";
+        primaryBtn.textContent = "Restart Stage 1";
         primaryBtn.addEventListener("click", resetAction);
         resultActions.appendChild(primaryBtn);
         primaryModalAction = resetAction;
       }
     } else {
+      if (resultChapterPill) resultChapterPill.classList.add("hidden");
       resultStars.textContent = "✕";
       resultHeading.textContent = `Stage ${currentLevel} Failed`;
       resultSubtext.textContent = `${summary} · Time ${formatDuration(runElapsedSec)}`;
@@ -1170,7 +1241,7 @@
       primaryBtn = document.createElement("button");
       primaryBtn.type = "button";
       primaryBtn.className = "btn btn-primary";
-      primaryBtn.textContent = "Try Again (Enter)";
+      primaryBtn.textContent = "Try Again";
       primaryBtn.addEventListener("click", retryCurrentLevel);
       resultActions.appendChild(primaryBtn);
       primaryModalAction = retryCurrentLevel;
@@ -1248,6 +1319,9 @@
       },
       requestPause: () => togglePauseModal(true),
       onWin: ({ stars = 3, summary = "" }) => {
+        if (!isRunActive) return;
+        isRunActive = false;
+        stopRunClock();
         Sound.win();
         const outcome = Storage.recordPlayResult({
           gameId: currentGame.id,
@@ -1271,9 +1345,17 @@
         outcome.newlyUnlockedAchievements.forEach((a) => {
           showToast(`Badge Unlocked: ${a.name}`, `+${a.xp} XP · ${a.desc}`);
         });
-        showResultModal({ won: true, stars, summary, outcome });
+        gameMount.classList.add("board-win-fx");
+        clearResultDelay();
+        resultDelayId = setTimeout(() => {
+          resultDelayId = null;
+          showResultModal({ won: true, stars, summary, outcome });
+        }, 750);
       },
       onFail: ({ summary = "Try again!" }) => {
+        if (!isRunActive) return;
+        isRunActive = false;
+        stopRunClock();
         Sound.fail();
         const outcome = Storage.recordPlayResult({
           gameId: currentGame.id,
@@ -1287,7 +1369,12 @@
           isDailyChallenge: currentRunIsDaily,
           gamesList: games,
         });
-        showResultModal({ won: false, stars: 0, summary, outcome });
+        gameMount.classList.add("board-fail-fx");
+        clearResultDelay();
+        resultDelayId = setTimeout(() => {
+          resultDelayId = null;
+          showResultModal({ won: false, stars: 0, summary, outcome });
+        }, 750);
       },
     };
 
@@ -1311,6 +1398,8 @@
   }
 
   function retryCurrentLevel() {
+    clearResultDelay();
+    gameMount.classList.remove("board-win-fx", "board-fail-fx");
     resultOverlay.classList.add("hidden");
     pauseOverlay.classList.add("hidden");
     primaryModalAction = null;
@@ -1412,7 +1501,6 @@
   navBtns.library.addEventListener("click", () => { Sound.ui(); switchView("library"); });
   navBtns.achievements.addEventListener("click", () => { Sound.ui(); switchView("achievements"); });
   navBtns.progress.addEventListener("click", () => { Sound.ui(); switchView("progress"); });
-  navBtns.settings.addEventListener("click", () => { Sound.ui(); switchView("settings"); });
   topProfileBtn.addEventListener("click", () => { Sound.ui(); switchView("settings"); });
   homeBrowseAllBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
   homeViewBadgesBtn.addEventListener("click", () => { Sound.ui(); switchView("achievements"); });
@@ -1569,8 +1657,74 @@
     showToast("Backup Exported", "Saved JSON progress backup.");
   }
 
-  exportSaveBtn.addEventListener("click", downloadBackup);
-  settingsExportBtn.addEventListener("click", downloadBackup);
+  if (settingsExportBtn) settingsExportBtn.addEventListener("click", downloadBackup);
+
+  if (avatarPhotoInput) {
+    avatarPhotoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx2d = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx2d.beginPath();
+            ctx2d.arc(64, 64, 64, 0, Math.PI * 2);
+            ctx2d.clip();
+            ctx2d.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+            let dataUrl = canvas.toDataURL("image/webp", 0.78);
+            if (!dataUrl.startsWith("data:image/webp") || dataUrl.length > 52000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            }
+            if (dataUrl.length > 55000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+            }
+            Storage.updateProfile({ customAvatar: dataUrl });
+            updateHeaderChrome();
+            renderSettings();
+            showToast("Photo Uploaded", "Custom circular avatar saved.");
+          } catch (_) {
+            showToast("Upload Failed", "Could not process selected image.");
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+      avatarPhotoInput.value = "";
+    });
+  }
+
+  if (removePhotoBtn) {
+    removePhotoBtn.addEventListener("click", () => {
+      Sound.ui();
+      Storage.updateProfile({ customAvatar: null });
+      updateHeaderChrome();
+      renderSettings();
+      showToast("Photo Removed", "Switched back to illustrated avatar.");
+    });
+  }
+
+  document.querySelectorAll("#settingsTabs .tab-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      Sound.ui();
+      activeSettingsTab = btn.dataset.stab || "audio";
+      syncSettingsTabs();
+    });
+  });
+
+  if (setTouchDpadCb) {
+    setTouchDpadCb.addEventListener("change", () => {
+      Storage.updateSetting("showTouchDpad", setTouchDpadCb.checked);
+      applySettingsToBody();
+    });
+  }
 
   importFileInput.addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
@@ -1731,7 +1885,7 @@
   resetAllDataBtn.addEventListener("click", () => {
     openConfirm({
       title: "Reset ALL Player Data?",
-      message: "Permanently wipe all 700 levels, XP, achievements, profile settings, and history?",
+      message: "Permanently wipe all 800 levels, XP, achievements, profile settings, and history?",
       confirmLabel: "Wipe All Data",
       onConfirm: () => {
         Storage.resetAllData();

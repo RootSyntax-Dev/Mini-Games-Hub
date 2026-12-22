@@ -1,33 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
   <defs>
-    <linearGradient id="bg-sn" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0d12"/>
-      <stop offset="100%" stop-color="#171b24"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070d0f"/>
+      <stop offset="60%" stop-color="#0f1b24"/>
+      <stop offset="100%" stop-color="#1d111a"/>
     </linearGradient>
-    <linearGradient id="snake-body" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#16a34a"/>
-      <stop offset="100%" stop-color="#4ade80"/>
-    </linearGradient>
+    <radialGradient id="glow" cx="240" cy="78" r="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#e11d48" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#070d0f" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="320" height="140" fill="url(#bg-sn)"/>
-  <!-- Arena Box -->
-  <rect x="46" y="14" width="228" height="112" rx="12" fill="#0d1118" stroke="#283145" stroke-width="2"/>
-  <g stroke="#182030" stroke-width="1">
-    <path d="M90 14V126M135 14V126M180 14V126M225 14V126M46 42H274M46 70H274M46 98H274"/>
+  <rect width="400" height="180" fill="url(#bg)"/>
+  <rect width="400" height="180" fill="url(#glow)"/>
+  <rect x="74" y="18" width="252" height="144" rx="10" fill="#091017" stroke="#22303c" stroke-width="2"/>
+  <g stroke="#182430" stroke-width="1">
+    <path d="M116 18V162M158 18V162M200 18V162M242 18V162M284 18V162"/>
+    <path d="M74 47H326M74 76H326M74 105H326M74 134H326"/>
   </g>
-  <!-- Arena Barriers -->
-  <rect x="116" y="34" width="16" height="16" rx="4" fill="#334155"/>
-  <rect x="188" y="88" width="16" height="16" rx="4" fill="#334155"/>
-  <!-- Snake Path -->
-  <path d="M74 96 H156 V66 H206" fill="none" stroke="url(#snake-body)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Snake Head -->
-  <rect x="200" y="57" width="18" height="18" rx="6" fill="#4ade80" stroke="#090b10" stroke-width="1.5"/>
-  <circle cx="212" cy="63" r="2" fill="#090b10"/>
-  <circle cx="212" cy="69" r="2" fill="#090b10"/>
-  <!-- Crimson Energy Orb Target -->
-  <circle cx="246" cy="66" r="14" fill="#e11d48" fill-opacity="0.18"/>
-  <circle cx="246" cy="66" r="7.5" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
-  <!-- Bonus Cyan Gold Orb -->
-  <circle cx="88" cy="40" r="9" fill="#38bdf8" fill-opacity="0.2"/>
-  <circle cx="88" cy="40" r="5" fill="#38bdf8"/>
+  <!-- Barrier blocks -->
+  <rect x="118" y="49" width="38" height="24" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+  <rect x="244" y="107" width="38" height="24" rx="4" fill="#334155" stroke="#475569" stroke-width="1.5"/>
+  <!-- Snake trail -->
+  <path d="M98 134H179V76H242" stroke="#22c55e" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"/>
+  <path d="M98 134H179V76H242" stroke="#16a34a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Snake segments & glowing head -->
+  <rect x="169" y="66" width="20" height="20" rx="5" fill="#22c55e"/>
+  <rect x="195" y="66" width="20" height="20" rx="5" fill="#4ade80"/>
+  <rect x="223" y="64" width="24" height="24" rx="6" fill="#86efac" stroke="#14532d" stroke-width="1.5"/>
+  <circle cx="240" cy="71" r="2.3" fill="#090c14"/>
+  <circle cx="240" cy="81" r="2.3" fill="#090c14"/>
+  <!-- Crimson Target Orb & Golden Bonus -->
+  <circle cx="294" cy="76" r="14" fill="#e11d48" opacity="0.28"/>
+  <circle cx="294" cy="76" r="9" fill="#e11d48" stroke="#fda4af" stroke-width="1.5"/>
+  <circle cx="292" cy="74" r="2.5" fill="#fff"/>
+  <circle cx="200" cy="134" r="7" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

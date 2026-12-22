@@ -1,29 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
   <defs>
-    <linearGradient id="bg-fd" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0d12"/>
-      <stop offset="100%" stop-color="#171b24"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070d14"/>
+      <stop offset="55%" stop-color="#0f1c26"/>
+      <stop offset="100%" stop-color="#1e1120"/>
     </linearGradient>
+    <linearGradient id="pipe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#16a34a"/>
+      <stop offset="45%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#15803d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="165" cy="92" r="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#e11d48" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#070d14" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="320" height="140" fill="url(#bg-fd)"/>
-  <!-- Horizon & Grid -->
-  <path d="M0 116H320M0 32H320" stroke="#1b2232" stroke-width="1"/>
-  <!-- Gate 1 -->
-  <rect x="150" y="0" width="28" height="44" fill="#15803d"/>
-  <rect x="146" y="38" width="36" height="8" rx="2" fill="#22c55e"/>
-  <rect x="150" y="96" width="28" height="44" fill="#15803d"/>
-  <rect x="146" y="94" width="36" height="8" rx="2" fill="#22c55e"/>
-  <!-- Gate 2 -->
-  <rect x="242" y="0" width="28" height="58" fill="#15803d"/>
-  <rect x="238" y="52" width="36" height="8" rx="2" fill="#22c55e"/>
-  <rect x="242" y="108" width="28" height="32" fill="#15803d"/>
-  <rect x="238" y="106" width="36" height="8" rx="2" fill="#22c55e"/>
-  <!-- Flight Arc & Crimson Wing Runner -->
-  <path d="M44 76 Q82 54 114 68" fill="none" stroke="#e11d48" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="4 3"/>
-  <circle cx="52" cy="76" r="3" fill="#f8fafc" fill-opacity="0.4"/>
-  <circle cx="66" cy="70" r="4" fill="#f8fafc" fill-opacity="0.55"/>
-  <circle cx="98" cy="66" r="14" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
-  <path d="M88 67c0-6 10-7 14 0l-14 0Z" fill="#e11d48"/>
-  <polygon points="111,64 123,67 111,71" fill="#f97316"/>
-  <circle cx="103" cy="62" r="2.6" fill="#090b10"/>
+  <rect width="400" height="180" fill="url(#bg)"/>
+  <rect width="400" height="180" fill="url(#glow)"/>
+  <!-- Parallax stars/horizon -->
+  <g fill="#e2e8f0" opacity="0.55">
+    <circle cx="48" cy="34" r="1.5"/><circle cx="114" cy="24" r="1.2"/><circle cx="290" cy="32" r="1.8"/><circle cx="352" cy="54" r="1.2"/>
+  </g>
+  <rect x="0" y="156" width="400" height="24" fill="#0b121c"/>
+  <path d="M0 156H400" stroke="#e11d48" stroke-width="2" opacity="0.7"/>
+  <!-- Neon Pipes -->
+  <rect x="210" y="0" width="42" height="48" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
+  <rect x="204" y="42" width="54" height="14" rx="4" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
+  <rect x="210" y="114" width="42" height="42" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
+  <rect x="204" y="106" width="54" height="14" rx="4" fill="url(#pipe)" stroke="#86efac" stroke-width="1"/>
+  <rect x="314" y="0" width="40" height="64" fill="url(#pipe)" opacity="0.7"/>
+  <rect x="314" y="124" width="40" height="32" fill="url(#pipe)" opacity="0.7"/>
+  <!-- Motion flight arc -->
+  <path d="M62 112Q106 80 152 84T232 82" stroke="#38bdf8" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.65"/>
+  <!-- Neon Cyber Bird -->
+  <g transform="translate(152,82) rotate(-10)">
+    <ellipse cx="0" cy="0" rx="22" ry="16" fill="#eab308" stroke="#fef08a" stroke-width="2"/>
+    <ellipse cx="-6" cy="2" rx="11" ry="7" fill="#fef08a"/>
+    <circle cx="9" cy="-5" r="5" fill="#fff"/>
+    <circle cx="11" cy="-5" r="2.2" fill="#090c14"/>
+    <polygon points="18,-2 30,3 18,8" fill="#e11d48" stroke="#fda4af" stroke-width="1"/>
+  </g>
+  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

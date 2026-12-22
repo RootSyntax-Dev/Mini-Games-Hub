@@ -79,6 +79,20 @@
     let hintTileIdx = -1;
     let won = false;
     let paused = false;
+    let startX = 0;
+    let startY = 0;
+
+    function slideDirection(dir) {
+      if (won || paused) return;
+      const emptyIdx = tiles.indexOf(0);
+      const er = Math.floor(emptyIdx / size), ec = emptyIdx % size;
+      let target = -1;
+      if (dir === "up" && er < size - 1) target = (er + 1) * size + ec;
+      else if (dir === "down" && er > 0) target = (er - 1) * size + ec;
+      else if (dir === "left" && ec < size - 1) target = er * size + (ec + 1);
+      else if (dir === "right" && ec > 0) target = er * size + (ec - 1);
+      if (target >= 0) trySlide(target);
+    }
 
     function manhattanScore(arr) {
       let dist = 0;
@@ -172,16 +186,16 @@
 
     function onKeyDown(e) {
       if (won || paused) return;
-      const emptyIdx = tiles.indexOf(0);
-      const er = Math.floor(emptyIdx / size), ec = emptyIdx % size;
-      let target = -1;
-      if ((e.key === "ArrowUp" || e.key === "w" || e.key === "W") && er < size - 1) target = (er + 1) * size + ec;
-      else if ((e.key === "ArrowDown" || e.key === "s" || e.key === "S") && er > 0) target = (er - 1) * size + ec;
-      else if ((e.key === "ArrowLeft" || e.key === "a" || e.key === "A") && ec < size - 1) target = er * size + (ec + 1);
-      else if ((e.key === "ArrowRight" || e.key === "d" || e.key === "D") && ec > 0) target = er * size + (ec - 1);
-      if (target >= 0) {
+      const map = {
+        ArrowUp: "up", w: "up", W: "up",
+        ArrowDown: "down", s: "down", S: "down",
+        ArrowLeft: "left", a: "left", A: "left",
+        ArrowRight: "right", d: "right", D: "right",
+      };
+      const dir = map[e.key];
+      if (dir) {
         e.preventDefault();
-        trySlide(target);
+        slideDirection(dir);
       }
     }
 
@@ -211,9 +225,20 @@
       bar.appendChild(hintBtn);
       container.appendChild(bar);
 
+      const stage = document.createElement("div");
+      stage.className = "arcade-stage";
+
       const board = document.createElement("div");
       board.className = "sp-board";
       board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      board.style.touchAction = "none";
+      board.addEventListener("pointerdown", (e) => { startX = e.clientX; startY = e.clientY; });
+      board.addEventListener("pointerup", (e) => {
+        if (won || paused) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        slideDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+      });
 
       const frag = document.createDocumentFragment();
       for (let i = 0; i < size * size; i++) {
@@ -225,13 +250,38 @@
         frag.appendChild(btn);
       }
       board.appendChild(frag);
-      container.appendChild(board);
+      stage.appendChild(board);
+
+      const dpad = document.createElement("div");
+      dpad.className = "dpad";
+      [
+        { label: "", dir: null }, { label: "↑", dir: "up" }, { label: "", dir: null },
+        { label: "←", dir: "left" }, { label: "↓", dir: "down" }, { label: "→", dir: "right" },
+      ].forEach((item) => {
+        if (!item.dir) dpad.appendChild(document.createElement("span"));
+        else {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = item.label;
+          btn.setAttribute("aria-label", `Slide ${item.dir}`);
+          btn.addEventListener("click", () => slideDirection(item.dir));
+          dpad.appendChild(btn);
+        }
+      });
+      stage.appendChild(dpad);
+      container.appendChild(stage);
 
       const fitBoard = () => {
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
-          : { width: 350, height: 420 };
-        const side = Math.max(200, Math.min(vp.width, vp.height - 48, 400));
+          : { width: 350, height: 420, isLandscape: false };
+        const dpadShown = Boolean(global.document && global.document.body && global.document.body.classList.contains("show-dpad"));
+        const availSide = !dpadShown
+          ? Math.min(vp.width, vp.height - 48)
+          : vp.isLandscape
+            ? Math.min(vp.width - 172, vp.height - 48)
+            : Math.min(vp.width, vp.height - 154);
+        const side = Math.max(200, Math.min(400, Math.floor(availSide)));
         board.style.width = `${Math.floor(side)}px`;
       };
       fitBoard();

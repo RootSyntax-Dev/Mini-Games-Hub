@@ -28,17 +28,13 @@
             Badges <span class="seg-count" id="achBadgeCount">0/12</span>
           </button>
           <button type="button" class="seg-btn" id="navProgressBtn">Progress</button>
-          <button type="button" class="seg-btn" id="navSettingsBtn">Settings</button>
         </nav>
 
         <div class="topbar-right">
-          <button type="button" class="profile-pill" id="topProfileBtn" title="Player Profile & Settings">
+          <button type="button" class="icon-circle-btn" id="soundToggleBtn" title="Toggle Sound" aria-label="Toggle Sound"></button>
+          <button type="button" class="avatar-trigger" id="topProfileBtn" title="Player Profile & Settings" aria-label="Open Player Profile and Settings">
             <span class="top-avatar" id="topAvatar"></span>
-            <span class="top-pname" id="topProfileName">Player One</span>
-            <span class="top-plv" id="topProfileLv">LV 1</span>
-          </button>
-          <button type="button" class="icon-btn" id="soundToggleBtn" title="Toggle Sound Effects" aria-label="Toggle Sound">
-            SFX: ON
+            <span class="avatar-lv-badge" id="topProfileLv">1</span>
           </button>
         </div>
       </header>
@@ -55,7 +51,7 @@
         <section class="home-section">
           <div class="section-mini-head">
             <h2>Game of the Day &amp; Recommended</h2>
-            <button type="button" class="link-btn" id="homeBrowseAllBtn">Browse All 14 &rarr;</button>
+            <button type="button" class="link-btn" id="homeBrowseAllBtn">Browse All 16 &rarr;</button>
           </div>
           <div id="homeRecommendedGrid" class="game-grid compact-grid"></div>
         </section>
@@ -81,7 +77,7 @@
       <main id="libraryView" class="stage hidden">
         <div class="toolbar">
           <div class="filter-row" role="tablist" aria-label="Filter games">
-            <button type="button" class="tab-pill active" data-filter="all">All (14)</button>
+            <button type="button" class="tab-pill active" data-filter="all">All (16)</button>
             <button type="button" class="tab-pill" data-filter="favorites">★ Favorites</button>
             <button type="button" class="tab-pill" data-filter="memory">Memory &amp; Word</button>
             <button type="button" class="tab-pill" data-filter="logic">Logic &amp; Math</button>
@@ -134,16 +130,8 @@
             <select id="historyFilterSelect" class="history-select" aria-label="Filter history by game">
               <option value="all">All Games</option>
             </select>
-            <button type="button" class="btn btn-ghost btn-sm" id="exportSaveBtn">
-              Export Save
-            </button>
-            <button type="button" class="btn btn-subtle-danger btn-sm" id="clearHistoryBtn">
-              Clear Log
-            </button>
           </div>
         </div>
-
-        <div id="profileIdentityCard" class="welcome-panel" style="margin-bottom: 14px;"></div>
 
         <div id="historyStatsRow" class="history-kpi-grid"></div>
 
@@ -178,42 +166,55 @@
         </div>
       </main>
 
-      <!-- SETTINGS & PROFILE VIEW -->
+      <!-- PLAYER PROFILE & SETTINGS VIEW -->
       <main id="settingsView" class="stage hidden">
-        <div class="section-bar">
-          <div>
-            <h1 class="view-title">Settings &amp; Preferences</h1>
-            <p class="view-sub">Manage player identity, audio mixer, tutorials, accessibility, and local backups.</p>
-          </div>
-        </div>
-
-        <div class="settings-grid">
-          <section class="panel-box">
-            <h2 class="settings-h2">A. Profile Settings</h2>
-            <div class="field-row">
-              <label for="profileNameInput">Display Name (1–24 chars)</label>
+        <section class="profile-hero-card">
+          <div class="profile-hero-top">
+            <div class="profile-hero-avatar-wrap">
+              <div class="profile-hero-avatar" id="profileHeroAvatar"></div>
+            </div>
+            <div class="profile-hero-meta">
               <div class="inline-field">
-                <input type="text" id="profileNameInput" class="search-input" maxlength="24" />
-                <button type="button" class="btn btn-primary btn-sm" id="saveNameBtn">Save</button>
+                <input type="text" id="profileNameInput" class="search-input" maxlength="24" aria-label="Display Name" />
+                <button type="button" class="btn btn-primary btn-sm" id="saveNameBtn">Save Name</button>
               </div>
               <span id="profileNameError" class="field-error hidden"></span>
+              <div id="profileLevelBox" class="profile-xp-box" style="border-top: none; padding-top: 4px;"></div>
+              <div class="profile-photo-actions">
+                <label class="btn btn-ghost btn-sm file-btn">
+                  Upload Photo
+                  <input type="file" id="avatarPhotoInput" accept="image/*" hidden />
+                </label>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="removePhotoBtn">Remove Photo</button>
+              </div>
             </div>
-            <div class="field-row">
-              <label>Select Avatar</label>
-              <div id="avatarPicker" class="avatar-picker"></div>
-            </div>
-            <div id="profileLevelBox" class="profile-xp-box"></div>
-          </section>
+          </div>
 
-          <section class="panel-box">
-            <h2 class="settings-h2">B. Audio Settings</h2>
+          <div class="profile-hero-stats" id="profileHeroStats"></div>
+
+          <div class="profile-avatars-block">
+            <div class="view-sub" style="margin-bottom: 8px;">Choose Illustrated Avatar</div>
+            <div id="avatarPicker" class="avatar-picker"></div>
+          </div>
+        </section>
+
+        <div class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Settings Categories">
+          <button type="button" class="tab-pill active" data-stab="audio">Audio</button>
+          <button type="button" class="tab-pill" data-stab="gameplay">Gameplay</button>
+          <button type="button" class="tab-pill" data-stab="accessibility">Accessibility</button>
+          <button type="button" class="tab-pill" data-stab="data">Backup &amp; Reset</button>
+        </div>
+
+        <div class="settings-panels">
+          <section class="panel-box settings-tab-panel" data-spanel="audio">
+            <h2 class="settings-h2">Audio Mixer</h2>
             <label class="toggle-row">
               <span>Sound Effects (SFX)</span>
-              <input type="checkbox" id="setSoundCb" />
+              <input type="checkbox" class="switch-toggle" id="setSoundCb" />
             </label>
             <label class="toggle-row">
               <span>Ambient Synth Music</span>
-              <input type="checkbox" id="setMusicCb" />
+              <input type="checkbox" class="switch-toggle" id="setMusicCb" />
             </label>
             <div class="slider-row">
               <div class="slider-head"><span>Master Volume</span><strong id="masterVolLbl">80%</strong></div>
@@ -229,57 +230,51 @@
             </div>
           </section>
 
-          <section class="panel-box">
-            <h2 class="settings-h2">C. Gameplay &amp; Tutorials</h2>
+          <section class="panel-box settings-tab-panel hidden" data-spanel="gameplay">
+            <h2 class="settings-h2">Gameplay &amp; Controls</h2>
+            <label class="toggle-row">
+              <span>Show Touch D-Pad (Snake, Merge &amp; Slider)</span>
+              <input type="checkbox" class="switch-toggle" id="setTouchDpadCb" />
+            </label>
             <label class="toggle-row">
               <span>Show First-Time Tutorials</span>
-              <input type="checkbox" id="setTutorialsCb" />
+              <input type="checkbox" class="switch-toggle" id="setTutorialsCb" />
             </label>
             <label class="toggle-row">
               <span>Show Keyboard Control Hints</span>
-              <input type="checkbox" id="setKeyHintsCb" />
+              <input type="checkbox" class="switch-toggle" id="setKeyHintsCb" />
             </label>
             <label class="toggle-row">
               <span>Confirm Exit During Active Level</span>
-              <input type="checkbox" id="setConfirmExitCb" />
+              <input type="checkbox" class="switch-toggle" id="setConfirmExitCb" />
             </label>
             <div class="backup-actions" style="margin-top: 12px; margin-bottom: 0;">
               <button type="button" class="btn btn-ghost btn-sm" id="resetTutorialsBtn">Replay All Tutorials</button>
             </div>
           </section>
 
-          <section class="panel-box">
-            <h2 class="settings-h2">D. Accessibility &amp; Controls</h2>
+          <section class="panel-box settings-tab-panel hidden" data-spanel="accessibility">
+            <h2 class="settings-h2">Accessibility</h2>
             <label class="toggle-row">
-              <span>Reduced Motion (Minimize animations)</span>
-              <input type="checkbox" id="setReducedMotionCb" />
+              <span>Reduced Motion</span>
+              <input type="checkbox" class="switch-toggle" id="setReducedMotionCb" />
             </label>
             <div class="a11y-notes view-sub">
-              <p>&bull; Full keyboard support: <code>Enter</code> continues modals, <code>Esc</code> pauses or exits, <code>R</code> restarts active stages.</p>
-              <p>&bull; Visible cyan focus outlines remain enabled across all menus and game boards.</p>
+              <p>&bull; Keyboard: <code>Enter</code> continues modals, <code>Esc</code> pauses or exits, <code>R</code> restarts.</p>
             </div>
           </section>
 
-          <section class="panel-box">
-            <h2 class="settings-h2">E. Data Management</h2>
-            <p class="view-sub" style="margin-bottom: 10px;">
-              Offline progress stored under <code>arcade_vault_state_v4</code> (automatic V2/V3 migration supported).
-            </p>
+          <section class="panel-box settings-tab-panel hidden" data-spanel="data">
+            <h2 class="settings-h2">Backup &amp; Reset</h2>
             <div class="backup-actions">
-              <button type="button" class="btn btn-ghost btn-sm" id="settingsExportBtn">Export Full Backup (.json)</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="settingsExportBtn">Export Backup (.json)</button>
               <label class="btn btn-ghost btn-sm file-btn">
                 Import Backup (.json)
                 <input type="file" id="importFileInput" accept=".json,application/json" hidden />
               </label>
+              <button type="button" class="btn btn-subtle-danger btn-sm" id="clearHistoryBtn">Clear History Log</button>
             </div>
-          </section>
-
-          <section class="panel-box">
-            <h2 class="settings-h2">F. Reset Options</h2>
-            <p class="view-sub" style="margin-bottom: 10px;">
-              All reset operations require confirmation before modifying saved data.
-            </p>
-            <div class="reset-zone" style="border-top: none; padding-top: 0;">
+            <div class="reset-zone">
               <div class="inline-field">
                 <select id="resetGameSelect" class="history-select" aria-label="Choose game to reset"></select>
                 <button type="button" class="btn btn-subtle-danger btn-sm" id="resetSingleGameBtn">Reset Game</button>
@@ -342,41 +337,6 @@
         <div class="viewport">
           <div id="gameMount" class="game-mount"></div>
 
-          <!-- Interactive First-Time Tutorial Overlay -->
-          <div id="tutorialOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Tutorial">
-            <div class="modal-box modal-wide">
-              <div class="modal-head">
-                <span class="spot-eyebrow" id="tutGameLabel">Quick Guide</span>
-                <span class="pip-label" id="tutStepLabel">Step 1/3</span>
-              </div>
-              <h3 id="tutTitle">Welcome</h3>
-              <p class="modal-sub" id="tutBody" style="margin-top: 6px; line-height: 1.5;"></p>
-              <div class="tut-dots" id="tutDots"></div>
-              <div class="modal-actions" style="justify-content: space-between;">
-                <button type="button" class="btn btn-ghost btn-sm" id="tutSkipBtn">Skip</button>
-                <div class="inline-field">
-                  <button type="button" class="btn btn-ghost btn-sm" id="tutPrevBtn">Back</button>
-                  <button type="button" class="btn btn-primary btn-sm" id="tutNextBtn">Next</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Structured How-To-Play Modal -->
-          <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Rules and How to Play">
-            <div class="modal-box modal-wide">
-              <div class="modal-head">
-                <h3 id="rulesModalTitle">How to Play</h3>
-                <button type="button" class="btn btn-ghost btn-sm" id="closeRulesModalBtn" aria-label="Close rules">&times;</button>
-              </div>
-              <div id="rulesModalBody" class="rules-body"></div>
-              <div class="modal-actions" style="justify-content: space-between;">
-                <button type="button" class="btn btn-ghost btn-sm" id="rulesReplayTutBtn">&#9654; Replay Tutorial</button>
-                <button type="button" class="btn btn-primary btn-sm" id="rulesDoneBtn">Got It</button>
-              </div>
-            </div>
-          </div>
-
           <!-- Pause Overlay -->
           <div id="pauseOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
             <div class="modal-box">
@@ -390,9 +350,10 @@
             </div>
           </div>
 
-          <!-- Result Modal (Enter triggers primary action cleanly) -->
+          <!-- Result / Chapter Milestone Modal -->
           <div id="resultOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-live="polite">
             <div class="modal-box">
+              <div class="chapter-pill hidden" id="resultChapterPill"></div>
               <div class="modal-stars" id="resultStars">★★★</div>
               <h3 id="resultHeading">Level Cleared</h3>
               <p class="modal-sub" id="resultSubtext"></p>
@@ -405,9 +366,44 @@
       </main>
     </div>
 
+    <!-- Global Interactive First-Time Tutorial Overlay -->
+    <div id="tutorialOverlay" class="modal-backdrop global-modal hidden" role="dialog" aria-modal="true" aria-label="Game Tutorial">
+      <div class="modal-box modal-scroll modal-wide">
+        <div class="modal-head">
+          <span class="spot-eyebrow" id="tutGameLabel">Quick Guide</span>
+          <span class="pip-label" id="tutStepLabel">Step 1/3</span>
+        </div>
+        <h3 id="tutTitle">Welcome</h3>
+        <p class="modal-sub" id="tutBody" style="margin-top: 6px; line-height: 1.5;"></p>
+        <div class="tut-dots" id="tutDots"></div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" class="btn btn-ghost btn-sm" id="tutSkipBtn">Skip</button>
+          <div class="inline-field">
+            <button type="button" class="btn btn-ghost btn-sm" id="tutPrevBtn">Back</button>
+            <button type="button" class="btn btn-primary btn-sm" id="tutNextBtn">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Structured How-To-Play Modal (Viewport-Safe Scrollable) -->
+    <div id="rulesModal" class="modal-backdrop global-modal hidden" role="dialog" aria-modal="true" aria-label="Rules and How to Play">
+      <div class="modal-box modal-scroll modal-wide">
+        <div class="modal-head">
+          <h3 id="rulesModalTitle">How to Play</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeRulesModalBtn" aria-label="Close rules">&times;</button>
+        </div>
+        <div id="rulesModalBody" class="rules-body"></div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" class="btn btn-ghost btn-sm" id="rulesReplayTutBtn">&#9654; Replay Tutorial</button>
+          <button type="button" class="btn btn-primary btn-sm" id="rulesDoneBtn">Got It</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Global 50-Stage Selector Modal -->
     <div id="levelDrawer" class="modal-backdrop global-modal hidden" role="dialog" aria-modal="true" aria-label="Select Level">
-      <div class="modal-box modal-wide">
+      <div class="modal-box modal-scroll modal-wide">
         <div class="modal-head">
           <h3 id="levelDrawerTitle">Select Stage (1–50)</h3>
           <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn" aria-label="Close level selector">&times;</button>
@@ -435,20 +431,22 @@
     <script src="js/sound.js"></script>
     <script src="js/icons.js"></script>
     <script src="js/guides.js"></script>
-    <script src="js/games/card-match.js"></script>
-    <script src="js/games/merge-numbers.js"></script>
-    <script src="js/games/sliding-puzzle.js"></script>
-    <script src="js/games/pattern-memory.js"></script>
-    <script src="js/games/minesweeper.js"></script>
-    <script src="js/games/lights-out.js"></script>
-    <script src="js/games/code-breaker.js"></script>
-    <script src="js/games/snake-arcade.js"></script>
-    <script src="js/games/whack-goblin.js"></script>
-    <script src="js/games/reaction-trap.js"></script>
+    <script src="js/games/block-drop.js"></script>
+    <script src="js/games/sudoku-vault.js"></script>
     <script src="js/games/brick-breaker.js"></script>
+    <script src="js/games/snake-arcade.js"></script>
+    <script src="js/games/merge-numbers.js"></script>
+    <script src="js/games/minesweeper.js"></script>
     <script src="js/games/flappy-dodge.js"></script>
+    <script src="js/games/space-blitz.js"></script>
     <script src="js/games/word-guess.js"></script>
+    <script src="js/games/card-match.js"></script>
+    <script src="js/games/sliding-puzzle.js"></script>
+    <script src="js/games/code-breaker.js"></script>
+    <script src="js/games/pattern-memory.js"></script>
+    <script src="js/games/whack-goblin.js"></script>
     <script src="js/games/math-sprint.js"></script>
+    <script src="js/games/tactical-grid.js"></script>
     <script src="js/app.js"></script>
   </body>
 </html>

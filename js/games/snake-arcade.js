@@ -344,11 +344,17 @@
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
           : { width: 340, height: 460, isLandscape: false };
+        const dpadShown = Boolean(global.document && global.document.body && global.document.body.classList.contains("show-dpad"));
         const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
-        const availSide = vp.isLandscape
-          ? Math.min(vp.width - 176, vp.height - 6)
-          : Math.min(vp.width, vp.height - 118);
-        const side = Math.max(200, Math.min(440, Math.floor(availSide)));
+        let availSide;
+        if (!dpadShown) {
+          availSide = Math.min(vp.width, vp.height - 6);
+        } else {
+          availSide = vp.isLandscape
+            ? Math.min(vp.width - 176, vp.height - 6)
+            : Math.min(vp.width, vp.height - 118);
+        }
+        const side = Math.max(200, Math.min(460, Math.floor(availSide)));
         canvas.style.width = `${side}px`;
         canvas.style.height = `${side}px`;
         canvas.width = Math.round(side * dpr);

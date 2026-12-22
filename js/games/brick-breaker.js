@@ -33,7 +33,7 @@
     let wideTimerMs = 0;
     let curPaddleW = cfg.paddleW;
     let paddleX = (W - cfg.paddleW) / 2;
-    let ball = { x: W / 2, y: H - 46, vx: cfg.speed * 0.72, vy: -cfg.speed * 0.85, r: 7 };
+    let balls = [];
     let lives = 3;
     let broken = 0;
     let combo = 0;
@@ -86,10 +86,13 @@
       powerups = [];
       wideTimerMs = 0;
       curPaddleW = cfg.paddleW;
-      ball.x = paddleX + curPaddleW / 2;
-      ball.y = H - 34;
-      ball.vx = (Math.random() > 0.5 ? 1 : -1) * cfg.speed * 0.7;
-      ball.vy = -cfg.speed * 0.9;
+      balls = [{
+        x: paddleX + curPaddleW / 2,
+        y: H - 34,
+        vx: (Math.random() > 0.5 ? 1 : -1) * cfg.speed * 0.7,
+        vy: -cfg.speed * 0.9,
+        r: 7,
+      }];
     }
 
     function draw() {
@@ -109,12 +112,12 @@
       });
 
       for (const pu of powerups) {
-        canvasCtx.fillStyle = pu.kind === "WIDE" ? "#38bdf8" : "#22c55e";
-        canvasCtx.fillRect(pu.x - 16, pu.y - 7, 32, 14);
+        canvasCtx.fillStyle = pu.kind === "WIDE" ? "#38bdf8" : pu.kind === "MULTI" ? "#eab308" : "#22c55e";
+        canvasCtx.fillRect(pu.x - 18, pu.y - 7, 36, 14);
         canvasCtx.fillStyle = "#090b10";
         canvasCtx.font = "800 8px Segoe UI, sans-serif";
         canvasCtx.textAlign = "center";
-        canvasCtx.fillText(pu.kind === "WIDE" ? "WIDE" : "+1♥", pu.x, pu.y + 3);
+        canvasCtx.fillText(pu.kind === "WIDE" ? "WIDE" : pu.kind === "MULTI" ? "MULTI" : "+1♥", pu.x, pu.y + 3);
       }
 
       for (let i = 0; i < particles.length; i++) {
@@ -128,10 +131,12 @@
       canvasCtx.fillStyle = wideTimerMs > 0 ? "#38bdf8" : "#f3f5f8";
       canvasCtx.fillRect(paddleX, H - 22, curPaddleW, 10);
 
-      canvasCtx.fillStyle = "#38bdf8";
-      canvasCtx.beginPath();
-      canvasCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      canvasCtx.fill();
+      for (const ball of balls) {
+        canvasCtx.fillStyle = "#38bdf8";
+        canvasCtx.beginPath();
+        canvasCtx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+        canvasCtx.fill();
+      }
 
       if (!launched || paused) {
         canvasCtx.fillStyle = "rgba(10, 12, 16, 0.45)";
@@ -168,10 +173,16 @@
       for (let i = powerups.length - 1; i >= 0; i--) {
         const pu = powerups[i];
         pu.y += 2.1 * dt;
-        if (pu.y + 7 >= H - 22 && pu.y - 7 <= H - 12 && pu.x + 16 >= paddleX && pu.x - 16 <= paddleX + curPaddleW) {
+        if (pu.y + 7 >= H - 22 && pu.y - 7 <= H - 12 && pu.x + 18 >= paddleX && pu.x - 18 <= paddleX + curPaddleW) {
           if (pu.kind === "WIDE") {
             wideTimerMs = 8000;
             curPaddleW = Math.min(136, Math.round(cfg.paddleW * 1.38));
+          } else if (pu.kind === "MULTI" && balls.length > 0 && balls.length < 3) {
+            const src = balls[0];
+            balls.push({ x: src.x, y: src.y, vx: -src.vx || cfg.speed * 0.7, vy: -Math.abs(src.vy), r: 7 });
+            if (balls.length < 3) {
+              balls.push({ x: src.x, y: src.y, vx: src.vx * 0.5 || -cfg.speed * 0.5, vy: -Math.abs(src.vy), r: 7 });
+            }
           } else if (lives < 4) {
             lives += 1;
             ctx.updateStat("lives", String(lives));
@@ -184,75 +195,84 @@
       }
 
       if (!launched) {
-        ball.x = paddleX + curPaddleW / 2;
+        if (balls[0]) balls[0].x = paddleX + curPaddleW / 2;
         return;
       }
 
-      ball.x += ball.vx * dt;
-      ball.y += ball.vy * dt;
+      for (let bi = balls.length - 1; bi >= 0; bi--) {
+        const ball = balls[bi];
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
 
-      if (ball.x - ball.r <= 0 || ball.x + ball.r >= W) {
-        ball.vx *= -1;
-        if (Math.abs(ball.vy) < 1.15) {
-          ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
+        if (ball.x - ball.r <= 0 || ball.x + ball.r >= W) {
+          ball.vx *= -1;
+          if (Math.abs(ball.vy) < 1.15) {
+            ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
+          }
+          ball.x = Math.max(ball.r, Math.min(W - ball.r, ball.x));
+          global.ArcadeSound.slide();
         }
-        ball.x = Math.max(ball.r, Math.min(W - ball.r, ball.x));
-        global.ArcadeSound.slide();
-      }
-      if (ball.y - ball.r <= 0) {
-        ball.vy *= -1;
-        ball.y = ball.r;
-        global.ArcadeSound.slide();
-      }
+        if (ball.y - ball.r <= 0) {
+          ball.vy *= -1;
+          ball.y = ball.r;
+          global.ArcadeSound.slide();
+        }
 
-      if (
-        ball.vy > 0 &&
-        ball.y + ball.r >= H - 22 &&
-        ball.y - ball.r <= H - 10 &&
-        ball.x >= paddleX - 4 &&
-        ball.x <= paddleX + curPaddleW + 4
-      ) {
-        const rel = (ball.x - (paddleX + curPaddleW / 2)) / (curPaddleW / 2);
-        const speed = Math.hypot(ball.vx, ball.vy);
-        const angle = rel * (Math.PI / 3);
-        ball.vx = speed * Math.sin(angle);
-        ball.vy = -Math.abs(speed * Math.cos(angle));
-        combo = 0;
-        global.ArcadeSound.bounce(1);
-      }
+        if (
+          ball.vy > 0 &&
+          ball.y + ball.r >= H - 22 &&
+          ball.y - ball.r <= H - 10 &&
+          ball.x >= paddleX - 4 &&
+          ball.x <= paddleX + curPaddleW + 4
+        ) {
+          const rel = (ball.x - (paddleX + curPaddleW / 2)) / (curPaddleW / 2);
+          const speed = Math.hypot(ball.vx, ball.vy);
+          const angle = rel * (Math.PI / 3);
+          ball.vx = speed * Math.sin(angle);
+          ball.vy = -Math.abs(speed * Math.cos(angle));
+          combo = 0;
+          global.ArcadeSound.bounce(1);
+        }
 
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-          b.hp -= 1;
-          const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
-          const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
-          if (overlapX < overlapY) ball.vx *= -1;
-          else ball.vy *= -1;
-          if (Math.abs(ball.vy) < 1.15) ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
+        for (const b of bricks) {
+          if (!b.alive) continue;
+          if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+            b.hp -= 1;
+            const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+            const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+            if (overlapX < overlapY) ball.vx *= -1;
+            else ball.vy *= -1;
+            if (Math.abs(ball.vy) < 1.15) ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
 
-          if (b.hp <= 0) {
-            b.alive = false;
-            broken += 1;
-            if (Math.random() < 0.16) {
-              powerups.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, kind: Math.random() < 0.72 ? "WIDE" : "LIFE" });
+            if (b.hp <= 0) {
+              b.alive = false;
+              broken += 1;
+              if (Math.random() < 0.18) {
+                const rRoll = Math.random();
+                const kind = rRoll < 0.45 ? "WIDE" : rRoll < 0.82 ? "MULTI" : "LIFE";
+                powerups.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, kind });
+              }
             }
+            combo += 1;
+            spawnParticles(b.x + b.w / 2, b.y + b.h / 2, b.color);
+            global.ArcadeSound.bounce(combo);
+            ctx.updateStat("bricks", `${broken}/${bricks.length}`);
+            if (broken >= bricks.length) {
+              running = false;
+              draw();
+              ctx.onWin({ stars: lives >= 3 ? 3 : lives === 2 ? 2 : 1, summary: `Smashed ${bricks.length} bricks (${lives} lives left)` });
+              return;
+            }
+            break;
           }
-          combo += 1;
-          spawnParticles(b.x + b.w / 2, b.y + b.h / 2, b.color);
-          global.ArcadeSound.bounce(combo);
-          ctx.updateStat("bricks", `${broken}/${bricks.length}`);
-          if (broken >= bricks.length) {
-            running = false;
-            draw();
-            ctx.onWin({ stars: lives >= 3 ? 3 : lives === 2 ? 2 : 1, summary: `Smashed ${bricks.length} bricks (${lives} lives left)` });
-            return;
-          }
-          break;
+        }
+
+        if (ball.y - ball.r > H) {
+          balls.splice(bi, 1);
         }
       }
 
-      if (ball.y - ball.r > H) {
+      if (balls.length === 0) {
         lives -= 1;
         ctx.updateStat("lives", String(lives));
         global.ArcadeSound.oops();

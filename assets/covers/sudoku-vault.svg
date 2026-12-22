@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090c14"/>
+      <stop offset="100%" stop-color="#171928"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="200" cy="90" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.22"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="180" fill="url(#bg)"/>
+  <rect width="400" height="180" fill="url(#glow)"/>
+  <!-- Perspective lines -->
+  <g stroke="#252c3f" stroke-width="1" opacity="0.55">
+    <path d="M20 0L90 180M380 0L310 180M0 90H400"/>
+  </g>
+  <!-- Main tilted Sudoku 3x3 subgrid card -->
+  <rect x="132" y="20" width="136" height="136" rx="10" fill="#0d121d" stroke="#e11d48" stroke-width="2"/>
+  <rect x="137" y="25" width="126" height="126" rx="6" fill="#111827" stroke="#2c3549" stroke-width="1"/>
+  <!-- Grid cells -->
+  <g stroke="#293347" stroke-width="1">
+    <path d="M179 25V151M221 25V151M137 67H263M137 109H263"/>
+  </g>
+  <!-- Highlighted active cell -->
+  <rect x="180" y="68" width="41" height="40" rx="4" fill="#e11d48" fill-opacity="0.22" stroke="#fb7185" stroke-width="2"/>
+  <!-- Row/col focus beams -->
+  <rect x="138" y="68" width="40" height="40" fill="#38bdf8" fill-opacity="0.08"/>
+  <rect x="222" y="68" width="40" height="40" fill="#38bdf8" fill-opacity="0.08"/>
+  <rect x="180" y="26" width="41" height="40" fill="#38bdf8" fill-opacity="0.08"/>
+  <rect x="180" y="110" width="41" height="40" fill="#38bdf8" fill-opacity="0.08"/>
+  <!-- Digits -->
+  <g font-family="system-ui,sans-serif" font-weight="800" font-size="22" text-anchor="middle">
+    <text x="158" y="54" fill="#f1f5f9">9</text>
+    <text x="200" y="54" fill="#64748b" font-size="11">2 4</text>
+    <text x="242" y="54" fill="#38bdf8">7</text>
+    <text x="158" y="96" fill="#64748b" font-size="11">1 3</text>
+    <text x="200" y="96" fill="#fb7185">5</text>
+    <text x="242" y="96" fill="#f1f5f9">2</text>
+    <text x="158" y="138" fill="#22c55e">4</text>
+    <text x="200" y="138" fill="#f1f5f9">8</text>
+    <text x="242" y="138" fill="#eab308">6</text>
+  </g>
+  <!-- Floating candidate badges -->
+  <rect x="52" y="46" width="54" height="34" rx="8" fill="#131926" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="79" y="68" fill="#7dd3fc" font-family="system-ui,sans-serif" font-weight="800" font-size="14" text-anchor="middle">4×4</text>
+  <rect x="294" y="98" width="54" height="34" rx="8" fill="#131926" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.5"/>
+  <text x="321" y="120" fill="#86efac" font-family="system-ui,sans-serif" font-weight="800" font-size="14" text-anchor="middle">9×9</text>
+  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
+</svg>

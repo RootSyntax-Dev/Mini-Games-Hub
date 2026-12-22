@@ -14,10 +14,10 @@
     { id: "memory_expert", name: "Memory Expert", desc: "Complete 50 Memory & Word levels.", xp: 200, icon: "cards", check: (m) => m.byGroup.memory >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.memory), target: 50 }) },
     { id: "arcade_legend", name: "Arcade Legend", desc: "Complete 50 Fun & Arcade levels.", xp: 200, icon: "bolt", check: (m) => m.byGroup.arcade >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.arcade), target: 50 }) },
     { id: "perfectionist", name: "Perfectionist", desc: "Earn 3 stars on 10 different levels.", xp: 150, icon: "star", check: (m) => m.threeStarLevels >= 10, progress: (m) => ({ current: Math.min(10, m.threeStarLevels), target: 10 }) },
-    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 14 games.", xp: 250, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 14, progress: (m) => ({ current: Math.min(14, m.gamesClearedAtLeastOne), target: 14 }) },
+    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 16 games.", xp: 250, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 16, progress: (m) => ({ current: Math.min(16, m.gamesClearedAtLeastOne), target: 16 }) },
     { id: "dedicated", name: "Dedicated Player", desc: "Complete 100 levels total.", xp: 300, icon: "medal", check: (m) => m.totalCleared >= 100, progress: (m) => ({ current: Math.min(100, m.totalCleared), target: 100 }) },
     { id: "master_gamer", name: "Master Gamer", desc: "Complete 250 levels total.", xp: 400, icon: "crown", check: (m) => m.totalCleared >= 250, progress: (m) => ({ current: Math.min(250, m.totalCleared), target: 250 }) },
-    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 700 arcade levels.", xp: 1000, icon: "flame", check: (m) => m.totalCleared >= 700, progress: (m) => ({ current: Math.min(700, m.totalCleared), target: 700 }) },
+    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 800 arcade levels.", xp: 1000, icon: "flame", check: (m) => m.totalCleared >= 800, progress: (m) => ({ current: Math.min(800, m.totalCleared), target: 800 }) },
     { id: "daily_habit", name: "Daily Challenger", desc: "Complete 3 Daily Challenges.", xp: 150, icon: "calendar", check: (m) => m.dailyCompletedCount >= 3, progress: (m) => ({ current: Math.min(3, m.dailyCompletedCount), target: 3 }) },
     { id: "century_stars", name: "Star Collector", desc: "Collect 100 total stars across levels.", xp: 150, icon: "gem", check: (m) => m.totalStars >= 100, progress: (m) => ({ current: Math.min(100, m.totalStars), target: 100 }) },
   ];
@@ -35,7 +35,8 @@
       schemaVersion: SCHEMA_VERSION,
       profile: {
         name: "Player One",
-        avatarId: "knight",
+        avatarId: "ninja",
+        customAvatar: null,
         xp: 0,
         pinnedAchievements: [],
         createdAt: getLocalDateStr(),
@@ -50,6 +51,7 @@
         reducedMotion: false,
         showKeyHints: true,
         showTutorials: true,
+        showTouchDpad: false,
         confirmExit: true,
         libraryView: "grid",
       },
@@ -112,7 +114,10 @@
 
     if (parsed.profile && typeof parsed.profile === "object") {
       base.profile.name = String(parsed.profile.name || "Player One").slice(0, 24);
-      base.profile.avatarId = String(parsed.profile.avatarId || "knight");
+      base.profile.avatarId = String(parsed.profile.avatarId || "ninja");
+      if (typeof parsed.profile.customAvatar === "string" && parsed.profile.customAvatar.startsWith("data:image/") && parsed.profile.customAvatar.length <= 65000) {
+        base.profile.customAvatar = parsed.profile.customAvatar;
+      }
       base.profile.xp = Math.max(0, Number(parsed.profile.xp) || 0);
       base.profile.pinnedAchievements = Array.isArray(parsed.profile.pinnedAchievements)
         ? parsed.profile.pinnedAchievements.slice(0, 3)
@@ -134,6 +139,7 @@
       base.settings.reducedMotion = Boolean(parsed.settings.reducedMotion);
       base.settings.showKeyHints = parsed.settings.showKeyHints !== false;
       base.settings.showTutorials = parsed.settings.showTutorials !== false;
+      base.settings.showTouchDpad = Boolean(parsed.settings.showTouchDpad);
       base.settings.confirmExit = parsed.settings.confirmExit !== false;
       base.settings.libraryView = parsed.settings.libraryView === "list" ? "list" : "grid";
     } else if (typeof parsed.soundEnabled === "boolean") {
@@ -626,13 +632,18 @@
     };
   }
 
-  function updateProfile({ name, avatarId }) {
+  function updateProfile({ name, avatarId, customAvatar }) {
     const state = loadState();
     if (typeof name === "string" && name.trim()) {
       state.profile.name = name.trim().slice(0, 24);
     }
     if (typeof avatarId === "string" && avatarId) {
       state.profile.avatarId = avatarId;
+    }
+    if (customAvatar === null) {
+      state.profile.customAvatar = null;
+    } else if (typeof customAvatar === "string" && customAvatar.startsWith("data:image/") && customAvatar.length <= 65000) {
+      state.profile.customAvatar = customAvatar;
     }
     saveState(state);
     return getProfile();

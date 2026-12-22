@@ -5,10 +5,11 @@
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     let target = 64, parMoves = 45;
-    if (level > 42) { target = 2048; parMoves = 950 - (level - 43) * 30; }
-    else if (level > 32) { target = 1024; parMoves = 520 - (level - 33) * 14; }
-    else if (level > 22) { target = 512; parMoves = 290 - (level - 23) * 8; }
-    else if (level > 12) { target = 256; parMoves = 160 - (level - 13) * 5; }
+    if (level > 44) { target = 4096; parMoves = 1550 - (level - 45) * 40; }
+    else if (level > 36) { target = 2048; parMoves = 950 - (level - 37) * 30; }
+    else if (level > 28) { target = 1024; parMoves = 520 - (level - 29) * 14; }
+    else if (level > 19) { target = 512; parMoves = 290 - (level - 20) * 8; }
+    else if (level > 11) { target = 256; parMoves = 160 - (level - 12) * 5; }
     else if (level > 5) { target = 128; parMoves = 90 - (level - 6) * 4; }
     else { target = 64; parMoves = 55 - idx * 3; }
 
@@ -100,7 +101,7 @@
           const val = grid[r][c];
           const el = tileEls[r * SIZE + c];
           const cls = ["mn-tile"];
-          if (val > 0) cls.push(val <= 2048 ? `mn-${val}` : "mn-2048");
+          if (val > 0) cls.push(val <= 4096 ? `mn-${val}` : "mn-4096");
           if (popSet.has(`${r},${c}`)) cls.push("pop");
           el.className = cls.join(" ");
           el.textContent = val > 0 ? String(val) : "";
@@ -269,10 +270,16 @@
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
           : { width: 344, height: 480, isLandscape: false };
-        const availSide = vp.isLandscape
-          ? Math.min(vp.width - 172, vp.height - 46)
-          : Math.min(vp.width, vp.height - 154);
-        const side = Math.max(200, Math.min(380, Math.floor(availSide)));
+        const dpadShown = Boolean(global.document && global.document.body && global.document.body.classList.contains("show-dpad"));
+        let availSide;
+        if (!dpadShown) {
+          availSide = Math.min(vp.width, vp.height - 48);
+        } else {
+          availSide = vp.isLandscape
+            ? Math.min(vp.width - 172, vp.height - 46)
+            : Math.min(vp.width, vp.height - 154);
+        }
+        const side = Math.max(200, Math.min(400, Math.floor(availSide)));
         boardEl.style.width = `${side}px`;
       }
 
@@ -309,11 +316,11 @@
   global.ArcadeGames = global.ArcadeGames || [];
   global.ArcadeGames.push({
     id: "merge-numbers",
-    title: "Merge Numbers",
+    title: "2048 Merge",
     category: "Math Merge",
     group: "logic",
     cover: "assets/covers/merge-numbers.svg",
-    summary: "50 levels scaling from 64 to 2048 with Undo, touch swipe & responsive board.",
+    summary: "50 stages scaling from 64 up to 4096 with Undo, swipe & merge bursts.",
     levels: LEVELS,
     mount,
   });

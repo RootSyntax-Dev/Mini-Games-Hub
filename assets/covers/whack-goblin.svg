@@ -1,27 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
   <defs>
-    <linearGradient id="bg-wg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0b0d12"/>
-      <stop offset="100%" stop-color="#171b24"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090c14"/>
+      <stop offset="100%" stop-color="#221218"/>
     </linearGradient>
+    <radialGradient id="glow" cx="200" cy="90" r="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.28"/>
+      <stop offset="60%" stop-color="#22c55e" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#090c14" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="320" height="140" fill="url(#bg-wg)"/>
-  <!-- Three Geometric Cyber Burrows -->
-  <ellipse cx="74" cy="96" rx="34" ry="14" fill="#090b10" stroke="#2c3548" stroke-width="2"/>
-  <ellipse cx="160" cy="100" rx="38" ry="16" fill="#090b10" stroke="#e11d48" stroke-width="2.2"/>
-  <ellipse cx="246" cy="96" rx="34" ry="14" fill="#090b10" stroke="#334155" stroke-width="2"/>
-  <!-- Left Burrow: King Crown Emblem -->
-  <path d="M58 84l5-16 11 8 11-8 5 16H58Z" fill="#eab308" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>
-  <!-- Center Burrow: Horned Goblin + Crimson Impact -->
-  <path d="M138 96V70c0-13 10-22 22-22s22 9 22 22v26H138Z" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="2"/>
-  <polygon points="142,56 132,38 150,48" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="1.5"/>
-  <polygon points="178,56 188,38 170,48" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="1.5"/>
-  <circle cx="151" cy="70" r="3" fill="#0b0d12"/><circle cx="169" cy="70" r="3" fill="#0b0d12"/>
-  <path d="M152 80h16" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Smash Burst Lines -->
-  <path d="M160 22v10M136 28l6 8M184 28l-6 8" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
-  <!-- Right Burrow: Crimson Bomb -->
-  <circle cx="246" cy="76" r="14" fill="#1e1b24" stroke="#e11d48" stroke-width="2"/>
-  <path d="M246 62c2-7 8-9 12-6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
-  <circle cx="258" cy="56" r="3" fill="#e11d48"/>
+  <rect width="400" height="180" fill="url(#bg)"/>
+  <rect width="400" height="180" fill="url(#glow)"/>
+  <!-- Burrows -->
+  <ellipse cx="106" cy="136" rx="46" ry="15" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
+  <ellipse cx="200" cy="136" rx="52" ry="17" fill="#0d111a" stroke="#e11d48" stroke-width="2"/>
+  <ellipse cx="294" cy="136" rx="46" ry="15" fill="#0d111a" stroke="#2c354a" stroke-width="2"/>
+  <!-- King Goblin Center -->
+  <g>
+    <path d="M168 134V88C168 70 182 58 200 58C218 58 232 70 232 88V134Z" fill="#22c55e" stroke="#86efac" stroke-width="2"/>
+    <!-- Ears -->
+    <polygon points="168,86 150,76 168,100" fill="#16a34a"/>
+    <polygon points="232,86 250,76 232,100" fill="#16a34a"/>
+    <!-- Crown -->
+    <polygon points="178,60 184,36 196,50 204,34 212,50 222,38 222,60" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+    <!-- Eyes & grin -->
+    <circle cx="187" cy="88" r="5" fill="#fff"/><circle cx="188" cy="88" r="2.2" fill="#090c14"/>
+    <circle cx="213" cy="88" r="5" fill="#fff"/><circle cx="212" cy="88" r="2.2" fill="#090c14"/>
+    <path d="M186 105Q200 116 214 105" stroke="#090c14" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Left Bomb Hazard -->
+  <g>
+    <circle cx="106" cy="112" r="20" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+    <path d="M106 92Q112 80 120 82" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="122" cy="82" r="4" fill="#e11d48"/>
+    <text x="106" y="118" fill="#fb7185" font-family="system-ui,sans-serif" font-weight="900" font-size="16" text-anchor="middle">!</text>
+  </g>
+  <!-- Right Goblin + Bonk stars -->
+  <path d="M272 134V104C272 90 282 82 294 82C306 82 316 90 316 104V134Z" fill="#16a34a" stroke="#4ade80" stroke-width="1.5"/>
+  <circle cx="286" cy="102" r="3" fill="#fff"/><circle cx="302" cy="102" r="3" fill="#fff"/>
+  <path d="M248 48L264 62M264 48L248 62" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 28V16H28M372 16H384V28M16 152V164H28M372 164H384V152" stroke="#e11d48" stroke-width="2" opacity="0.6"/>
 </svg>

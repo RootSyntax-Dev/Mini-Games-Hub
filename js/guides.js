@@ -82,20 +82,36 @@
         { title: "Speed Chord", text: "Once enough flags touch a numbered square, tap the number again to clear the rest!" },
       ],
     },
-    "lights-out": {
-      objective: "Turn every circuit node OFF within the level's move budget.",
+    "block-drop": {
+      objective: "Stack and clear falling tetrominoes to reach the target line count.",
       howTo: [
-        "Clicking any node toggles itself plus up, down, left, and right neighbors.",
-        "Nodes marked ON are white; turn every square dark (OFF).",
-        "Use Undo to backtrack cleanly, or Optimal Hint to reveal an exact solution press.",
+        "Slide left/right to position falling shapes and rotate them cleanly into gaps.",
+        "Use Hard Drop (Space or Up/Drop button) to slam shapes immediately along the ghost guide.",
+        "Press C or tap Hold to stash a piece for later rescue; clear multiple lines at once for bonus points!",
       ],
-      controls: "Tap/Click switches · Undo & Optimal Hint buttons.",
-      scoring: "Solve within Par without using hints for 3★.",
-      failCondition: "Exceeding the circuit's maximum allowed moves fails Advanced+ tiers.",
+      controls: "Arrow/WASD keys · Space Hard Drop · C Hold · Touch Drag/Tap & On-Screen Pills.",
+      scoring: "Clear the stage's target lines cleanly for up to 3★.",
+      failCondition: "Stacking blocks past the top line of the well ends the run.",
       tutorial: [
-        { title: "Plus-Shaped Toggle", text: "Every press flips 5 nodes (center + 4 orthogonal neighbors) or fewer on edges." },
-        { title: "Order Doesn't Matter", text: "Pressing the same switch twice cancels out. Work row by row downward!" },
-        { title: "Built-In Solver Hint", text: "Tap 💡 Optimal Hint anytime to highlight a mathematically valid next press." },
+        { title: "Follow the Ghost Guide", text: "The dashed outline at the bottom shows exactly where your piece will lock." },
+        { title: "Hold for Emergencies", text: "Stash an awkward piece with Hold (C) and swap back whenever you need a fit." },
+        { title: "Clear Complete Rows", text: "Fill all 10 horizontal cells to erase a line and reach the stage goal!" },
+      ],
+    },
+    "sudoku-vault": {
+      objective: "Fill every row, column, and box with unique digits 1 through N.",
+      howTo: [
+        "Tap any open cell, then tap a digit on the number pad (or type 1–9 on keyboard).",
+        "Toggle ✏️ Notes Mode to jot candidate numbers inside uncertain cells.",
+        "Stages scale smoothly from 4×4 mini grids up to classic 9×9 vaults.",
+      ],
+      controls: "Tap cells & digits · Arrow keys move · 1–9 enter · N toggles Notes.",
+      scoring: "Complete every open cell with zero conflicts and zero hints for 3★.",
+      failCondition: "Conflict highlights warn immediately — resolve all duplicates to complete!",
+      tutorial: [
+        { title: "Unique Per Line & Box", text: "No digit can repeat in the same row, column, or thick-bordered sub-box." },
+        { title: "Toggle Pencil Notes", text: "Turn on Notes Mode to track possible digits before locking your final pick." },
+        { title: "Smart Conflict Radar", text: "Red cells flag clashes right away, or tap 💡 Hint if you get stuck." },
       ],
     },
     "code-breaker": {
@@ -146,20 +162,36 @@
         { title: "Beat the Clock", text: "Reach the target score before the stage timer expires." },
       ],
     },
-    "reaction-trap": {
-      objective: "Tap the button matching the prompt rule before the countdown fuse runs out!",
+    "space-blitz": {
+      objective: "Pilot your starfighter, blast incoming meteor waves, and survive to hit the score target.",
       howTo: [
-        "By default, tap the INK COLOR (the color the text is drawn in — ignore what the word says!).",
-        "On Trick Mode (Level 20+), the rule banner can flip to TAP WORD MEANING — read fast!",
-        "Keys 1–4 map directly to the 4 color buttons on keyboard.",
+        "Drag anywhere across the starfield or use Arrow/WASD keys to steer Left and Right cleanly.",
+        "Auto-fire plasma bolts shatter incoming meteors — watch for multi-hit Crimson Boss rocks!",
+        "Avoid letting meteors slam into your ship hull while defending your 3 shields.",
       ],
-      controls: "Tap colored buttons · Keys 1–4.",
-      scoring: "Clear the full streak without mistaps or timeouts for 3★.",
-      failCondition: "Tapping the wrong color or letting a card's fuse burn down ends the run.",
+      controls: "Touch drag / Mouse move / Arrow keys / A & D.",
+      scoring: "Reach the target wave destruction score with all 3 hull shields intact for 3★.",
+      failCondition: "Losing all 3 hull shields from meteor impacts ends the mission.",
       tutorial: [
-        { title: "Ignore the Word Trap", text: "If BLUE is painted in Red ink and the pill says TAP INK COLOR, tap RED!" },
-        { title: "Watch Rule Flips", text: "Starting at Stage 20, the pill switches dynamically between INK and WORD." },
-        { title: "Beat the Fuse", text: "Each card resets the countdown fuse — stay calm and accurate." },
+        { title: "Auto-Fire Plasma", text: "Your fighter fires continuously — focus on dodging and lining up shots!" },
+        { title: "Crack Heavy Meteors", text: "Armored and Boss rocks display HP pips — weave side-to-side while chipping them down." },
+        { title: "Protect All 3 Hulls", text: "Finish the target kill score with full shields to lock in 3 stars." },
+      ],
+    },
+    "tactical-grid": {
+      objective: "Outsmart the AI opponent by completing lines on 3×3 or 4×4 tactical grids.",
+      howTo: [
+        "Tap any empty cell to place your Crimson X mark.",
+        "Complete a full row, column, or diagonal (3-in-a-row on Lv 1–20, 4-in-a-row on Lv 21–50) to score a round win.",
+        "Block the AI's Cyan O traps to win the required rounds in the match.",
+      ],
+      controls: "Tap/Click empty squares directly.",
+      scoring: "Win the required match rounds undefeated against the AI for 3★.",
+      failCondition: "Letting the AI reach the target round wins first loses the match.",
+      tutorial: [
+        { title: "Control Center & Corners", text: "Claim center/corner forks early to force two winning threats at once." },
+        { title: "Watch for AI Blocks", text: "Higher stages sharpen AI minimax & fork tactics — always block open lines!" },
+        { title: "4×4 Connect Arena", text: "From Stage 21 onward, connect 4 marks across an expanded 4×4 tactical grid." },
       ],
     },
     "brick-breaker": {
@@ -231,8 +263,8 @@
   function validateAllLevels(gamesList) {
     const issues = [];
     const list = gamesList || global.ArcadeGames || [];
-    if (list.length !== 14) {
-      issues.push(`Expected 14 games, found ${list.length}`);
+    if (list.length !== 16) {
+      issues.push(`Expected 16 games, found ${list.length}`);
     }
     list.forEach((g) => {
       if (!GUIDES[g.id]) issues.push(`Missing guide/tutorial for ${g.id}`);
@@ -251,15 +283,17 @@
         if (g.id === "minesweeper" && lv.mines >= lv.rows * lv.cols - 9) {
           issues.push(`minesweeper Lv ${lv.level}: too many mines for safe 3x3 opening`);
         }
-        if (g.id === "lights-out") {
-          if (!Array.isArray(lv.solution) || lv.solution.length < 1) {
-            issues.push(`lights-out Lv ${lv.level}: missing solution`);
-          } else {
-            const seenCoords = new Set(lv.solution.map(([r, c]) => `${r},${c}`));
-            if (seenCoords.size !== lv.solution.length) {
-              issues.push(`lights-out Lv ${lv.level}: duplicate solution toggles`);
-            }
-          }
+        if (g.id === "block-drop" && (!lv.goalLines || lv.goalLines < 1 || lv.junkRows > 8)) {
+          issues.push(`block-drop Lv ${lv.level}: invalid line/junk config`);
+        }
+        if (g.id === "sudoku-vault" && (![4, 6, 9].includes(lv.size) || lv.empties >= lv.size * lv.size)) {
+          issues.push(`sudoku-vault Lv ${lv.level}: invalid grid size or empty target`);
+        }
+        if (g.id === "space-blitz" && (!lv.goal || lv.goal < 5 || lv.meteorSpeed <= 0)) {
+          issues.push(`space-blitz Lv ${lv.level}: invalid meteor goal or speed`);
+        }
+        if (g.id === "tactical-grid" && (![3, 4].includes(lv.size) || lv.targetWins < 1)) {
+          issues.push(`tactical-grid Lv ${lv.level}: invalid board size or targetWins`);
         }
         if (g.id === "card-match" && lv.maxMoves && lv.maxMoves < lv.pairs) {
           issues.push(`card-match Lv ${lv.level}: impossible move cap`);
@@ -291,9 +325,37 @@
     return { ok: issues.length === 0, issues };
   }
 
+  const CHAPTER_TITLES = [
+    "Warm-Up Circuit",
+    "Neon Reflexes",
+    "Tactical Core",
+    "Signal Surge",
+    "Cipher Matrix",
+    "Velocity Shift",
+    "Hyper Grid",
+    "Quantum Lock",
+    "Apex Protocol",
+    "Grand Finale",
+  ];
+
+  function getChapterInfo(levelNum) {
+    const lv = Math.max(1, Math.min(50, Number(levelNum) || 1));
+    const chapter = Math.ceil(lv / 5);
+    const startLv = (chapter - 1) * 5 + 1;
+    const endLv = Math.min(50, chapter * 5);
+    return {
+      chapter,
+      title: `Chapter ${chapter}: ${CHAPTER_TITLES[chapter - 1] || "Arcade Sector"}`,
+      startLv,
+      endLv,
+      isMilestone: lv % 5 === 0,
+    };
+  }
+
   global.ArcadeGuides = {
     GUIDES,
     getGuide: (gameId) => GUIDES[gameId] || null,
+    getChapterInfo,
     validateAllLevels,
   };
 })(window);
