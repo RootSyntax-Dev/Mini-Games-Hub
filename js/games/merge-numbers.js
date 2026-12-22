@@ -47,6 +47,7 @@
     let score = 0;
     let moves = 0;
     let finished = false;
+    let paused = false;
     let startX = 0;
     let startY = 0;
     let undoBtn = null;
@@ -109,7 +110,7 @@
     }
 
     function move(dir) {
-      if (finished) return;
+      if (finished || paused) return;
       const snap = { grid: grid.map((r) => r.slice()), score, moves };
       let anyChanged = false;
       let peakMerge = 0;
@@ -156,7 +157,7 @@
     }
 
     function undoMove() {
-      if (!prevSnapshot || finished) return;
+      if (!prevSnapshot || finished || paused) return;
       grid = prevSnapshot.grid;
       score = prevSnapshot.score;
       moves = prevSnapshot.moves;
@@ -182,6 +183,7 @@
       score = 0;
       moves = 0;
       finished = false;
+      paused = false;
       prevSnapshot = null;
       grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
       container.innerHTML = "";
@@ -211,6 +213,9 @@
       bar.appendChild(undoBtn);
       container.appendChild(bar);
 
+      const stage = document.createElement("div");
+      stage.className = "arcade-stage";
+
       const boardEl = document.createElement("div");
       boardEl.className = "mn-board";
       boardEl.addEventListener("pointerdown", (e) => { startX = e.clientX; startY = e.clientY; });
@@ -228,7 +233,7 @@
         frag.appendChild(tile);
       }
       boardEl.appendChild(frag);
-      container.appendChild(boardEl);
+      stage.appendChild(boardEl);
 
       const dpad = document.createElement("div");
       dpad.className = "dpad";
@@ -241,11 +246,27 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.textContent = item.label;
+          btn.setAttribute("aria-label", `Slide ${item.dir}`);
           btn.addEventListener("click", () => move(item.dir));
           dpad.appendChild(btn);
         }
       });
-      container.appendChild(dpad);
+      stage.appendChild(dpad);
+      container.appendChild(stage);
+
+      function fitBoard() {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 344, height: 480, isLandscape: false };
+        const availSide = vp.isLandscape
+          ? Math.min(vp.width - 172, vp.height - 46)
+          : Math.min(vp.width, vp.height - 154);
+        const side = Math.max(200, Math.min(380, Math.floor(availSide)));
+        boardEl.style.width = `${side}px`;
+      }
+
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
 
       addTile();
       const k = addTile();
@@ -257,6 +278,8 @@
 
     return {
       restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
       unmount: () => global.removeEventListener("keydown", onKeyDown),
     };
   }

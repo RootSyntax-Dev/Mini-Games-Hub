@@ -257,9 +257,11 @@
         if (!running) return;
         e.preventDefault();
         if (awaitingStart) awaitingStart = false;
+        else if (typeof ctx.requestPause === "function") ctx.requestPause();
         else togglePause();
         return;
       }
+      if (paused) return;
       const map = {
         ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
         ArrowRight: [1, 0], d: [1, 0], D: [1, 0],
@@ -295,33 +297,46 @@
         { key: "goal", label: "Goal", value: String(cfg.goal) },
       ]);
 
-      const bar = document.createElement("div");
-      bar.className = "ingame-bar";
-      pauseBtn = document.createElement("button");
-      pauseBtn.type = "button";
-      pauseBtn.className = "btn btn-ghost btn-sm";
-      pauseBtn.textContent = "⏸ Pause";
-      pauseBtn.addEventListener("click", togglePause);
-      bar.appendChild(pauseBtn);
-      container.appendChild(bar);
-
-      const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
       const canvas = document.createElement("canvas");
       canvas.className = "sn-canvas";
-      canvas.width = CANVAS_SIZE * dpr;
-      canvas.height = CANVAS_SIZE * dpr;
+      const stage = document.createElement("div");
+      stage.className = "arcade-stage";
+
       canvas.addEventListener("pointerdown", (e) => { startX = e.clientX; startY = e.clientY; });
       canvas.addEventListener("pointerup", (e) => {
+        if (paused) return;
         const dx = e.clientX - startX, dy = e.clientY - startY;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
         if (Math.abs(dx) > Math.abs(dy)) enqueueDirection(dx > 0 ? 1 : -1, 0);
         else enqueueDirection(0, dy > 0 ? 1 : -1);
       });
       canvasCtx = canvas.getContext("2d");
-      if (canvasCtx && typeof canvasCtx.setTransform === "function") {
-        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!canvasCtx) {
+        container.innerHTML = `<div class="view-sub">Canvas unavailable in this browser context.</div>`;
+        return;
       }
-      container.appendChild(canvas);
+
+      function fitCanvas() {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 340, height: 460, isLandscape: false };
+        const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
+        const availSide = vp.isLandscape
+          ? Math.min(vp.width - 176, vp.height - 6)
+          : Math.min(vp.width, vp.height - 118);
+        const side = Math.max(200, Math.min(440, Math.floor(availSide)));
+        canvas.style.width = `${side}px`;
+        canvas.style.height = `${side}px`;
+        canvas.width = Math.round(side * dpr);
+        canvas.height = Math.round(side * dpr);
+        if (typeof canvasCtx.setTransform === "function") {
+          const sc = (side * dpr) / CANVAS_SIZE;
+          canvasCtx.setTransform(sc, 0, 0, sc, 0, 0);
+        }
+        draw();
+      }
+
+      stage.appendChild(canvas);
 
       const dpad = document.createElement("div");
       dpad.className = "dpad";
@@ -334,14 +349,17 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.textContent = b.label;
+          btn.setAttribute("aria-label", `Move ${b.label}`);
           btn.addEventListener("click", () => enqueueDirection(b.vec[0], b.vec[1]));
           dpad.appendChild(btn);
         }
       });
-      container.appendChild(dpad);
+      stage.appendChild(dpad);
+      container.appendChild(stage);
 
       spawnFood();
-      draw();
+      fitCanvas();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitCanvas);
       if (typeof global.requestAnimationFrame === "function") {
         rafId = global.requestAnimationFrame(loop);
       }

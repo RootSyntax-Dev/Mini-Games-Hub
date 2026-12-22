@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ARCADE</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
     <link rel="stylesheet" href="styles/main.css" />
@@ -203,6 +203,14 @@
               <span>Ambient Synth Music</span>
               <input type="checkbox" id="setMusicCb" />
             </label>
+            <div class="slider-row">
+              <div class="slider-head"><span>Master Volume</span><strong id="masterVolLbl">80%</strong></div>
+              <input type="range" id="setMasterVolRange" min="0" max="100" value="80" aria-label="Master Volume" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Sound Effects Volume</span><strong id="sfxVolLbl">85%</strong></div>
+              <input type="range" id="setSfxVolRange" min="0" max="100" value="85" aria-label="Sound Effects Volume" />
+            </div>
             <label class="toggle-row">
               <span>Reduced Motion (Less animation)</span>
               <input type="checkbox" id="setReducedMotionCb" />
@@ -265,14 +273,27 @@
             <div id="playStats" class="hud-stats">
               <div class="stat-pill"><span class="stat-k">Time</span><span class="stat-v" id="hudTimerVal">0:00</span></div>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="rulesToggleBtn" title="How to play">? Rules</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="pauseGameBtn" title="Pause game">⏸ Pause</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="tryAgainBtn" title="Restart current level (R)">
-              &#8635; Try Again
-            </button>
-            <button type="button" class="btn btn-subtle-danger btn-sm" id="resetGameBtn" title="Reset progress to Level 1">
-              &#10226; Reset Lv 1
-            </button>
+            <div class="hud-actions">
+              <button type="button" class="btn btn-ghost btn-sm desktop-action" id="rulesToggleBtn" title="How to play">? Rules</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="pauseGameBtn" title="Pause game">⏸ Pause</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tryAgainBtn" title="Restart current level (R)">
+                &#8635; Try Again
+              </button>
+              <button type="button" class="btn btn-subtle-danger btn-sm desktop-action" id="resetGameBtn" title="Reset progress to Level 1">
+                &#10226; Reset Lv 1
+              </button>
+              <div class="more-wrap">
+                <button type="button" class="btn btn-ghost btn-sm mobile-more-btn" id="moreActionsBtn" aria-expanded="false" aria-haspopup="menu" title="More game actions">
+                  &#8942; More
+                </button>
+                <div id="moreActionsMenu" class="more-menu hidden" role="menu">
+                  <button type="button" class="more-item" id="moreRulesBtn" role="menuitem">? Rules &amp; Controls</button>
+                  <button type="button" class="more-item" id="moreStagesBtn" role="menuitem">&#9638; All Stages (1–50)</button>
+                  <button type="button" class="more-item" id="moreSoundBtn" role="menuitem">SFX: ON</button>
+                  <button type="button" class="more-item danger" id="moreResetBtn" role="menuitem">&#10226; Reset to Lv 1</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -283,7 +304,7 @@
           <div id="gameMount" class="game-mount"></div>
 
           <!-- Pause Overlay -->
-          <div id="pauseOverlay" class="modal-backdrop hidden" role="dialog" aria-label="Game Paused">
+          <div id="pauseOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
             <div class="modal-box">
               <h3>Game Paused</h3>
               <p class="modal-sub" id="pauseSubtitle">Take a breather — your timer is frozen.</p>
@@ -296,18 +317,18 @@
           </div>
 
           <!-- 50-Level Selector Modal -->
-          <div id="levelDrawer" class="modal-backdrop hidden" role="dialog" aria-label="Select Level">
+          <div id="levelDrawer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select Level">
             <div class="modal-box modal-wide">
               <div class="modal-head">
                 <h3 id="levelDrawerTitle">Select Stage (1–50)</h3>
-                <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn">&times;</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn" aria-label="Close level selector">&times;</button>
               </div>
               <div id="levelDrawerGrid" class="drawer-grid"></div>
             </div>
           </div>
 
           <!-- Result Modal (Enter triggers primary action cleanly) -->
-          <div id="resultOverlay" class="modal-backdrop hidden" role="dialog" aria-live="polite">
+          <div id="resultOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-live="polite">
             <div class="modal-box">
               <div class="modal-stars" id="resultStars">★★★</div>
               <h3 id="resultHeading">Level Cleared</h3>

@@ -115,7 +115,7 @@
     }
 
     function reveal(startR, startC) {
-      if (finished) return;
+      if (finished || paused) return;
       const cell = grid[startR][startC];
       if (cell.flagged) return;
       if (cell.revealed) {
@@ -166,7 +166,7 @@
     }
 
     function toggleFlag(r, c) {
-      if (finished || grid[r][c].revealed) return;
+      if (finished || paused || grid[r][c].revealed) return;
       grid[r][c].flagged = !grid[r][c].flagged;
       flagsUsed += grid[r][c].flagged ? 1 : -1;
       global.ArcadeSound.flag();
@@ -179,6 +179,7 @@
       minesPlaced = false;
       flagMode = false;
       finished = false;
+      paused = false;
       revealedSafe = 0;
       flagsUsed = 0;
       seconds = 0;
@@ -212,7 +213,14 @@
       const board = document.createElement("div");
       board.className = "ms-board";
       board.style.setProperty("--cols", String(cfg.cols));
-      board.style.maxWidth = `${cfg.cols * 40}px`;
+
+      const fitBoard = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 360, height: 440 };
+        const maxSide = Math.max(210, Math.min(vp.width, vp.height - 48, cfg.cols * 46));
+        board.style.width = `${Math.floor(maxSide)}px`;
+      };
 
       const frag = document.createDocumentFragment();
       for (let r = 0; r < cfg.rows; r++) {
@@ -231,6 +239,8 @@
       }
       board.appendChild(frag);
       container.appendChild(board);
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
     }
 
     start();

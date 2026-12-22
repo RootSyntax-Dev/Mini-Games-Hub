@@ -39,9 +39,38 @@
     let matchedPairs = 0;
     let flipped = [];
     let locked = false;
+    let paused = false;
     let peekUsed = false;
     let timerId = null;
     let cardEls = [];
+    let gridEl = null;
+
+    function fitBoard() {
+      if (!gridEl) return;
+      const vp = typeof ctx.getViewportSize === "function"
+        ? ctx.getViewportSize()
+        : { width: 340, height: 420, isLandscape: false };
+      const totalCards = cfg.pairs * 2;
+      let colsNow = cfg.cols;
+      let rowsNow = Math.ceil(totalCards / colsNow);
+      if (vp.isLandscape && rowsNow > colsNow) {
+        const swappedCols = rowsNow;
+        if (Math.ceil(totalCards / swappedCols) <= colsNow) {
+          rowsNow = Math.ceil(totalCards / swappedCols);
+          colsNow = swappedCols;
+        }
+      }
+      const gap = vp.width < 380 || vp.height < 420 ? 5 : 8;
+      const availH = Math.max(140, vp.height - 46);
+      const maxByW = (vp.width - gap * (colsNow - 1)) / colsNow;
+      const maxByH = ((availH - gap * (rowsNow - 1)) / rowsNow) / 1.06;
+      const minCell = vp.isLandscape ? 28 : 34;
+      const cellW = Math.max(minCell, Math.min(92, Math.floor(Math.min(maxByW, maxByH))));
+      const targetW = cellW * colsNow + gap * (colsNow - 1);
+      gridEl.style.setProperty("--cols", String(colsNow));
+      gridEl.style.gap = `${gap}px`;
+      gridEl.style.width = `${Math.min(vp.width, targetW)}px`;
+    }
 
     function clearPending() {
       if (timerId !== null) {
@@ -51,7 +80,7 @@
     }
 
     function handleFlip(cardEl) {
-      if (locked || cardEl.classList.contains("flip") || cardEl.classList.contains("matched")) {
+      if (paused || locked || cardEl.classList.contains("flip") || cardEl.classList.contains("matched")) {
         return;
       }
       global.ArcadeSound.flip();
@@ -98,6 +127,7 @@
       matchedPairs = 0;
       flipped = [];
       locked = false;
+      paused = false;
       peekUsed = false;
       cardEls = [];
       container.innerHTML = "";
@@ -136,10 +166,9 @@
       container.appendChild(controls);
 
       const deck = shuffle([...SYMBOLS.slice(0, cfg.pairs), ...SYMBOLS.slice(0, cfg.pairs)]);
-      const grid = document.createElement("div");
-      grid.className = "cm-grid";
-      grid.style.setProperty("--cols", String(cfg.cols));
-      grid.style.maxWidth = `${cfg.cols * 84}px`;
+      gridEl = document.createElement("div");
+      gridEl.className = "cm-grid";
+      gridEl.style.setProperty("--cols", String(cfg.cols));
 
       const frag = document.createDocumentFragment();
       deck.forEach((sym) => {
@@ -158,12 +187,22 @@
         frag.appendChild(card);
       });
 
-      grid.appendChild(frag);
-      container.appendChild(grid);
+      gridEl.appendChild(frag);
+      container.appendChild(gridEl);
+      fitBoard();
     }
 
+    const offResize = typeof ctx.onResize === "function" ? ctx.onResize(fitBoard) : () => {};
     start();
-    return { restart: start, unmount: clearPending };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: () => {
+        offResize();
+        clearPending();
+      },
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

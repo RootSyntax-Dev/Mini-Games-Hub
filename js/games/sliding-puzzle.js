@@ -59,6 +59,7 @@
     let tileEls = [];
     let moves = 0;
     let won = false;
+    let paused = false;
 
     function syncBoard() {
       let aligned = 0;
@@ -81,7 +82,7 @@
     }
 
     function trySlide(idx) {
-      if (won) return;
+      if (won || paused) return;
       const emptyIdx = tiles.indexOf(0);
       const r1 = Math.floor(idx / size), c1 = idx % size;
       const r2 = Math.floor(emptyIdx / size), c2 = emptyIdx % size;
@@ -108,7 +109,7 @@
     }
 
     function onKeyDown(e) {
-      if (won) return;
+      if (won || paused) return;
       const emptyIdx = tiles.indexOf(0);
       const er = Math.floor(emptyIdx / size), ec = emptyIdx % size;
       let target = -1;
@@ -125,6 +126,7 @@
     function start() {
       moves = 0;
       won = false;
+      paused = false;
       tiles = makeSolvableScramble(size, cfg.scrambleSteps);
       tileEls = [];
       container.innerHTML = "";
@@ -150,6 +152,16 @@
       }
       board.appendChild(frag);
       container.appendChild(board);
+
+      const fitBoard = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 350, height: 420 };
+        const side = Math.max(210, Math.min(vp.width, vp.height - 6, 400));
+        board.style.width = `${Math.floor(side)}px`;
+      };
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
       syncBoard();
     }
 
@@ -158,6 +170,8 @@
 
     return {
       restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
       unmount: () => global.removeEventListener("keydown", onKeyDown),
     };
   }

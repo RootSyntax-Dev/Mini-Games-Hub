@@ -42,6 +42,8 @@
       settings: {
         soundEnabled: true,
         musicEnabled: false,
+        masterVolume: 80,
+        sfxVolume: 85,
         reducedMotion: false,
         showKeyHints: true,
         confirmExit: true,
@@ -66,6 +68,12 @@
         dailyActivity: {},
       },
     };
+  }
+
+  function clampVol(val, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(0, Math.min(100, Math.round(n)));
   }
 
   function sanitizeGamesMap(rawGames) {
@@ -108,6 +116,8 @@
     if (parsed.settings && typeof parsed.settings === "object") {
       base.settings.soundEnabled = parsed.settings.soundEnabled !== false;
       base.settings.musicEnabled = Boolean(parsed.settings.musicEnabled);
+      base.settings.masterVolume = clampVol(parsed.settings.masterVolume, 80);
+      base.settings.sfxVolume = clampVol(parsed.settings.sfxVolume, 85);
       base.settings.reducedMotion = Boolean(parsed.settings.reducedMotion);
       base.settings.showKeyHints = parsed.settings.showKeyHints !== false;
       base.settings.confirmExit = parsed.settings.confirmExit !== false;

@@ -8,15 +8,20 @@ Play live on GitHub Pages: https://rootsyntax-dev.github.io/Mini-Games-Hub/
 
 ---
 
-## Core V2.0 Features
+## Core V3.1, V3.0 & V2.0 Features
+
+- **Mobile Immersive Gameplay Mode (V3.1):** Launching any game on compact screens (`<= 900px` or landscape height `<= 540px`) automatically enters `body.is-playing` immersive mode — hiding the global top navigation bar, profile pill, and extra chrome while preserving the **ARCADE** desktop shell unchanged on large viewports.
+- **2-Row Compact Mobile HUD & `More` Menu (V3.1):** Mobile header stacks cleanly into `[← Exit] [Game Title + LV ▾]` + `[Objective]` + evenly balanced HUD pills + `[Pause] [Try Again] [⋮ More]` (`? Rules & Controls`, `All Stages 1–50`, `SFX Toggle`, `Reset to Lv 1`), honoring `100dvh` and `env(safe-area-inset-*)`.
+- **Dynamic Viewport-Aware Boards & HiDPI Canvases (V3.1):** Shared `getViewportSize()` + `ResizeObserver` / `orientationchange` layout scaling (`onResize`) dynamically fits all 14 games (including 30-card Card Matching grids, 9×9 Minesweeper, 5×5 Tile Slider, and HiDPI logical-coordinate Canvas arenas for Snake, Brick Breaker, and Flappy Dodge) across portrait phones (`320px+`), landscape mobile (`max-height: 540px` side-by-side controls), tablets, and desktops.
 
 - **Home Dashboard:** Welcome hero with Player Level & XP meter, Continue Playing resume card, deterministic **Daily Challenge** (+120 XP & streak tracking), Game of the Day, Recently Played, and pinned Achievements.
 - **Game Library & Explore:** 14 games (50 levels each = **700 total levels**), debounced search, category & favorites filters, sorting (`Featured`, `Recently Played`, `Highest Progress`, `Difficulty`), Grid/List toggle, and **Practice Mode**.
 - **Player Profile, XP & Leveling:** Editable player name, 6 built-in SVG avatars, progressive level curve, anti-duplicate XP protection on replays, and level-up notifications.
 - **Achievements & Badges:** 12 SVG milestone badges calculated dynamically from real gameplay metrics with up to 3 pinned Home showcase slots.
-- **Unified Gameplay HUD:** Live timer, difficulty band (`Starter` → `Expert`), `? Rules` toggle, Pause overlay (with automatic background-tab pause), confirmation dialogs, **Try Again** (current level), **Reset Lv 1** (reset game progression), and `Enter`/`Esc`/`R` shortcuts.
+- **Unified Gameplay & Pause Shell (V3.0):** Consistent HUD with live timer, difficulty band (`Starter` → `Expert`), `? Rules` toggle, unified Pause modal (`ctx.requestPause`) that freezes game simulation and mutes audio cleanly, automatic background-tab pause, confirmation dialogs, **Try Again** (current level), **Reset Lv 1**, and `Enter`/`Esc`/`R` shortcuts.
+- **Delta-Time Canvas & Engine Hardening (V3.0):** Frame-rate-independent delta-time physics across **Brick Breaker** and **Flappy Dodge**, safe null-canvas fallbacks, `85ms` flap debounce, unified `paused` input guards across keyboard/pointer games, Code Breaker guess auto-scroll, SVG cover fallbacks, and XSS HTML escaping on rendered profile/history text.
 - **Advanced Statistics & History:** Sessions, Win Rate, Avg Stars, Playtime, 7-day CSS activity bar chart, Category Mastery progress bars, and fixed-height scrollable Completed History (`100` stored / `50` shown) with per-game filtering.
-- **Audio & Accessibility:** Independent **SFX** and **Ambient Synth Music** WebAudio toggles, Reduced Motion option, keyboard navigation hints, and fluid responsiveness from `360px` phones up to `1440px+` desktops.
+- **Audio & Mobile Accessibility (V3.0):** Independent **Master Volume** (`0–100%`) and **SFX Volume** (`0–100%`) sliders alongside **SFX** & **Ambient Synth Music** toggles, Reduced Motion option, `aria-modal` dialogs, keyboard navigation hints, and fluid responsiveness down to `320px` mobile screens with `36px–44px` touch targets.
 
 ---
 
@@ -39,7 +44,8 @@ Mini Games Hub/
     └── games/                  # 14 independent modules implementing ArcadeGames contract
 ```
 
-Every game module registers via `window.ArcadeGames.push({ id, title, category, group, cover, summary, levels, mount })` and returns `{ restart, pause?, resume?, unmount }` cleanly.
+- **Audio Graph (`js/sound.js`):** Dedicated `masterNode` → `sfxGain` / `musicGain` routing with `applyVolumes()`, `setPaused(isPaused)` gain muting, and `syncMusicState()`.
+- Every game module registers via `window.ArcadeGames.push({ id, title, category, group, cover, summary, levels, mount })` and returns `{ restart, pause?, resume?, unmount }` cleanly.
 
 ---
 
@@ -79,3 +85,10 @@ Every game module registers via `window.ArcadeGames.push({ id, title, category, 
    cd "c:\Projects\VS Code Project's\Mini Games Hub"
    python -m http.server 0 --bind 127.0.0.1
    ```
+
+---
+
+## Verified Responsive & Gameplay QA Scope
+
+- **Static & 700-Level Lifecycle Suite:** `node --check` passed on all 18 scripts (`js/*.js`, `js/games/*.js`); Node VM integration harness verified all 14 games × 50 levels (`700` levels) mount/pause/resume/restart/unmount with zero leaked timers, `requestAnimationFrame` loops, or window listeners.
+- **Headless Chromium Responsive Emulation:** Tested all **14 games** (including high-density **Level 45** boards and live `portrait ↔ landscape` orientation switching) across **17 viewports** (`320×568`, `360×740`, `375×667`, `390×844`, `414×896`, `430×932`, `480×800`, `600×900`, `768×1024`, `820×1180`, `1024×768`, `1280×800`, `1440×900`, `1920×1080`, `568×320`, `667×375`, `844×390`) with **0 horizontal overflow**, **0 console errors**, and verified Pause/Resume, More Menu, Rules, Try Again, Exit, and primary board interactions.

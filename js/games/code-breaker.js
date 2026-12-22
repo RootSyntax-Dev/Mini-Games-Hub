@@ -92,9 +92,12 @@
         const c = document.createElement("span"); c.className = "cb-clue"; fb.appendChild(c);
       }
 
+      const emptyMsg = historyBox.querySelector(".cb-empty");
+      if (emptyMsg && emptyMsg.parentNode) emptyMsg.parentNode.removeChild(emptyMsg);
       row.appendChild(pegs);
       row.appendChild(fb);
       historyBox.appendChild(row);
+      historyBox.scrollTop = historyBox.scrollHeight;
 
       if (exact === cfg.slots) {
         finished = true;
@@ -149,6 +152,10 @@
 
       historyBox = document.createElement("div");
       historyBox.className = "cb-history";
+      const placeholder = document.createElement("div");
+      placeholder.className = "cb-empty view-sub";
+      placeholder.textContent = "Tap any slot above or pick colors below, then press Submit.";
+      historyBox.appendChild(placeholder);
       wrap.appendChild(historyBox);
 
       const inputBar = document.createElement("div");
@@ -200,6 +207,17 @@
       wrap.appendChild(palRow);
 
       container.appendChild(wrap);
+
+      const fitWrap = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 360, height: 460 };
+        if (historyBox) {
+          historyBox.style.maxHeight = `${Math.max(100, Math.min(250, vp.height - 155))}px`;
+        }
+      };
+      fitWrap();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitWrap);
       paintCurrentGuess();
     }
 

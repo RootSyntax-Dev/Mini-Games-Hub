@@ -105,6 +105,10 @@
   const profileLevelBox = document.getElementById("profileLevelBox");
   const setSoundCb = document.getElementById("setSoundCb");
   const setMusicCb = document.getElementById("setMusicCb");
+  const setMasterVolRange = document.getElementById("setMasterVolRange");
+  const masterVolLbl = document.getElementById("masterVolLbl");
+  const setSfxVolRange = document.getElementById("setSfxVolRange");
+  const sfxVolLbl = document.getElementById("sfxVolLbl");
   const setReducedMotionCb = document.getElementById("setReducedMotionCb");
   const setKeyHintsCb = document.getElementById("setKeyHintsCb");
   const setConfirmExitCb = document.getElementById("setConfirmExitCb");
@@ -127,8 +131,15 @@
   const pauseGameBtn = document.getElementById("pauseGameBtn");
   const tryAgainBtn = document.getElementById("tryAgainBtn");
   const resetGameBtn = document.getElementById("resetGameBtn");
+  const moreActionsBtn = document.getElementById("moreActionsBtn");
+  const moreActionsMenu = document.getElementById("moreActionsMenu");
+  const moreRulesBtn = document.getElementById("moreRulesBtn");
+  const moreStagesBtn = document.getElementById("moreStagesBtn");
+  const moreSoundBtn = document.getElementById("moreSoundBtn");
+  const moreResetBtn = document.getElementById("moreResetBtn");
   const levelStrip = document.getElementById("levelStrip");
   const gameMount = document.getElementById("gameMount");
+  const viewportEl = gameMount ? gameMount.parentElement : null;
 
   const pauseOverlay = document.getElementById("pauseOverlay");
   const resumeModalBtn = document.getElementById("resumeModalBtn");
@@ -177,12 +188,84 @@
   let statValueNodes = {};
   let primaryModalAction = null;
   let confirmCallback = null;
+  const resizeSubscribers = new Set();
+  let resizeRafId = null;
+
+  function getViewportSize() {
+    const rect = viewportEl && viewportEl.getBoundingClientRect
+      ? viewportEl.getBoundingClientRect()
+      : { width: 340, height: 420 };
+    const cs = viewportEl && global.getComputedStyle ? global.getComputedStyle(viewportEl) : null;
+    const px = cs ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 20;
+    const py = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 20;
+    const winW = Number(global.innerWidth) || 360;
+    const winH = Number(global.innerHeight) || 640;
+    const w = Math.max(240, Math.floor((rect.width || Math.min(winW - 24, 520)) - px));
+    const h = Math.max(210, Math.floor((rect.height || Math.min(winH - 180, 520)) - py));
+    return {
+      width: w,
+      height: h,
+      isLandscape: (winW > winH && winH <= 560) || w > h * 1.25,
+      isCompact: winW <= 900 || winH <= 560,
+    };
+  }
+
+  function scheduleResizeNotify() {
+    if (resizeSubscribers.size === 0) return;
+    if (typeof global.requestAnimationFrame === "function") {
+      if (resizeRafId !== null && typeof global.cancelAnimationFrame === "function") {
+        global.cancelAnimationFrame(resizeRafId);
+      }
+      resizeRafId = global.requestAnimationFrame(() => {
+        resizeRafId = null;
+        resizeSubscribers.forEach((fn) => {
+          try { fn(getViewportSize()); } catch (_) { /* noop */ }
+        });
+      });
+    } else {
+      resizeSubscribers.forEach((fn) => {
+        try { fn(getViewportSize()); } catch (_) { /* noop */ }
+      });
+    }
+  }
+
+  function closeMoreMenu() {
+    if (moreActionsMenu) moreActionsMenu.classList.add("hidden");
+    if (moreActionsBtn && typeof moreActionsBtn.setAttribute === "function") {
+      moreActionsBtn.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  const FALLBACK_COVER_DATA_URI =
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'%3E%3Crect width='320' height='180' fill='%23151922'/%3E%3Crect x='110' y='62' width='100' height='56' rx='18' fill='%23e11d48' opacity='0.9'/%3E%3Cpath d='M138 82v16M130 90h16' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='184' cy='84' r='4' fill='%23fff'/%3E%3Ccircle cx='194' cy='95' r='4' fill='%23fff'/%3E%3C/svg%3E";
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function wireCoverFallback(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return;
+    root.querySelectorAll("img.tile-cover-img, img.resume-thumb").forEach((img) => {
+      if (img.dataset.fbBound) return;
+      img.dataset.fbBound = "1";
+      img.addEventListener("error", () => {
+        if (img.dataset.fbApplied) return;
+        img.dataset.fbApplied = "1";
+        img.src = FALLBACK_COVER_DATA_URI;
+      });
+    });
+  }
 
   function showToast(title, detail) {
     if (!toastStack) return;
     const t = document.createElement("div");
     t.className = "toast";
-    t.innerHTML = `<strong>${title}</strong>${detail ? `<div class="view-sub">${detail}</div>` : ""}`;
+    t.innerHTML = `<strong>${escapeHtml(title)}</strong>${detail ? `<div class="view-sub">${escapeHtml(detail)}</div>` : ""}`;
     toastStack.appendChild(t);
     setTimeout(() => {
       if (t.parentNode) t.parentNode.removeChild(t);
@@ -207,7 +290,10 @@
     if (global.document && global.document.body) {
       global.document.body.classList.toggle("reduced-motion", Boolean(s.reducedMotion));
     }
-    soundToggleBtn.textContent = s.soundEnabled ? "SFX: ON" : "SFX: OFF";
+    const sfxLabel = s.soundEnabled ? "SFX: ON" : "SFX: OFF";
+    soundToggleBtn.textContent = sfxLabel;
+    if (moreSoundBtn) moreSoundBtn.textContent = sfxLabel;
+    if (Sound.applyVolumes) Sound.applyVolumes();
     if (Sound.syncMusicState) Sound.syncMusicState();
   }
 
@@ -242,6 +328,13 @@
     stopRunClock();
     isRunActive = false;
     isGamePaused = false;
+    resizeSubscribers.clear();
+    if (resizeRafId !== null && typeof global.cancelAnimationFrame === "function") {
+      global.cancelAnimationFrame(resizeRafId);
+      resizeRafId = null;
+    }
+    closeMoreMenu();
+    if (Sound.setPaused) Sound.setPaused(false);
     if (activeInstance && typeof activeInstance.unmount === "function") {
       activeInstance.unmount();
     }
@@ -260,6 +353,9 @@
   function switchView(name) {
     unmountActive();
     currentView = name;
+    if (global.document && global.document.body) {
+      global.document.body.classList.toggle("is-playing", name === "play");
+    }
     Object.keys(views).forEach((k) => views[k].classList.toggle("hidden", k !== name));
     Object.keys(navBtns).forEach((k) => navBtns[k].classList.toggle("active", k === name));
 
@@ -284,16 +380,16 @@
     card.className = "tile-card";
     card.innerHTML = `
       <div class="tile-cover">
-        <img class="tile-cover-img" src="${game.cover}" alt="${game.title} cover" loading="lazy" />
-        <button type="button" class="fav-btn${isFav ? " fav" : ""}" data-act="fav" aria-label="Toggle favorite ${game.title}">${isFav ? "★" : "☆"}</button>
-        <span class="tile-cat">${game.category}</span>
+        <img class="tile-cover-img" src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)} cover" loading="lazy" />
+        <button type="button" class="fav-btn${isFav ? " fav" : ""}" data-act="fav" aria-label="Toggle favorite ${escapeHtml(game.title)}">${isFav ? "★" : "☆"}</button>
+        <span class="tile-cat">${escapeHtml(game.category)}</span>
       </div>
       <div class="tile-body">
         <div class="tile-title-row">
-          <div class="tile-title">${game.title}</div>
+          <div class="tile-title">${escapeHtml(game.title)}</div>
           <span class="diff-pill">${difficultyBand(prog.nextLevel)}</span>
         </div>
-        <p class="tile-desc">${game.summary}</p>
+        <p class="tile-desc">${escapeHtml(game.summary)}</p>
         <div class="tile-progress-row">
           <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
           <span class="pip-label">Lv ${done}/${total}</span>
@@ -305,6 +401,7 @@
         </div>
       </div>
     `;
+    wireCoverFallback(card);
 
     card.querySelector('[data-act="fav"]').addEventListener("click", () => {
       Sound.ui();
@@ -356,7 +453,7 @@
       <div class="welcome-left">
         <div class="welcome-avatar">${Icons.getAvatarSvg(profile.avatarId)}</div>
         <div>
-          <div class="welcome-title">Welcome back, ${profile.name}</div>
+          <div class="welcome-title">Welcome back, ${escapeHtml(profile.name)}</div>
           <div class="welcome-sub">
             ${gStats.cleared}/${gStats.total} levels (${gStats.pct}%) &middot; ${gStats.totalStars} ★ &middot; ${formatDuration(gStats.stats.totalPlaySeconds)} played
           </div>
@@ -380,9 +477,9 @@
         <span class="diff-pill">Lv ${resumeProg.nextLevel}/50</span>
       </div>
       <div class="spot-body">
-        <img class="resume-thumb" src="${resumeGame.cover}" alt="${resumeGame.title}" />
+        <img class="resume-thumb" src="${escapeHtml(resumeGame.cover)}" alt="${escapeHtml(resumeGame.title)}" />
         <div>
-          <div class="spot-title">${resumeGame.title}</div>
+          <div class="spot-title">${escapeHtml(resumeGame.title)}</div>
           <div class="spot-sub">${resumeProg.completedLevels.length} of 50 levels cleared</div>
         </div>
       </div>
@@ -393,6 +490,7 @@
         </button>
       </div>
     `;
+    wireCoverFallback(homeContinueCard);
     homeContinueCard.querySelector("#homeResumeBtn").addEventListener("click", () => {
       Sound.ui();
       openGame(resumeGame, resumeProg.nextLevel, { practice: false, daily: false });
@@ -402,13 +500,13 @@
     if (daily && daily.game) {
       homeDailyCard.innerHTML = `
         <div class="spot-head">
-          <span class="spot-eyebrow">Daily Challenge &middot; ${daily.date}</span>
+          <span class="spot-eyebrow">Daily Challenge &middot; ${escapeHtml(daily.date)}</span>
           <span class="diff-pill">Streak: ${daily.streak}d</span>
         </div>
         <div class="spot-body">
-          <img class="resume-thumb" src="${daily.game.cover}" alt="${daily.game.title}" />
+          <img class="resume-thumb" src="${escapeHtml(daily.game.cover)}" alt="${escapeHtml(daily.game.title)}" />
           <div>
-            <div class="spot-title">${daily.game.title} &middot; Stage ${daily.level}</div>
+            <div class="spot-title">${escapeHtml(daily.game.title)} &middot; Stage ${daily.level}</div>
             <div class="spot-sub">${daily.completedToday ? "Completed today! Bonus claimed." : `Reward: +${daily.rewardXp} Bonus XP`}</div>
           </div>
         </div>
@@ -419,6 +517,7 @@
           </button>
         </div>
       `;
+      wireCoverFallback(homeDailyCard);
       homeDailyCard.querySelector("#homeDailyBtn").addEventListener("click", () => {
         Sound.ui();
         openGame(daily.game, daily.level, { practice: false, daily: true });
@@ -691,13 +790,13 @@
         <div class="history-left">
           <span class="history-lv">LV ${entry.level}</span>
           <div>
-            <strong>${entry.gameTitle}</strong>
-            <span class="view-sub"> &mdash; ${entry.summary}</span>
+            <strong>${escapeHtml(entry.gameTitle)}</strong>
+            <span class="view-sub"> &mdash; ${escapeHtml(entry.summary)}</span>
           </div>
         </div>
         <div>
           <span class="history-stars">${starsStr}</span>
-          <span class="view-sub" style="margin-left: 10px">${entry.completedAt}</span>
+          <span class="view-sub" style="margin-left: 10px">${escapeHtml(entry.completedAt)}</span>
         </div>
       `;
       frag.appendChild(row);
@@ -734,6 +833,10 @@
 
     setSoundCb.checked = s.soundEnabled;
     setMusicCb.checked = s.musicEnabled;
+    if (setMasterVolRange) setMasterVolRange.value = s.masterVolume;
+    if (masterVolLbl) masterVolLbl.textContent = `${s.masterVolume}%`;
+    if (setSfxVolRange) setSfxVolRange.value = s.sfxVolume;
+    if (sfxVolLbl) sfxVolLbl.textContent = `${s.sfxVolume}%`;
     setReducedMotionCb.checked = s.reducedMotion;
     setKeyHintsCb.checked = s.showKeyHints;
     setConfirmExitCb.checked = s.confirmExit;
@@ -810,6 +913,7 @@
   function togglePauseModal(forceState) {
     if (!isRunActive || !resultOverlay.classList.contains("hidden")) return;
     isGamePaused = forceState !== undefined ? forceState : !isGamePaused;
+    if (Sound.setPaused) Sound.setPaused(isGamePaused);
     if (isGamePaused) {
       if (activeInstance && typeof activeInstance.pause === "function") activeInstance.pause();
       pauseOverlay.classList.remove("hidden");
@@ -962,6 +1066,12 @@
       updateStat: (key, value) => {
         if (statValueNodes[key]) statValueNodes[key].textContent = value;
       },
+      getViewportSize,
+      onResize: (fn) => {
+        if (typeof fn === "function") resizeSubscribers.add(fn);
+        return () => resizeSubscribers.delete(fn);
+      },
+      requestPause: () => togglePauseModal(true),
       onWin: ({ stars = 3, summary = "" }) => {
         Sound.win();
         const outcome = Storage.recordPlayResult({
@@ -1008,6 +1118,7 @@
 
     activeInstance = currentGame.mount(gameMount, ctx, levelNumber);
     startRunClock();
+    scheduleResizeNotify();
   }
 
   function openGame(game, explicitLevel, opts = {}) {
@@ -1025,6 +1136,7 @@
     primaryModalAction = null;
     isRunActive = true;
     isGamePaused = false;
+    if (Sound.setPaused) Sound.setPaused(false);
     runElapsedSec = 0;
     if (timerNode) timerNode.textContent = "0:00";
     if (activeInstance && typeof activeInstance.restart === "function") {
@@ -1154,13 +1266,77 @@
   rulesToggleBtn.addEventListener("click", () => {
     Sound.ui();
     rulesBanner.classList.toggle("hidden");
+    scheduleResizeNotify();
   });
-  pauseGameBtn.addEventListener("click", () => { Sound.ui(); togglePauseModal(); });
+  pauseGameBtn.addEventListener("click", () => { Sound.ui(); closeMoreMenu(); togglePauseModal(); });
   resumeModalBtn.addEventListener("click", () => { Sound.ui(); togglePauseModal(false); });
   pauseRestartBtn.addEventListener("click", () => { Sound.ui(); retryCurrentLevel(); });
   pauseExitBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
-  tryAgainBtn.addEventListener("click", () => { Sound.ui(); retryCurrentLevel(); });
+  tryAgainBtn.addEventListener("click", () => { Sound.ui(); closeMoreMenu(); retryCurrentLevel(); });
   resetGameBtn.addEventListener("click", () => { Sound.ui(); resetCurrentGameToLv1(); });
+
+  if (moreActionsBtn && moreActionsMenu) {
+    moreActionsBtn.addEventListener("click", (e) => {
+      if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+      Sound.ui();
+      const willOpen = moreActionsMenu.classList.contains("hidden");
+      moreActionsMenu.classList.toggle("hidden", !willOpen);
+      if (typeof moreActionsBtn.setAttribute === "function") {
+        moreActionsBtn.setAttribute("aria-expanded", String(willOpen));
+      }
+    });
+    if (global.document && typeof global.document.addEventListener === "function") {
+      global.document.addEventListener("click", (e) => {
+        if (!moreActionsMenu.classList.contains("hidden")) {
+          const t = e && e.target;
+          if (t !== moreActionsBtn && t !== moreActionsMenu && (!moreActionsMenu.contains || !moreActionsMenu.contains(t))) {
+            closeMoreMenu();
+          }
+        }
+      });
+    }
+  }
+  if (moreRulesBtn) {
+    moreRulesBtn.addEventListener("click", () => {
+      Sound.ui();
+      closeMoreMenu();
+      rulesBanner.classList.toggle("hidden");
+      scheduleResizeNotify();
+    });
+  }
+  if (moreStagesBtn) {
+    moreStagesBtn.addEventListener("click", () => {
+      Sound.ui();
+      closeMoreMenu();
+      openLevelDrawer();
+    });
+  }
+  if (moreSoundBtn) {
+    moreSoundBtn.addEventListener("click", () => {
+      Storage.toggleSound();
+      applySettingsToBody();
+      Sound.ui();
+    });
+  }
+  if (moreResetBtn) {
+    moreResetBtn.addEventListener("click", () => {
+      Sound.ui();
+      closeMoreMenu();
+      openConfirm({
+        title: `Reset ${currentGame ? currentGame.title : "Game"}?`,
+        message: "Reset all unlocked levels for this game back to Level 1?",
+        confirmLabel: "Reset to Lv 1",
+        onConfirm: () => resetCurrentGameToLv1(),
+      });
+    });
+  }
+
+  if (typeof global.ResizeObserver === "function" && viewportEl) {
+    const ro = new global.ResizeObserver(() => scheduleResizeNotify());
+    ro.observe(viewportEl);
+  }
+  global.addEventListener("resize", scheduleResizeNotify);
+  global.addEventListener("orientationchange", scheduleResizeNotify);
 
   // Confirm Dialog
   confirmCancelBtn.addEventListener("click", closeConfirm);
@@ -1251,6 +1427,22 @@
     Storage.updateSetting("musicEnabled", setMusicCb.checked);
     applySettingsToBody();
   });
+  if (setMasterVolRange) {
+    setMasterVolRange.addEventListener("input", () => {
+      const val = Number(setMasterVolRange.value);
+      Storage.updateSetting("masterVolume", val);
+      if (masterVolLbl) masterVolLbl.textContent = `${val}%`;
+      if (Sound.applyVolumes) Sound.applyVolumes();
+    });
+  }
+  if (setSfxVolRange) {
+    setSfxVolRange.addEventListener("input", () => {
+      const val = Number(setSfxVolRange.value);
+      Storage.updateSetting("sfxVolume", val);
+      if (sfxVolLbl) sfxVolLbl.textContent = `${val}%`;
+      if (Sound.applyVolumes) Sound.applyVolumes();
+    });
+  }
   setReducedMotionCb.addEventListener("change", () => {
     Storage.updateSetting("reducedMotion", setReducedMotionCb.checked);
     applySettingsToBody();

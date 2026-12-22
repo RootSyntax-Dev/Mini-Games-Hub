@@ -20,6 +20,7 @@
     let round = 0;
     let cursor = 0;
     let locked = true;
+    let paused = false;
     const timers = new Set();
     let padMap = {};
     let statusBadge = null;
@@ -74,7 +75,7 @@
     }
 
     function handlePad(color, idx) {
-      if (locked) return;
+      if (locked || paused) return;
       flash(color, idx, 150);
 
       if (color !== sequence[cursor]) {
@@ -104,6 +105,7 @@
       round = 0;
       cursor = 0;
       locked = true;
+      paused = false;
       padMap = {};
       container.innerHTML = "";
 
@@ -131,6 +133,16 @@
       });
       container.appendChild(grid);
 
+      const fitBoard = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 320, height: 420 };
+        const side = Math.max(180, Math.min(vp.width, vp.height - 88, 340));
+        grid.style.width = `${Math.floor(side)}px`;
+      };
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
+
       startBtn = document.createElement("button");
       startBtn.type = "button";
       startBtn.className = "btn btn-primary";
@@ -143,7 +155,12 @@
     }
 
     start();
-    return { restart: start, unmount: clearTimers };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: clearTimers,
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

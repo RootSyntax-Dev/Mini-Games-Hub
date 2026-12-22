@@ -156,7 +156,18 @@
       const grid = document.createElement("div");
       grid.className = "wg-grid";
       grid.style.setProperty("--cols", String(cfg.cols));
-      grid.style.maxWidth = `${cfg.cols * 96}px`;
+
+      const fitBoard = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 340, height: 420 };
+        const rows = Math.ceil(cfg.holes / cfg.cols);
+        const gap = 10;
+        const maxByW = (vp.width - gap * (cfg.cols - 1)) / cfg.cols;
+        const maxByH = (vp.height - gap * (rows - 1)) / rows;
+        const cell = Math.max(54, Math.min(108, Math.floor(Math.min(maxByW, maxByH))));
+        grid.style.width = `${Math.min(vp.width, cell * cfg.cols + gap * (cfg.cols - 1))}px`;
+      };
 
       const frag = document.createDocumentFragment();
       for (let i = 0; i < cfg.holes; i++) {
@@ -170,6 +181,8 @@
       }
       grid.appendChild(frag);
       container.appendChild(grid);
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
 
       spawnCritter();
       beginLoops();

@@ -35,6 +35,7 @@
     let launched = false;
     let running = true;
     let rafId = null;
+    let lastTs = 0;
     let keys = { left: false, right: false };
 
     function buildBricks() {
@@ -116,9 +117,9 @@
       }
     }
 
-    function step() {
-      if (keys.left) paddleX -= 6;
-      if (keys.right) paddleX += 6;
+    function step(dt) {
+      if (keys.left) paddleX -= 6.2 * dt;
+      if (keys.right) paddleX += 6.2 * dt;
       paddleX = Math.max(4, Math.min(W - cfg.paddleW - 4, paddleX));
 
       if (!launched) {
@@ -126,8 +127,8 @@
         return;
       }
 
-      ball.x += ball.vx;
-      ball.y += ball.vy;
+      ball.x += ball.vx * dt;
+      ball.y += ball.vy * dt;
 
       if (ball.x - ball.r <= 0 || ball.x + ball.r >= W) {
         ball.vx *= -1;
@@ -193,16 +194,26 @@
       }
     }
 
-    function loop() {
+    function loop(ts) {
       if (!running) return;
-      if (!paused) step();
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(2.2, Math.max(0.25, (ts - lastTs) / 16.6667));
+      lastTs = ts;
+      if (!paused) step(dt);
       draw();
       if (running) rafId = global.requestAnimationFrame(loop);
     }
 
     function onKey(e, down) {
+      if (paused) return;
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { e.preventDefault(); keys.left = down; }
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { e.preventDefault(); keys.right = down; }
+      if (down && (e.key === "p" || e.key === "P")) {
+        e.preventDefault();
+        if (typeof ctx.requestPause === "function") ctx.requestPause();
+        else paused = !paused;
+        return;
+      }
       if (down && e.key === " ") {
         if (!launched) { e.preventDefault(); launched = true; global.ArcadeSound.click(); }
       }
@@ -222,6 +233,7 @@
       particles = [];
       paused = false;
       running = true;
+      lastTs = 0;
       paddleX = (W - cfg.paddleW) / 2;
       buildBricks();
       resetBallOnPaddle();
@@ -232,42 +244,47 @@
         { key: "lives", label: "Lives", value: "3" },
       ]);
 
-      const bar = document.createElement("div");
-      bar.className = "ingame-bar";
-      const pauseBtn = document.createElement("button");
-      pauseBtn.type = "button";
-      pauseBtn.className = "btn btn-ghost btn-sm";
-      pauseBtn.textContent = "⏸ Pause";
-      pauseBtn.addEventListener("click", () => {
-        paused = !paused;
-        pauseBtn.textContent = paused ? "▶ Resume" : "⏸ Pause";
-        pauseBtn.classList.toggle("active", paused);
-      });
-      bar.appendChild(pauseBtn);
-      container.appendChild(bar);
-
-      const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
       const canvas = document.createElement("canvas");
       canvas.className = "sn-canvas";
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
       const movePaddle = (clientX) => {
+        if (paused) return;
         const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, width: W };
         const px = ((clientX - rect.left) / (rect.width || W)) * W;
         paddleX = Math.max(4, Math.min(W - cfg.paddleW - 4, px - cfg.paddleW / 2));
       };
       canvas.addEventListener("pointermove", (e) => movePaddle(e.clientX));
       canvas.addEventListener("pointerdown", (e) => {
+        if (paused) return;
         movePaddle(e.clientX);
         if (!launched) { launched = true; global.ArcadeSound.click(); }
       });
       canvasCtx = canvas.getContext("2d");
-      if (canvasCtx && typeof canvasCtx.setTransform === "function") {
-        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!canvasCtx) {
+        container.innerHTML = `<div class="view-sub">Canvas unavailable in this browser context.</div>`;
+        return;
       }
-      container.appendChild(canvas);
 
-      draw();
+      function fitCanvas() {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 360, height: 420 };
+        const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
+        const scale = Math.min(vp.width / W, vp.height / H);
+        const dispW = Math.max(200, Math.min(440, Math.floor(W * scale)));
+        const dispH = Math.floor((dispW * H) / W);
+        canvas.style.width = `${dispW}px`;
+        canvas.style.height = `${dispH}px`;
+        canvas.width = Math.round(dispW * dpr);
+        canvas.height = Math.round(dispH * dpr);
+        if (typeof canvasCtx.setTransform === "function") {
+          canvasCtx.setTransform((dispW * dpr) / W, 0, 0, (dispH * dpr) / H, 0, 0);
+        }
+        draw();
+      }
+
+      container.appendChild(canvas);
+      fitCanvas();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitCanvas);
       if (typeof global.requestAnimationFrame === "function") {
         rafId = global.requestAnimationFrame(loop);
       }
@@ -280,7 +297,7 @@
     return {
       restart: start,
       pause: () => { if (running) paused = true; },
-      resume: () => { if (running) paused = false; },
+      resume: () => { if (running) { paused = false; lastTs = 0; } },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", downFn);

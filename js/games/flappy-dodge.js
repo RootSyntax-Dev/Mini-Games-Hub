@@ -29,6 +29,8 @@
     let running = true;
     let paused = false;
     let rafId = null;
+    let lastTs = 0;
+    let lastFlapAt = 0;
 
     function spawnPipe(xPos) {
       const margin = 34;
@@ -37,7 +39,10 @@
     }
 
     function flap() {
-      if (!running) return;
+      if (!running || paused) return;
+      const now = Date.now();
+      if (now - lastFlapAt < 85) return;
+      lastFlapAt = now;
       if (!started) started = true;
       birdVy = -5.4;
       for (let i = 0; i < 4; i++) {
@@ -102,10 +107,10 @@
       }
     }
 
-    function step() {
+    function step(dt) {
       if (!started) return;
-      birdVy += 0.31;
-      birdY += birdVy;
+      birdVy += 0.31 * dt;
+      birdY += birdVy * dt;
 
       if (birdY - 12 <= 0 || birdY + 12 >= H) {
         running = false;
@@ -115,7 +120,7 @@
       }
 
       for (const p of pipes) {
-        p.x -= cfg.speed;
+        p.x -= cfg.speed * dt;
         const inX = 88 + 11 > p.x && 88 - 11 < p.x + p.w;
         const hitTop = birdY - 11 < p.topH;
         const hitBot = birdY + 11 > p.topH + cfg.gap;
@@ -144,9 +149,12 @@
       if (lastX < W - 165) spawnPipe(W + 20);
     }
 
-    function loop() {
+    function loop(ts) {
       if (!running) return;
-      if (!paused) step();
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(2.2, Math.max(0.25, (ts - lastTs) / 16.6667));
+      lastTs = ts;
+      if (!paused) step(dt);
       draw();
       if (running) rafId = global.requestAnimationFrame(loop);
     }
@@ -174,6 +182,8 @@
       started = false;
       running = true;
       paused = false;
+      lastTs = 0;
+      lastFlapAt = 0;
       container.innerHTML = "";
       spawnPipe(W - 40);
 
@@ -182,26 +192,50 @@
         { key: "goal", label: "Target", value: String(cfg.goal) },
       ]);
 
-      const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
       const canvas = document.createElement("canvas");
       canvas.className = "sn-canvas";
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
       canvas.addEventListener("pointerdown", flap);
       canvasCtx = canvas.getContext("2d");
-      if (canvasCtx && typeof canvasCtx.setTransform === "function") {
-        canvasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!canvasCtx) {
+        container.innerHTML = `<div class="view-sub">Canvas unavailable in this browser context.</div>`;
+        return;
       }
-      container.appendChild(canvas);
+
+      const stage = document.createElement("div");
+      stage.className = "arcade-stage";
+
+      function fitCanvas() {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 360, height: 480, isLandscape: false };
+        const dpr = Math.min(2, Number(global.devicePixelRatio) || 1);
+        const availW = vp.isLandscape ? vp.width - 150 : vp.width;
+        const availH = vp.isLandscape ? vp.height - 6 : vp.height - 54;
+        const scale = Math.min(availW / W, availH / H);
+        const dispW = Math.max(195, Math.min(440, Math.floor(W * scale)));
+        const dispH = Math.floor((dispW * H) / W);
+        canvas.style.width = `${dispW}px`;
+        canvas.style.height = `${dispH}px`;
+        canvas.width = Math.round(dispW * dpr);
+        canvas.height = Math.round(dispH * dpr);
+        if (typeof canvasCtx.setTransform === "function") {
+          canvasCtx.setTransform((dispW * dpr) / W, 0, 0, (dispH * dpr) / H, 0, 0);
+        }
+        draw();
+      }
+
+      stage.appendChild(canvas);
 
       const tapBtn = document.createElement("button");
       tapBtn.type = "button";
       tapBtn.className = "btn btn-primary";
       tapBtn.textContent = "FLAP (Tap / Space)";
       tapBtn.addEventListener("pointerdown", flap);
-      container.appendChild(tapBtn);
+      stage.appendChild(tapBtn);
+      container.appendChild(stage);
 
-      draw();
+      fitCanvas();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitCanvas);
       if (typeof global.requestAnimationFrame === "function") {
         rafId = global.requestAnimationFrame(loop);
       }
@@ -213,7 +247,7 @@
     return {
       restart: start,
       pause: () => { paused = true; },
-      resume: () => { paused = false; },
+      resume: () => { paused = false; lastTs = 0; },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", onKeyDown);

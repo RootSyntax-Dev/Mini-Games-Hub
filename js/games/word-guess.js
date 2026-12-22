@@ -31,6 +31,7 @@
     let misses = 0;
     let hintUsed = false;
     let finished = false;
+    let paused = false;
     let slotEls = [];
     let lockSegs = [];
     let keyBtns = {};
@@ -75,7 +76,7 @@
     }
 
     function pickLetter(ch) {
-      if (finished || guessed.has(ch)) return;
+      if (finished || paused || guessed.has(ch)) return;
       guessed.add(ch);
       const btn = keyBtns[ch];
       const hit = target.includes(ch);
@@ -118,7 +119,7 @@
     }
 
     function useLetterHint() {
-      if (finished || hintUsed) return;
+      if (finished || paused || hintUsed) return;
       const hidden = target.split("").filter((ch) => !guessed.has(ch));
       if (!hidden.length) return;
       hintUsed = true;
@@ -132,7 +133,7 @@
     }
 
     function onKeyDown(e) {
-      if (finished || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (finished || paused || e.ctrlKey || e.metaKey || e.altKey) return;
       if (/^[a-zA-Z]$/.test(e.key)) {
         pickLetter(e.key.toUpperCase());
       }
@@ -144,6 +145,7 @@
       misses = 0;
       hintUsed = false;
       finished = false;
+      paused = false;
       slotEls = [];
       lockSegs = [];
       keyBtns = {};
@@ -222,6 +224,8 @@
 
     return {
       restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
       unmount: () => {
         clearTimers();
         global.removeEventListener("keydown", onKeyDown);

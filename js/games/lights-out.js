@@ -159,7 +159,14 @@
       const board = document.createElement("div");
       board.className = "lo-board";
       board.style.setProperty("--cols", String(size));
-      board.style.maxWidth = `${size * 68}px`;
+
+      const fitBoard = () => {
+        const vp = typeof ctx.getViewportSize === "function"
+          ? ctx.getViewportSize()
+          : { width: 340, height: 420 };
+        const maxSide = Math.max(200, Math.min(vp.width, vp.height - 48, size * 78));
+        board.style.width = `${Math.floor(maxSide)}px`;
+      };
 
       const frag = document.createDocumentFragment();
       for (let r = 0; r < size; r++) {
@@ -174,6 +181,8 @@
       }
       board.appendChild(frag);
       container.appendChild(board);
+      fitBoard();
+      if (typeof ctx.onResize === "function") ctx.onResize(fitBoard);
       syncBoard();
     }
 

@@ -2,12 +2,24 @@
   "use strict";
 
   let audioCtx = null;
+  let masterNode = null;
   let sfxGain = null;
   let musicGain = null;
   let musicTimer = null;
   let musicStep = 0;
+  let paused = false;
 
   const PENTATONIC = [220, 261.63, 293.66, 329.63, 392.0, 440];
+
+  function applyVolumes() {
+    if (!masterNode || !sfxGain || !musicGain || !global.ArcadeStorage) return;
+    const s = global.ArcadeStorage.getSettings();
+    const mVol = (Number(s.masterVolume) || 0) / 100;
+    const eVol = (Number(s.sfxVolume) || 0) / 100;
+    masterNode.gain.value = paused ? 0 : Math.max(0, Math.min(1, mVol));
+    sfxGain.gain.value = s.soundEnabled ? Math.max(0, Math.min(1, eVol)) * 0.85 : 0;
+    musicGain.gain.value = s.musicEnabled ? 0.16 : 0;
+  }
 
   function getCtx() {
     const Ctx = global.AudioContext || global.webkitAudioContext;
@@ -15,13 +27,15 @@
     if (!audioCtx) {
       try {
         audioCtx = new Ctx();
+        masterNode = audioCtx.createGain();
+        masterNode.connect(audioCtx.destination);
+
         sfxGain = audioCtx.createGain();
-        sfxGain.gain.value = 0.72;
-        sfxGain.connect(audioCtx.destination);
+        sfxGain.connect(masterNode);
 
         musicGain = audioCtx.createGain();
-        musicGain.gain.value = 0.14;
-        musicGain.connect(audioCtx.destination);
+        musicGain.connect(masterNode);
+        applyVolumes();
       } catch (_) {
         return null;
       }
@@ -29,16 +43,17 @@
     if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
       audioCtx.resume().catch(() => {});
     }
+    applyVolumes();
     return audioCtx;
   }
 
   function ensureSfx() {
-    if (!global.ArcadeStorage || !global.ArcadeStorage.isSoundEnabled()) return null;
+    if (paused || !global.ArcadeStorage || !global.ArcadeStorage.isSoundEnabled()) return null;
     return getCtx();
   }
 
   function playMusicPulse() {
-    if (!global.ArcadeStorage || !global.ArcadeStorage.isMusicEnabled()) return;
+    if (paused || !global.ArcadeStorage || !global.ArcadeStorage.isMusicEnabled()) return;
     if (global.document && global.document.hidden) return;
     const ctx = getCtx();
     if (!ctx || !musicGain) return;
@@ -61,6 +76,7 @@
   }
 
   function syncMusicState() {
+    applyVolumes();
     const enabled = global.ArcadeStorage && global.ArcadeStorage.isMusicEnabled();
     if (enabled && musicTimer === null) {
       musicTimer = setInterval(playMusicPulse, 950);
@@ -68,6 +84,11 @@
       clearInterval(musicTimer);
       musicTimer = null;
     }
+  }
+
+  function setPaused(isPaused) {
+    paused = Boolean(isPaused);
+    applyVolumes();
   }
 
   function bindLifecycle() {
@@ -107,7 +128,9 @@
   bindLifecycle();
 
   global.ArcadeSound = {
+    applyVolumes,
     syncMusicState,
+    setPaused,
     ui: () => tone(520, 0.045, "triangle", 0.1, 440),
     click: () => tone(620, 0.055, "triangle", 0.12, 480),
     flip: () => tone(340, 0.07, "sine", 0.13, 620),
