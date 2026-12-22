@@ -1,13 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
-  <rect width="320" height="140" fill="#0d131a"/>
-  <rect x="96" y="16" width="128" height="108" rx="10" fill="#151c26" stroke="#2c384a" stroke-width="2"/>
-  <rect x="106" y="26" width="32" height="26" rx="5" fill="#142b29" stroke="#22c55e"/><text x="122" y="44" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#86efac">1</text>
-  <rect x="144" y="26" width="32" height="26" rx="5" fill="#142b29" stroke="#22c55e"/><text x="160" y="44" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#86efac">2</text>
-  <rect x="182" y="26" width="32" height="26" rx="5" fill="#1e2736" stroke="#3b4963"/><text x="198" y="44" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#e2e8f0">4</text>
-  <rect x="106" y="57" width="32" height="26" rx="5" fill="#1e2736" stroke="#3b4963"/><text x="122" y="75" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#e2e8f0">5</text>
-  <rect x="144" y="57" width="32" height="26" rx="5" fill="#0b0f16" stroke="#38bdf8" stroke-dasharray="3 2"/>
-  <rect x="182" y="57" width="32" height="26" rx="5" fill="#1e2736" stroke="#3b4963"/><text x="198" y="75" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#e2e8f0">3</text>
-  <rect x="106" y="88" width="32" height="26" rx="5" fill="#142b29" stroke="#22c55e"/><text x="122" y="106" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#86efac">7</text>
-  <rect x="144" y="88" width="32" height="26" rx="5" fill="#142b29" stroke="#22c55e"/><text x="160" y="106" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#86efac">8</text>
-  <rect x="182" y="88" width="32" height="26" rx="5" fill="#1e2736" stroke="#3b4963"/><text x="198" y="106" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="700" fill="#e2e8f0">6</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-sp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="140" fill="url(#bg-sp)"/>
+  <circle cx="160" cy="70" r="88" fill="#e11d48" fill-opacity="0.06"/>
+  <!-- 3x3 Sliding Matrix -->
+  <rect x="98" y="14" width="124" height="112" rx="12" fill="#0e121a" stroke="#2c3549" stroke-width="2"/>
+  <g font-family="Segoe UI, sans-serif" font-weight="800" font-size="14" text-anchor="middle">
+    <rect x="108" y="23" width="32" height="28" rx="6" fill="#172421" stroke="#22c55e" stroke-width="1.6"/>
+    <text x="124" y="42" fill="#86efac">1</text>
+    <rect x="144" y="23" width="32" height="28" rx="6" fill="#172421" stroke="#22c55e" stroke-width="1.6"/>
+    <text x="160" y="42" fill="#86efac">2</text>
+    <rect x="180" y="23" width="32" height="28" rx="6" fill="#172421" stroke="#22c55e" stroke-width="1.6"/>
+    <text x="196" y="42" fill="#86efac">3</text>
+
+    <rect x="108" y="56" width="32" height="28" rx="6" fill="#1a202e" stroke="#364159" stroke-width="1.5"/>
+    <text x="124" y="75" fill="#f3f5f8">4</text>
+    <rect x="144" y="56" width="32" height="28" rx="6" fill="#e11d48" fill-opacity="0.24" stroke="#e11d48" stroke-width="2"/>
+    <text x="160" y="75" fill="#ffffff">5</text>
+    <rect x="180" y="56" width="32" height="28" rx="6" fill="#1a202e" stroke="#364159" stroke-width="1.5"/>
+    <text x="196" y="75" fill="#f3f5f8">6</text>
+
+    <rect x="108" y="89" width="32" height="28" rx="6" fill="#1a202e" stroke="#364159" stroke-width="1.5"/>
+    <text x="124" y="108" fill="#f3f5f8">7</text>
+    <!-- Empty Socket -->
+    <rect x="144" y="89" width="32" height="28" rx="6" fill="#090b10" stroke="#e11d48" stroke-opacity="0.4" stroke-dasharray="3 2"/>
+    <rect x="180" y="89" width="32" height="28" rx="6" fill="#1a202e" stroke="#364159" stroke-width="1.5"/>
+    <text x="196" y="108" fill="#f3f5f8">8</text>
+  </g>
+  <!-- Slide Vector Arrow -->
+  <path d="M160 80v16m-5-5l5 5 5-5" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

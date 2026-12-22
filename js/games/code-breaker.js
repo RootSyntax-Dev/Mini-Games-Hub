@@ -13,6 +13,7 @@
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     let slots = 3, colors = 4, maxTries = 9;
+    const allowRepeats = level >= 15;
     if (level > 32) { slots = 4; colors = 6; maxTries = Math.max(6, 9 - Math.floor((level - 33) / 6)); }
     else if (level > 14) { slots = 4; colors = 5; maxTries = Math.max(7, 10 - Math.floor((level - 15) / 6)); }
     else { slots = 3; colors = level > 7 ? 5 : 4; maxTries = 8; }
@@ -21,7 +22,8 @@
       slots,
       colors,
       maxTries,
-      objective: `Crack the ${slots}-peg secret code (${colors} colors, ${maxTries} tries).`,
+      allowRepeats,
+      objective: `Crack the ${slots}-peg secret code (${colors} colors, ${allowRepeats ? "repeats allowed" : "unique colors"}, ${maxTries} tries).`,
     };
   });
 
@@ -48,6 +50,7 @@
     let selectedSlot = 0;
     let attempts = 0;
     let finished = false;
+    let paused = false;
     let guessPegEls = [];
     let historyBox = null;
 
@@ -61,7 +64,7 @@
     }
 
     function submitGuess() {
-      if (finished) return;
+      if (finished || paused) return;
       attempts += 1;
       ctx.updateStat("tries", `${attempts}/${cfg.maxTries}`);
       const { exact, near } = scoreGuess(secret, currentGuess);
@@ -128,17 +131,27 @@
     }
 
     function start() {
-      secret = Array.from({ length: cfg.slots }, () => Math.floor(Math.random() * cfg.colors));
+      if (cfg.allowRepeats) {
+        secret = Array.from({ length: cfg.slots }, () => Math.floor(Math.random() * cfg.colors));
+      } else {
+        const pool = Array.from({ length: cfg.colors }, (_, i) => i);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        secret = pool.slice(0, cfg.slots);
+      }
       currentGuess = Array(cfg.slots).fill(0);
       selectedSlot = 0;
       attempts = 0;
       finished = false;
+      paused = false;
       guessPegEls = [];
       container.innerHTML = "";
 
       ctx.initStats([
         { key: "tries", label: "Tries", value: `0/${cfg.maxTries}` },
-        { key: "colors", label: "Colors", value: String(cfg.colors) },
+        { key: "colors", label: "Mode", value: cfg.allowRepeats ? `${cfg.colors}·Repeat` : `${cfg.colors}·Unique` },
       ]);
 
       const wrap = document.createElement("div");
@@ -147,7 +160,7 @@
       const legend = document.createElement("div");
       legend.className = "view-sub";
       legend.style.textAlign = "center";
-      legend.textContent = "Green = Exact spot • Amber = Wrong spot • Pick colors below";
+      legend.textContent = `Green = Exact spot • Amber = Wrong spot • ${cfg.allowRepeats ? "Colors may repeat" : "Unique colors only"}`;
       wrap.appendChild(legend);
 
       historyBox = document.createElement("div");
@@ -168,7 +181,7 @@
         btn.type = "button";
         btn.className = "cb-peg";
         btn.addEventListener("click", () => {
-          if (finished) return;
+          if (finished || paused) return;
           selectedSlot = i;
           global.ArcadeSound.ui();
           paintCurrentGuess();
@@ -196,7 +209,7 @@
         sw.style.background = col.hex;
         sw.title = `Set slot to ${col.name}`;
         sw.addEventListener("click", () => {
-          if (finished) return;
+          if (finished || paused) return;
           currentGuess[selectedSlot] = cIdx;
           selectedSlot = (selectedSlot + 1) % cfg.slots;
           global.ArcadeSound.click();
@@ -221,8 +234,43 @@
       paintCurrentGuess();
     }
 
+    function onKeyDown(e) {
+      if (finished || paused) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= cfg.colors) {
+        e.preventDefault();
+        currentGuess[selectedSlot] = n - 1;
+        selectedSlot = (selectedSlot + 1) % cfg.slots;
+        global.ArcadeSound.click();
+        paintCurrentGuess();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        selectedSlot = (selectedSlot + cfg.slots - 1) % cfg.slots;
+        paintCurrentGuess();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        selectedSlot = (selectedSlot + 1) % cfg.slots;
+        paintCurrentGuess();
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        selectedSlot = (selectedSlot + cfg.slots - 1) % cfg.slots;
+        currentGuess[selectedSlot] = 0;
+        global.ArcadeSound.ui();
+        paintCurrentGuess();
+      } else if (e.key === "Enter" && attempts < cfg.maxTries) {
+        e.preventDefault();
+        submitGuess();
+      }
+    }
+
+    global.addEventListener("keydown", onKeyDown);
     start();
-    return { restart: start, unmount: () => {} };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: () => global.removeEventListener("keydown", onKeyDown),
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

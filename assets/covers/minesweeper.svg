@@ -1,16 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
-  <rect width="320" height="140" fill="#0d1218"/>
-  <rect x="86" y="16" width="148" height="108" rx="10" fill="#141a24" stroke="#283244" stroke-width="2"/>
-  <rect x="96" y="26" width="28" height="26" rx="4" fill="#0b0f17"/><text x="110" y="45" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#60a5fa">1</text>
-  <rect x="130" y="26" width="28" height="26" rx="4" fill="#0b0f17"/><text x="144" y="45" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#34d399">2</text>
-  <rect x="164" y="26" width="28" height="26" rx="4" fill="#2a1e3e" stroke="#8b5cf6"/><path d="M174 46V32l11 4-11 4" fill="#f43f5e" stroke="#f43f5e" stroke-width="1.5"/>
-  <rect x="198" y="26" width="28" height="26" rx="4" fill="#1e2736"/>
-  <rect x="96" y="58" width="28" height="26" rx="4" fill="#0b0f17"/><text x="110" y="77" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#60a5fa">1</text>
-  <rect x="130" y="58" width="28" height="26" rx="4" fill="#7f1d1d" stroke="#ef4444"/><circle cx="144" cy="71" r="7" fill="#0a0c10"/><path d="M144 61v20m-10-10h20" stroke="#fca5a5" stroke-width="2"/>
-  <rect x="164" y="58" width="28" height="26" rx="4" fill="#0b0f17"/><text x="178" y="77" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#f87171">3</text>
-  <rect x="198" y="58" width="28" height="26" rx="4" fill="#1e2736"/>
-  <rect x="96" y="90" width="28" height="26" rx="4" fill="#1e2736"/>
-  <rect x="130" y="90" width="28" height="26" rx="4" fill="#1e2736"/>
-  <rect x="164" y="90" width="28" height="26" rx="4" fill="#0b0f17"/><text x="178" y="109" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#34d399">2</text>
-  <rect x="198" y="90" width="28" height="26" rx="4" fill="#1e2736"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-ms" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="140" fill="url(#bg-ms)"/>
+  <rect x="86" y="14" width="148" height="112" rx="11" fill="#10141e" stroke="#2c3548" stroke-width="2"/>
+  <!-- Row 1 -->
+  <rect x="96" y="24" width="28" height="26" rx="5" fill="#0b0e15" stroke="#1f2738"/><text x="110" y="42" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#38bdf8">1</text>
+  <rect x="130" y="24" width="28" height="26" rx="5" fill="#0b0e15" stroke="#1f2738"/><text x="144" y="42" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#22c55e">2</text>
+  <rect x="164" y="24" width="28" height="26" rx="5" fill="#241422" stroke="#e11d48" stroke-width="1.6"/>
+  <path d="M174 44V30l11 4-11 4" fill="#e11d48" stroke="#fb7185" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="198" y="24" width="26" height="26" rx="5" fill="#1b2232" stroke="#2e384f"/>
+  <!-- Row 2 (Mine Trigger Highlight) -->
+  <rect x="96" y="56" width="28" height="26" rx="5" fill="#0b0e15" stroke="#1f2738"/><text x="110" y="74" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#38bdf8">1</text>
+  <rect x="130" y="56" width="28" height="26" rx="5" fill="#4c0d1b" stroke="#e11d48" stroke-width="2"/>
+  <circle cx="144" cy="69" r="6" fill="#0b0d12"/>
+  <path d="M144 60v18m-9-9h18m-15-6l12 12m0-12l-12 12" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="144" cy="69" r="2.5" fill="#f8fafc"/>
+  <rect x="164" y="56" width="28" height="26" rx="5" fill="#0b0e15" stroke="#1f2738"/><text x="178" y="74" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#f87171">3</text>
+  <rect x="198" y="56" width="26" height="26" rx="5" fill="#1b2232" stroke="#2e384f"/>
+  <!-- Row 3 -->
+  <rect x="96" y="88" width="28" height="26" rx="5" fill="#1b2232" stroke="#2e384f"/>
+  <rect x="130" y="88" width="28" height="26" rx="5" fill="#1b2232" stroke="#2e384f"/>
+  <rect x="164" y="88" width="28" height="26" rx="5" fill="#0b0e15" stroke="#1f2738"/><text x="178" y="106" text-anchor="middle" font-size="14" font-family="Segoe UI" font-weight="800" fill="#22c55e">2</text>
+  <rect x="198" y="88" width="26" height="26" rx="5" fill="#1b2232" stroke="#2e384f"/>
 </svg>

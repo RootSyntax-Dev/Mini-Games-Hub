@@ -143,6 +143,8 @@
           </div>
         </div>
 
+        <div id="profileIdentityCard" class="welcome-panel" style="margin-bottom: 14px;"></div>
+
         <div id="historyStatsRow" class="history-kpi-grid"></div>
 
         <div class="analytics-split">
@@ -158,12 +160,21 @@
 
         <div id="masteryGrid" class="mastery-row"></div>
 
-        <div class="history-panel">
-          <div class="history-panel-head">
-            <span>Completed History Log</span>
-            <span class="view-sub" id="historyShownCount"></span>
+        <div class="analytics-split">
+          <div class="history-panel">
+            <div class="history-panel-head">
+              <span>Completed History Log</span>
+              <span class="view-sub" id="historyShownCount"></span>
+            </div>
+            <div id="historyList" class="history-scroll"></div>
           </div>
-          <div id="historyList" class="history-scroll"></div>
+          <div class="history-panel">
+            <div class="history-panel-head">
+              <span>Recent Activity Feed</span>
+              <span class="view-sub" id="recentEventsCount">Milestones &amp; Badges</span>
+            </div>
+            <div id="recentEventsList" class="history-scroll"></div>
+          </div>
         </div>
       </main>
 
@@ -171,20 +182,21 @@
       <main id="settingsView" class="stage hidden">
         <div class="section-bar">
           <div>
-            <h1 class="view-title">Player Profile &amp; Settings</h1>
-            <p class="view-sub">Customize your profile, audio, accessibility, and local backups.</p>
+            <h1 class="view-title">Settings &amp; Preferences</h1>
+            <p class="view-sub">Manage player identity, audio mixer, tutorials, accessibility, and local backups.</p>
           </div>
         </div>
 
         <div class="settings-grid">
           <section class="panel-box">
-            <h2 class="settings-h2">Player Profile</h2>
+            <h2 class="settings-h2">A. Profile Settings</h2>
             <div class="field-row">
-              <label for="profileNameInput">Display Name</label>
+              <label for="profileNameInput">Display Name (1–24 chars)</label>
               <div class="inline-field">
                 <input type="text" id="profileNameInput" class="search-input" maxlength="24" />
                 <button type="button" class="btn btn-primary btn-sm" id="saveNameBtn">Save</button>
               </div>
+              <span id="profileNameError" class="field-error hidden"></span>
             </div>
             <div class="field-row">
               <label>Select Avatar</label>
@@ -194,7 +206,7 @@
           </section>
 
           <section class="panel-box">
-            <h2 class="settings-h2">Audio &amp; Gameplay</h2>
+            <h2 class="settings-h2">B. Audio Settings</h2>
             <label class="toggle-row">
               <span>Sound Effects (SFX)</span>
               <input type="checkbox" id="setSoundCb" />
@@ -211,9 +223,17 @@
               <div class="slider-head"><span>Sound Effects Volume</span><strong id="sfxVolLbl">85%</strong></div>
               <input type="range" id="setSfxVolRange" min="0" max="100" value="85" aria-label="Sound Effects Volume" />
             </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Background Music Volume</span><strong id="musicVolLbl">65%</strong></div>
+              <input type="range" id="setMusicVolRange" min="0" max="100" value="65" aria-label="Background Music Volume" />
+            </div>
+          </section>
+
+          <section class="panel-box">
+            <h2 class="settings-h2">C. Gameplay &amp; Tutorials</h2>
             <label class="toggle-row">
-              <span>Reduced Motion (Less animation)</span>
-              <input type="checkbox" id="setReducedMotionCb" />
+              <span>Show First-Time Tutorials</span>
+              <input type="checkbox" id="setTutorialsCb" />
             </label>
             <label class="toggle-row">
               <span>Show Keyboard Control Hints</span>
@@ -223,12 +243,27 @@
               <span>Confirm Exit During Active Level</span>
               <input type="checkbox" id="setConfirmExitCb" />
             </label>
+            <div class="backup-actions" style="margin-top: 12px; margin-bottom: 0;">
+              <button type="button" class="btn btn-ghost btn-sm" id="resetTutorialsBtn">Replay All Tutorials</button>
+            </div>
           </section>
 
           <section class="panel-box">
-            <h2 class="settings-h2">Backup &amp; Data Safety</h2>
+            <h2 class="settings-h2">D. Accessibility &amp; Controls</h2>
+            <label class="toggle-row">
+              <span>Reduced Motion (Minimize animations)</span>
+              <input type="checkbox" id="setReducedMotionCb" />
+            </label>
+            <div class="a11y-notes view-sub">
+              <p>&bull; Full keyboard support: <code>Enter</code> continues modals, <code>Esc</code> pauses or exits, <code>R</code> restarts active stages.</p>
+              <p>&bull; Visible cyan focus outlines remain enabled across all menus and game boards.</p>
+            </div>
+          </section>
+
+          <section class="panel-box">
+            <h2 class="settings-h2">E. Data Management</h2>
             <p class="view-sub" style="margin-bottom: 10px;">
-              All progress saves automatically offline under <code>arcade_vault_state_v4</code>.
+              Offline progress stored under <code>arcade_vault_state_v4</code> (automatic V2/V3 migration supported).
             </p>
             <div class="backup-actions">
               <button type="button" class="btn btn-ghost btn-sm" id="settingsExportBtn">Export Full Backup (.json)</button>
@@ -237,15 +272,22 @@
                 <input type="file" id="importFileInput" accept=".json,application/json" hidden />
               </label>
             </div>
+          </section>
 
-            <div class="reset-zone">
+          <section class="panel-box">
+            <h2 class="settings-h2">F. Reset Options</h2>
+            <p class="view-sub" style="margin-bottom: 10px;">
+              All reset operations require confirmation before modifying saved data.
+            </p>
+            <div class="reset-zone" style="border-top: none; padding-top: 0;">
               <div class="inline-field">
                 <select id="resetGameSelect" class="history-select" aria-label="Choose game to reset"></select>
                 <button type="button" class="btn btn-subtle-danger btn-sm" id="resetSingleGameBtn">Reset Game</button>
               </div>
-              <button type="button" class="btn btn-subtle-danger btn-sm" id="resetAllDataBtn">
-                Reset All Player Data
-              </button>
+              <div class="inline-field">
+                <button type="button" class="btn btn-ghost btn-sm" id="resetPrefsBtn">Reset Preferences</button>
+                <button type="button" class="btn btn-subtle-danger btn-sm" id="resetAllDataBtn">Reset All Player Data</button>
+              </div>
             </div>
           </section>
         </div>
@@ -274,23 +316,20 @@
               <div class="stat-pill"><span class="stat-k">Time</span><span class="stat-v" id="hudTimerVal">0:00</span></div>
             </div>
             <div class="hud-actions">
-              <button type="button" class="btn btn-ghost btn-sm desktop-action" id="rulesToggleBtn" title="How to play">? Rules</button>
               <button type="button" class="btn btn-ghost btn-sm" id="pauseGameBtn" title="Pause game">⏸ Pause</button>
               <button type="button" class="btn btn-ghost btn-sm" id="tryAgainBtn" title="Restart current level (R)">
                 &#8635; Try Again
               </button>
-              <button type="button" class="btn btn-subtle-danger btn-sm desktop-action" id="resetGameBtn" title="Reset progress to Level 1">
-                &#10226; Reset Lv 1
-              </button>
               <div class="more-wrap">
-                <button type="button" class="btn btn-ghost btn-sm mobile-more-btn" id="moreActionsBtn" aria-expanded="false" aria-haspopup="menu" title="More game actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="moreActionsBtn" aria-expanded="false" aria-haspopup="menu" title="Rules, stages & game options">
                   &#8942; More
                 </button>
                 <div id="moreActionsMenu" class="more-menu hidden" role="menu">
-                  <button type="button" class="more-item" id="moreRulesBtn" role="menuitem">? Rules &amp; Controls</button>
+                  <button type="button" class="more-item" id="moreRulesBtn" role="menuitem">? Rules &amp; How to Play</button>
+                  <button type="button" class="more-item" id="moreTutorialBtn" role="menuitem">&#9654; Interactive Tutorial</button>
                   <button type="button" class="more-item" id="moreStagesBtn" role="menuitem">&#9638; All Stages (1–50)</button>
                   <button type="button" class="more-item" id="moreSoundBtn" role="menuitem">SFX: ON</button>
-                  <button type="button" class="more-item danger" id="moreResetBtn" role="menuitem">&#10226; Reset to Lv 1</button>
+                  <button type="button" class="more-item danger" id="moreResetBtn" role="menuitem">&#10226; Reset Game to Lv 1</button>
                 </div>
               </div>
             </div>
@@ -303,6 +342,41 @@
         <div class="viewport">
           <div id="gameMount" class="game-mount"></div>
 
+          <!-- Interactive First-Time Tutorial Overlay -->
+          <div id="tutorialOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Tutorial">
+            <div class="modal-box modal-wide">
+              <div class="modal-head">
+                <span class="spot-eyebrow" id="tutGameLabel">Quick Guide</span>
+                <span class="pip-label" id="tutStepLabel">Step 1/3</span>
+              </div>
+              <h3 id="tutTitle">Welcome</h3>
+              <p class="modal-sub" id="tutBody" style="margin-top: 6px; line-height: 1.5;"></p>
+              <div class="tut-dots" id="tutDots"></div>
+              <div class="modal-actions" style="justify-content: space-between;">
+                <button type="button" class="btn btn-ghost btn-sm" id="tutSkipBtn">Skip</button>
+                <div class="inline-field">
+                  <button type="button" class="btn btn-ghost btn-sm" id="tutPrevBtn">Back</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="tutNextBtn">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Structured How-To-Play Modal -->
+          <div id="rulesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Rules and How to Play">
+            <div class="modal-box modal-wide">
+              <div class="modal-head">
+                <h3 id="rulesModalTitle">How to Play</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="closeRulesModalBtn" aria-label="Close rules">&times;</button>
+              </div>
+              <div id="rulesModalBody" class="rules-body"></div>
+              <div class="modal-actions" style="justify-content: space-between;">
+                <button type="button" class="btn btn-ghost btn-sm" id="rulesReplayTutBtn">&#9654; Replay Tutorial</button>
+                <button type="button" class="btn btn-primary btn-sm" id="rulesDoneBtn">Got It</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Pause Overlay -->
           <div id="pauseOverlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
             <div class="modal-box">
@@ -313,17 +387,6 @@
                 <button type="button" class="btn btn-ghost" id="pauseRestartBtn">Try Again</button>
                 <button type="button" class="btn btn-subtle-danger" id="pauseExitBtn">Exit to Games</button>
               </div>
-            </div>
-          </div>
-
-          <!-- 50-Level Selector Modal -->
-          <div id="levelDrawer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select Level">
-            <div class="modal-box modal-wide">
-              <div class="modal-head">
-                <h3 id="levelDrawerTitle">Select Stage (1–50)</h3>
-                <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn" aria-label="Close level selector">&times;</button>
-              </div>
-              <div id="levelDrawerGrid" class="drawer-grid"></div>
             </div>
           </div>
 
@@ -340,6 +403,17 @@
           </div>
         </div>
       </main>
+    </div>
+
+    <!-- Global 50-Stage Selector Modal -->
+    <div id="levelDrawer" class="modal-backdrop global-modal hidden" role="dialog" aria-modal="true" aria-label="Select Level">
+      <div class="modal-box modal-wide">
+        <div class="modal-head">
+          <h3 id="levelDrawerTitle">Select Stage (1–50)</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeLevelDrawerBtn" aria-label="Close level selector">&times;</button>
+        </div>
+        <div id="levelDrawerGrid" class="drawer-grid"></div>
+      </div>
     </div>
 
     <!-- Global Confirmation Modal -->
@@ -360,6 +434,7 @@
     <script src="js/storage.js"></script>
     <script src="js/sound.js"></script>
     <script src="js/icons.js"></script>
+    <script src="js/guides.js"></script>
     <script src="js/games/card-match.js"></script>
     <script src="js/games/merge-numbers.js"></script>
     <script src="js/games/sliding-puzzle.js"></script>

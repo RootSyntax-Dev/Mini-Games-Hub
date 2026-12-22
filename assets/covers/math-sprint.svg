@@ -1,7 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
-  <rect width="320" height="140" fill="#0f121a"/>
-  <rect x="64" y="18" width="192" height="50" rx="10" fill="#171c29" stroke="#2c3448" stroke-width="2"/>
-  <text x="160" y="52" text-anchor="middle" font-size="26" font-family="Segoe UI" font-weight="900" fill="#f3f5f8">14 × 3 = ?</text>
-  <rect x="64" y="80" width="88" height="36" rx="8" fill="#1c2233" stroke="#2e364a"/><text x="108" y="104" text-anchor="middle" font-size="16" font-family="Segoe UI" font-weight="800" fill="#94a3b8">38</text>
-  <rect x="168" y="80" width="88" height="36" rx="8" fill="#14532d" stroke="#22c55e" stroke-width="2"/><text x="212" y="104" text-anchor="middle" font-size="16" font-family="Segoe UI" font-weight="800" fill="#86efac">42</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-ms2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="140" fill="url(#bg-ms2)"/>
+  <!-- Equation Plate -->
+  <rect x="54" y="16" width="212" height="58" rx="12" fill="#111520" stroke="#2c3548" stroke-width="2"/>
+  <text x="160" y="51" text-anchor="middle" font-size="24" font-family="Segoe UI, sans-serif" font-weight="900" fill="#f8fafc">7 × 8 + 4 = ?</text>
+  <!-- Fuse Bar -->
+  <rect x="74" y="61" width="172" height="5" rx="2.5" fill="#23293a"/>
+  <rect x="74" y="61" width="124" height="5" rx="2.5" fill="#e11d48"/>
+  <!-- 4 Answer Keycaps -->
+  <g font-family="Segoe UI, sans-serif" font-weight="800" font-size="14" text-anchor="middle">
+    <rect x="54" y="86" width="48" height="36" rx="8" fill="#171b26" stroke="#2e374d" stroke-width="1.5"/>
+    <text x="78" y="109" fill="#94a3b8">56</text>
+    <rect x="109" y="86" width="48" height="36" rx="8" fill="#142b22" stroke="#22c55e" stroke-width="2"/>
+    <text x="133" y="109" fill="#86efac">60</text>
+    <rect x="164" y="86" width="48" height="36" rx="8" fill="#171b26" stroke="#2e374d" stroke-width="1.5"/>
+    <text x="188" y="109" fill="#94a3b8">64</text>
+    <rect x="219" y="86" width="47" height="36" rx="8" fill="#29141d" stroke="#e11d48" stroke-width="1.5"/>
+    <text x="242" y="109" fill="#fda4af">58</text>
+  </g>
 </svg>

@@ -34,8 +34,22 @@
 
     function spawnPipe(xPos) {
       const margin = 34;
-      const topH = margin + Math.floor(Math.random() * (H - cfg.gap - margin * 2));
-      pipes.push({ x: xPos, topH, w: 38, scored: false });
+      const maxTop = H - cfg.gap - margin;
+      let topH = margin + Math.floor(Math.random() * Math.max(10, maxTop - margin));
+      if (pipes.length > 0) {
+        const prev = pipes[pipes.length - 1].topH;
+        topH = Math.max(margin, Math.min(maxTop, prev + Math.max(-88, Math.min(88, topH - prev))));
+      }
+      const moveAmp = cfg.level >= 31 ? Math.min(18, 8 + Math.floor((cfg.level - 31) / 2)) : 0;
+      pipes.push({
+        x: xPos,
+        topH,
+        baseTopH: topH,
+        phase: pipes.length * 0.9,
+        moveAmp,
+        w: 38,
+        scored: false,
+      });
     }
 
     function flap() {
@@ -65,16 +79,12 @@
         canvasCtx.fillRect(p.x - 3, p.topH + cfg.gap, p.w + 6, 10);
       });
 
-      for (let i = puffs.length - 1; i >= 0; i--) {
+      for (let i = 0; i < puffs.length; i++) {
         const pf = puffs[i];
-        pf.x += pf.vx;
-        pf.y += pf.vy;
-        pf.life -= 1;
-        canvasCtx.fillStyle = `rgba(243, 245, 248, ${pf.life / 16})`;
+        canvasCtx.fillStyle = `rgba(243, 245, 248, ${Math.max(0, pf.life / 16)})`;
         canvasCtx.beginPath();
         canvasCtx.arc(pf.x, pf.y, 3, 0, Math.PI * 2);
         canvasCtx.fill();
-        if (pf.life <= 0) puffs.splice(i, 1);
       }
 
       if (typeof canvasCtx.save === "function") {
@@ -108,6 +118,13 @@
     }
 
     function step(dt) {
+      for (let i = puffs.length - 1; i >= 0; i--) {
+        const pf = puffs[i];
+        pf.x += pf.vx * dt;
+        pf.y += pf.vy * dt;
+        pf.life -= dt;
+        if (pf.life <= 0) puffs.splice(i, 1);
+      }
       if (!started) return;
       birdVy += 0.31 * dt;
       birdY += birdVy * dt;
@@ -121,6 +138,10 @@
 
       for (const p of pipes) {
         p.x -= cfg.speed * dt;
+        if (p.moveAmp > 0) {
+          p.phase += 0.04 * dt;
+          p.topH = Math.max(26, Math.min(H - cfg.gap - 26, p.baseTopH + Math.sin(p.phase) * p.moveAmp));
+        }
         const inX = 88 + 11 > p.x && 88 - 11 < p.x + p.w;
         const hitTop = birdY - 11 < p.topH;
         const hitBot = birdY + 11 > p.topH + cfg.gap;

@@ -8,18 +8,18 @@
   const TOTAL_LEVELS_PER_GAME = 50;
 
   const ACHIEVEMENTS = [
-    { id: "first_victory", name: "First Victory", desc: "Complete your very first level.", xp: 50, icon: "trophy", check: (m) => m.totalCleared >= 1 },
-    { id: "getting_started", name: "Getting Started", desc: "Complete 10 levels across any games.", xp: 100, icon: "spark", check: (m) => m.totalCleared >= 10 },
-    { id: "logic_master", name: "Brain Master", desc: "Complete 50 Logic & Math levels.", xp: 200, icon: "brain", check: (m) => m.byGroup.logic >= 50 },
-    { id: "memory_expert", name: "Memory Expert", desc: "Complete 50 Memory & Word levels.", xp: 200, icon: "cards", check: (m) => m.byGroup.memory >= 50 },
-    { id: "arcade_legend", name: "Arcade Legend", desc: "Complete 50 Fun & Arcade levels.", xp: 200, icon: "bolt", check: (m) => m.byGroup.arcade >= 50 },
-    { id: "perfectionist", name: "Perfectionist", desc: "Earn 3 stars on 10 different levels.", xp: 150, icon: "star", check: (m) => m.threeStarLevels >= 10 },
-    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 14 games.", xp: 250, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 14 },
-    { id: "dedicated", name: "Dedicated Player", desc: "Complete 100 levels total.", xp: 300, icon: "medal", check: (m) => m.totalCleared >= 100 },
-    { id: "master_gamer", name: "Master Gamer", desc: "Complete 250 levels total.", xp: 400, icon: "crown", check: (m) => m.totalCleared >= 250 },
-    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 700 arcade levels.", xp: 1000, icon: "flame", check: (m) => m.totalCleared >= 700 },
-    { id: "daily_habit", name: "Daily Challenger", desc: "Complete 3 Daily Challenges.", xp: 150, icon: "calendar", check: (m) => m.dailyCompletedCount >= 3 },
-    { id: "century_stars", name: "Star Collector", desc: "Collect 100 total stars across levels.", xp: 150, icon: "gem", check: (m) => m.totalStars >= 100 },
+    { id: "first_victory", name: "First Victory", desc: "Complete your very first level in any game.", xp: 50, icon: "trophy", check: (m) => m.totalCleared >= 1, progress: (m) => ({ current: Math.min(1, m.totalCleared), target: 1 }) },
+    { id: "getting_started", name: "Getting Started", desc: "Complete 10 levels across any games.", xp: 100, icon: "spark", check: (m) => m.totalCleared >= 10, progress: (m) => ({ current: Math.min(10, m.totalCleared), target: 10 }) },
+    { id: "logic_master", name: "Brain Master", desc: "Complete 50 Logic & Math levels.", xp: 200, icon: "brain", check: (m) => m.byGroup.logic >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.logic), target: 50 }) },
+    { id: "memory_expert", name: "Memory Expert", desc: "Complete 50 Memory & Word levels.", xp: 200, icon: "cards", check: (m) => m.byGroup.memory >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.memory), target: 50 }) },
+    { id: "arcade_legend", name: "Arcade Legend", desc: "Complete 50 Fun & Arcade levels.", xp: 200, icon: "bolt", check: (m) => m.byGroup.arcade >= 50, progress: (m) => ({ current: Math.min(50, m.byGroup.arcade), target: 50 }) },
+    { id: "perfectionist", name: "Perfectionist", desc: "Earn 3 stars on 10 different levels.", xp: 150, icon: "star", check: (m) => m.threeStarLevels >= 10, progress: (m) => ({ current: Math.min(10, m.threeStarLevels), target: 10 }) },
+    { id: "explorer", name: "Explorer", desc: "Complete at least 1 level in all 14 games.", xp: 250, icon: "compass", check: (m) => m.gamesClearedAtLeastOne >= 14, progress: (m) => ({ current: Math.min(14, m.gamesClearedAtLeastOne), target: 14 }) },
+    { id: "dedicated", name: "Dedicated Player", desc: "Complete 100 levels total.", xp: 300, icon: "medal", check: (m) => m.totalCleared >= 100, progress: (m) => ({ current: Math.min(100, m.totalCleared), target: 100 }) },
+    { id: "master_gamer", name: "Master Gamer", desc: "Complete 250 levels total.", xp: 400, icon: "crown", check: (m) => m.totalCleared >= 250, progress: (m) => ({ current: Math.min(250, m.totalCleared), target: 250 }) },
+    { id: "ultimate_champion", name: "Ultimate Champion", desc: "Complete all 700 arcade levels.", xp: 1000, icon: "flame", check: (m) => m.totalCleared >= 700, progress: (m) => ({ current: Math.min(700, m.totalCleared), target: 700 }) },
+    { id: "daily_habit", name: "Daily Challenger", desc: "Complete 3 Daily Challenges.", xp: 150, icon: "calendar", check: (m) => m.dailyCompletedCount >= 3, progress: (m) => ({ current: Math.min(3, m.dailyCompletedCount), target: 3 }) },
+    { id: "century_stars", name: "Star Collector", desc: "Collect 100 total stars across levels.", xp: 150, icon: "gem", check: (m) => m.totalStars >= 100, progress: (m) => ({ current: Math.min(100, m.totalStars), target: 100 }) },
   ];
 
   function getLocalDateStr(dateObj) {
@@ -38,14 +38,18 @@
         avatarId: "knight",
         xp: 0,
         pinnedAchievements: [],
+        createdAt: getLocalDateStr(),
+        tutorialsSeen: [],
       },
       settings: {
         soundEnabled: true,
         musicEnabled: false,
         masterVolume: 80,
         sfxVolume: 85,
+        musicVolume: 65,
         reducedMotion: false,
         showKeyHints: true,
+        showTutorials: true,
         confirmExit: true,
         libraryView: "grid",
       },
@@ -53,6 +57,7 @@
       favorites: [],
       games: {},
       history: [],
+      recentEvents: [],
       achievements: {},
       daily: {
         completedDates: [],
@@ -94,6 +99,7 @@
         bestByLevel: r.bestByLevel && typeof r.bestByLevel === "object" ? r.bestByLevel : {},
         personalBest: r.personalBest && typeof r.personalBest === "object" ? r.personalBest : { bestSec: null },
         attempts: Math.max(done.length, Number(r.attempts) || 0),
+        wins: Math.max(done.length, Number(r.wins) || 0),
         lastPlayedAt: r.lastPlayedAt || null,
       };
     });
@@ -111,6 +117,12 @@
       base.profile.pinnedAchievements = Array.isArray(parsed.profile.pinnedAchievements)
         ? parsed.profile.pinnedAchievements.slice(0, 3)
         : [];
+      base.profile.createdAt = typeof parsed.profile.createdAt === "string" && parsed.profile.createdAt
+        ? parsed.profile.createdAt
+        : base.profile.createdAt;
+      base.profile.tutorialsSeen = Array.isArray(parsed.profile.tutorialsSeen)
+        ? Array.from(new Set(parsed.profile.tutorialsSeen.map(String)))
+        : [];
     }
 
     if (parsed.settings && typeof parsed.settings === "object") {
@@ -118,8 +130,10 @@
       base.settings.musicEnabled = Boolean(parsed.settings.musicEnabled);
       base.settings.masterVolume = clampVol(parsed.settings.masterVolume, 80);
       base.settings.sfxVolume = clampVol(parsed.settings.sfxVolume, 85);
+      base.settings.musicVolume = clampVol(parsed.settings.musicVolume, 65);
       base.settings.reducedMotion = Boolean(parsed.settings.reducedMotion);
       base.settings.showKeyHints = parsed.settings.showKeyHints !== false;
+      base.settings.showTutorials = parsed.settings.showTutorials !== false;
       base.settings.confirmExit = parsed.settings.confirmExit !== false;
       base.settings.libraryView = parsed.settings.libraryView === "list" ? "list" : "grid";
     } else if (typeof parsed.soundEnabled === "boolean") {
@@ -131,6 +145,7 @@
     base.favorites = Array.isArray(parsed.favorites) ? Array.from(new Set(parsed.favorites.map(String))) : [];
     base.games = sanitizeGamesMap(parsed.games);
     base.history = Array.isArray(parsed.history) ? parsed.history.slice(0, 100) : [];
+    base.recentEvents = Array.isArray(parsed.recentEvents) ? parsed.recentEvents.slice(0, 40) : [];
     base.achievements = parsed.achievements && typeof parsed.achievements === "object" ? parsed.achievements : {};
 
     if (parsed.daily && typeof parsed.daily === "object") {
@@ -216,6 +231,7 @@
         bestByLevel: {},
         personalBest: { bestSec: null },
         attempts: 0,
+        wins: 0,
         lastPlayedAt: null,
       };
     }
@@ -318,10 +334,17 @@
     return ACHIEVEMENTS.map((ach) => {
       const saved = state.achievements[ach.id];
       const unlocked = Boolean((saved && saved.unlockedAt) || ach.check(metrics));
+      const prog = typeof ach.progress === "function"
+        ? ach.progress(metrics)
+        : { current: unlocked ? 1 : 0, target: 1 };
+      const pct = unlocked ? 100 : Math.min(100, Math.round((prog.current / Math.max(1, prog.target)) * 100));
       return {
         ...ach,
         unlocked,
         unlockedAt: saved && saved.unlockedAt ? saved.unlockedAt : null,
+        progressCurrent: unlocked ? prog.target : prog.current,
+        progressTarget: prog.target,
+        progressPct: pct,
       };
     });
   }
@@ -375,6 +398,7 @@
       bestByLevel: rec.bestByLevel || {},
       personalBest: rec.personalBest || { bestSec: null },
       attempts: rec.attempts || 0,
+      wins: rec.wins || rec.completedLevels.length || 0,
       lastPlayedAt: rec.lastPlayedAt || null,
     };
   }
@@ -418,6 +442,7 @@
 
     if (won) {
       state.stats.wins += 1;
+      rec.wins = (rec.wins || 0) + 1;
       const alreadyCleared = rec.completedLevels.includes(level);
 
       if (!alreadyCleared) {
@@ -484,6 +509,22 @@
     newlyUnlocked.forEach((a) => { xpEarned += a.xp; });
 
     const newLevelInfo = getPlayerLevelInfo(state.profile.xp);
+    const stamp = new Date().toLocaleDateString();
+    if (!Array.isArray(state.recentEvents)) state.recentEvents = [];
+    if (won) {
+      state.recentEvents.unshift({ type: "win", text: `Completed Level ${level} in ${gameTitle}`, meta: `${stars}★${summary ? " · " + summary : ""}`, date: stamp });
+    }
+    if (dailyCompletedNow) {
+      state.recentEvents.unshift({ type: "daily", text: `Completed Daily Challenge (${gameTitle} Lv ${level})`, meta: "+120 Bonus XP", date: stamp });
+    }
+    newlyUnlocked.forEach((a) => {
+      state.recentEvents.unshift({ type: "badge", text: `Unlocked Badge: ${a.name}`, meta: `+${a.xp} XP`, date: stamp });
+    });
+    if (newLevelInfo.level > oldPlayerLevel) {
+      state.recentEvents.unshift({ type: "levelup", text: `Reached Player Level ${newLevelInfo.level}`, meta: `${newLevelInfo.xp} Total XP`, date: stamp });
+    }
+    if (state.recentEvents.length > 40) state.recentEvents.length = 40;
+
     saveState(state);
 
     return {
@@ -509,10 +550,42 @@
       bestByLevel: {},
       personalBest: { bestSec: null },
       attempts: 0,
+      wins: 0,
       lastPlayedAt: null,
     };
     saveState(state);
     return getGameProgress(gameId);
+  }
+
+  function resetPreferences() {
+    const state = loadState();
+    state.settings = defaultState().settings;
+    saveState(state);
+    return { ...state.settings };
+  }
+
+  function hasSeenTutorial(gameId) {
+    const state = loadState();
+    return Array.isArray(state.profile.tutorialsSeen) && state.profile.tutorialsSeen.includes(gameId);
+  }
+
+  function markTutorialSeen(gameId) {
+    const state = loadState();
+    if (!Array.isArray(state.profile.tutorialsSeen)) state.profile.tutorialsSeen = [];
+    if (!state.profile.tutorialsSeen.includes(gameId)) {
+      state.profile.tutorialsSeen.push(gameId);
+      saveState(state);
+    }
+  }
+
+  function resetTutorials() {
+    const state = loadState();
+    state.profile.tutorialsSeen = [];
+    saveState(state);
+  }
+
+  function getRecentEvents() {
+    return loadState().recentEvents || [];
   }
 
   function resetAllData() {
@@ -681,7 +754,12 @@
     recordPlayResult,
     recordLevelCompletion,
     resetGameToLevelOne,
+    resetPreferences,
     resetAllData,
+    hasSeenTutorial,
+    markTutorialSeen,
+    resetTutorials,
+    getRecentEvents,
     validateBackupPayload,
     importBackup,
     exportJson,

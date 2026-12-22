@@ -10,6 +10,7 @@
     const spawnMs = Math.max(410, 860 - idx * 9);
     const stayMs = Math.max(600, 1180 - idx * 11);
     const bombRate = Math.min(0.32, 0.12 + idx * 0.004);
+    const simultaneous = level >= 32 ? 2 : 1;
     return {
       level,
       holes,
@@ -19,6 +20,7 @@
       spawnMs,
       stayMs,
       bombRate,
+      simultaneous,
       objective: `Bonk goblins to score ${goal} pts in ${timeSec}s (dodge bombs!).`,
     };
   });
@@ -28,15 +30,18 @@
     let holeStates = [];
     let holeEls = [];
     let score = 0;
+    let combo = 0;
     let timeLeft = cfg.timeSec;
     let running = true;
     let paused = false;
     let spawnTimer = null;
+    let ttlTimer = null;
     let clockTimer = null;
     const popTimers = new Set();
 
     function clearTimers() {
       if (spawnTimer) { clearInterval(spawnTimer); spawnTimer = null; }
+      if (ttlTimer) { clearInterval(ttlTimer); ttlTimer = null; }
       if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
       popTimers.forEach((id) => clearTimeout(id));
       popTimers.clear();
@@ -73,27 +78,22 @@
     }
 
     function spawnCritter() {
-      if (!running) return;
+      if (!running || paused) return;
       const free = [];
       for (let i = 0; i < cfg.holes; i++) {
         if (holeStates[i].type === null) free.push(i);
       }
       if (!free.length) return;
-      const idx = free[Math.floor(Math.random() * free.length)];
-      const roll = Math.random();
-      const kind = roll < cfg.bombRate ? "bomb" : roll > 0.86 ? "king" : "goblin";
-      holeStates[idx].type = kind;
-      paintHole(idx, null);
-
-      const stayId = setTimeout(() => {
-        popTimers.delete(stayId);
-        if (!running) return;
-        if (holeStates[idx].type === kind) {
-          holeStates[idx].type = null;
-          paintHole(idx, null);
-        }
-      }, cfg.stayMs);
-      popTimers.add(stayId);
+      const waveCount = Math.min(free.length, cfg.simultaneous === 2 ? 2 : (cfg.level >= 18 && Math.random() < 0.35 ? 2 : 1));
+      for (let w = 0; w < waveCount; w++) {
+        const pickAt = Math.floor(Math.random() * free.length);
+        const idx = free.splice(pickAt, 1)[0];
+        const roll = Math.random();
+        const kind = roll < cfg.bombRate ? "bomb" : roll > 0.86 ? "king" : "goblin";
+        holeStates[idx].type = kind;
+        holeStates[idx].ttlMs = kind === "king" ? Math.round(cfg.stayMs * 0.88) : cfg.stayMs;
+        paintHole(idx, null);
+      }
     }
 
     function hitHole(idx) {
@@ -101,16 +101,22 @@
       const kind = holeStates[idx].type;
       if (!kind) return;
       holeStates[idx].type = null;
+      holeStates[idx].ttlMs = 0;
 
       if (kind === "goblin") {
-        score += 1;
+        combo += 1;
+        const pts = combo >= 3 ? 2 : 1;
+        score += pts;
         global.ArcadeSound.bonk();
-        paintHole(idx, "+1 BONK!");
+        paintHole(idx, combo >= 3 ? "+2 COMBO!" : "+1 BONK!");
+        if (combo >= 3) combo = 0;
       } else if (kind === "king") {
+        combo += 1;
         score += 3;
         global.ArcadeSound.match();
         paintHole(idx, "+3 KING!");
       } else {
+        combo = 0;
         score = Math.max(0, score - 2);
         global.ArcadeSound.oops();
         paintHole(idx, "-2 OOF!");
@@ -127,6 +133,19 @@
     function beginLoops() {
       clearTimers();
       spawnTimer = setInterval(() => { if (!paused) spawnCritter(); }, cfg.spawnMs);
+      ttlTimer = setInterval(() => {
+        if (!running || paused) return;
+        for (let i = 0; i < cfg.holes; i++) {
+          if (holeStates[i].type !== null) {
+            holeStates[i].ttlMs -= 60;
+            if (holeStates[i].ttlMs <= 0) {
+              holeStates[i].type = null;
+              holeStates[i].ttlMs = 0;
+              paintHole(i, null);
+            }
+          }
+        }
+      }, 60);
       clockTimer = setInterval(() => {
         if (!running || paused) return;
         timeLeft -= 1;
@@ -141,10 +160,11 @@
     function start() {
       stopAll();
       score = 0;
+      combo = 0;
       timeLeft = cfg.timeSec;
       running = true;
       paused = false;
-      holeStates = Array.from({ length: cfg.holes }, () => ({ type: null }));
+      holeStates = Array.from({ length: cfg.holes }, () => ({ type: null, ttlMs: 0 }));
       holeEls = [];
       container.innerHTML = "";
 

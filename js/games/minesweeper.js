@@ -4,10 +4,11 @@
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     let rows = 6, cols = 6, mines = 3 + Math.floor(idx / 3);
-    if (level > 36) { rows = 9; cols = 9; mines = Math.min(20, 13 + Math.floor((level - 37) / 2)); }
-    else if (level > 20) { rows = 8; cols = 8; mines = Math.min(14, 9 + Math.floor((level - 21) / 3)); }
-    else if (level > 9) { rows = 7; cols = 7; mines = Math.min(10, 6 + Math.floor((level - 10) / 3)); }
-    else { mines = Math.min(6, 3 + Math.floor(idx / 3)); }
+    if (level > 42) { rows = 10; cols = 10; mines = Math.min(22, 16 + Math.floor((level - 43) / 1.5)); }
+    else if (level > 32) { rows = 9; cols = 9; mines = Math.min(18, 12 + Math.floor((level - 33) / 2)); }
+    else if (level > 19) { rows = 8; cols = 8; mines = Math.min(14, 9 + Math.floor((level - 20) / 3)); }
+    else if (level > 8) { rows = 7; cols = 7; mines = Math.min(10, 6 + Math.floor((level - 9) / 3)); }
+    else { mines = Math.min(6, 3 + Math.floor(idx / 2)); }
 
     return {
       level,
@@ -15,7 +16,7 @@
       cols,
       mines,
       parSec: rows * cols + mines * 2,
-      objective: `Sweep the ${rows}x${cols} field (${mines} mines).`,
+      objective: `Sweep all safe tiles on the ${rows}x${cols} grid (${mines} mines).`,
     };
   });
 

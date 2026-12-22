@@ -12,11 +12,13 @@
     else if (level > 5) { target = 128; parMoves = 90 - (level - 6) * 4; }
     else { target = 64; parMoves = 55 - idx * 3; }
 
+    const starterBonus = level >= 18 && level % 3 === 0 ? 4 : 0;
     return {
       level,
       target,
       parMoves: Math.max(20, parMoves),
-      objective: `Combine numbers to reach the ${target} tile.`,
+      starterBonus,
+      objective: `Merge matching numbers to forge the ${target} tile (Par ${Math.max(20, parMoves)} moves).`,
     };
   });
 
@@ -24,19 +26,23 @@
     const compact = line.filter((v) => v !== 0);
     let gained = 0;
     let maxMerged = 0;
-    for (let i = 0; i < compact.length - 1; i++) {
-      if (compact[i] === compact[i + 1]) {
+    const mergedIndices = [];
+    let writeIdx = 0;
+    for (let i = 0; i < compact.length; i++) {
+      if (i < compact.length - 1 && compact[i] === compact[i + 1]) {
         compact[i] *= 2;
         gained += compact[i];
         if (compact[i] > maxMerged) maxMerged = compact[i];
+        mergedIndices.push(writeIdx);
         compact[i + 1] = 0;
         i += 1;
       }
+      writeIdx += 1;
     }
     const merged = compact.filter((v) => v !== 0);
     while (merged.length < SIZE) merged.push(0);
     const changed = merged.some((v, idx) => v !== line[idx]);
-    return { line: merged, gained, maxMerged, changed };
+    return { line: merged, gained, maxMerged, changed, mergedIndices };
   }
 
   function mount(container, ctx, levelNum) {
@@ -87,14 +93,15 @@
       return best;
     }
 
-    function syncTiles(popKey) {
+    function syncTiles(popKeys) {
+      const popSet = new Set(Array.isArray(popKeys) ? popKeys : popKeys ? [popKeys] : []);
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           const val = grid[r][c];
           const el = tileEls[r * SIZE + c];
           const cls = ["mn-tile"];
           if (val > 0) cls.push(val <= 2048 ? `mn-${val}` : "mn-2048");
-          if (popKey === `${r},${c}`) cls.push("pop");
+          if (popSet.has(`${r},${c}`)) cls.push("pop");
           el.className = cls.join(" ");
           el.textContent = val > 0 ? String(val) : "";
         }
@@ -114,6 +121,7 @@
       const snap = { grid: grid.map((r) => r.slice()), score, moves };
       let anyChanged = false;
       let peakMerge = 0;
+      const popKeys = [];
 
       if (dir === "left" || dir === "right") {
         for (let r = 0; r < SIZE; r++) {
@@ -123,6 +131,7 @@
           score += res.gained;
           if (res.maxMerged > peakMerge) peakMerge = res.maxMerged;
           grid[r] = dir === "right" ? res.line.reverse() : res.line;
+          res.mergedIndices.forEach((mi) => popKeys.push(`${r},${dir === "right" ? SIZE - 1 - mi : mi}`));
         }
       } else {
         for (let c = 0; c < SIZE; c++) {
@@ -134,6 +143,7 @@
           if (res.maxMerged > peakMerge) peakMerge = res.maxMerged;
           const outCol = dir === "down" ? res.line.reverse() : res.line;
           for (let r = 0; r < SIZE; r++) grid[r][c] = outCol[r];
+          res.mergedIndices.forEach((mi) => popKeys.push(`${dir === "down" ? SIZE - 1 - mi : mi},${c}`));
         }
       }
 
@@ -144,7 +154,8 @@
       else global.ArcadeSound.slide();
 
       const spawned = addTile();
-      syncTiles(spawned);
+      if (spawned) popKeys.push(spawned);
+      syncTiles(popKeys);
 
       if (maxTile() >= cfg.target) {
         finished = true;
@@ -270,6 +281,17 @@
 
       addTile();
       const k = addTile();
+      if (cfg.starterBonus > 0) {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (grid[r][c] === 0 && (r === 0 || r === 3) && (c === 0 || c === 3)) {
+              grid[r][c] = cfg.starterBonus;
+              break;
+            }
+          }
+          if (grid.flat().includes(cfg.starterBonus)) break;
+        }
+      }
       syncTiles(k);
     }
 

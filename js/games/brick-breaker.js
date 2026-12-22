@@ -5,19 +5,22 @@
   const H = 320;
   const ROW_COLORS = ["#e11d48", "#f97316", "#eab308", "#22c55e", "#38bdf8", "#a855f7"];
 
+  const PATTERNS = ["solid", "checker", "pyramid", "tunnel", "fortress"];
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     const rows = Math.min(6, 3 + Math.floor(idx / 12));
     const cols = Math.min(8, 5 + Math.floor(idx / 14));
-    const speed = Number((2.9 + idx * 0.042).toFixed(2));
+    const speed = Number((2.9 + idx * 0.04).toFixed(2));
     const paddleW = Math.max(58, 88 - Math.floor(idx * 0.55));
+    const pattern = PATTERNS[idx % PATTERNS.length];
     return {
       level,
       rows,
       cols,
       speed,
       paddleW,
-      objective: `Smash all ${rows * cols} neon bricks (3 lives).`,
+      pattern,
+      objective: `Smash all ${pattern} bricks cleanly (3 lives).`,
     };
   });
 
@@ -26,6 +29,9 @@
     let canvasCtx = null;
     let bricks = [];
     let particles = [];
+    let powerups = [];
+    let wideTimerMs = 0;
+    let curPaddleW = cfg.paddleW;
     let paddleX = (W - cfg.paddleW) / 2;
     let ball = { x: W / 2, y: H - 46, vx: cfg.speed * 0.72, vy: -cfg.speed * 0.85, r: 7 };
     let lives = 3;
@@ -44,14 +50,25 @@
       bricks = [];
       for (let r = 0; r < cfg.rows; r++) {
         for (let c = 0; c < cfg.cols; c++) {
+          if (cfg.pattern === "checker" && (r + c) % 2 === 1 && cfg.rows >= 4) continue;
+          if (cfg.pattern === "pyramid" && Math.abs(c - (cfg.cols - 1) / 2) > r + 1.2) continue;
+          if (cfg.pattern === "tunnel" && r >= 1 && r < cfg.rows - 1 && c >= Math.floor(cfg.cols / 2) - 1 && c <= Math.floor(cfg.cols / 2)) continue;
+          const armored = cfg.level >= 16 && (cfg.pattern === "fortress" ? r === cfg.rows - 1 : r === 0 && c % 2 === 0);
           bricks.push({
             x: pad + c * (bw + gap),
             y: 30 + r * (bh + gap),
             w: bw,
             h: bh,
+            hp: armored ? 2 : 1,
+            maxHp: armored ? 2 : 1,
             color: ROW_COLORS[r % ROW_COLORS.length],
             alive: true,
           });
+        }
+      }
+      if (bricks.length < 4) {
+        for (let c = 0; c < cfg.cols; c++) {
+          bricks.push({ x: pad + c * (bw + gap), y: 34, w: bw, h: bh, hp: 1, maxHp: 1, color: ROW_COLORS[0], alive: true });
         }
       }
     }
@@ -66,7 +83,10 @@
     function resetBallOnPaddle() {
       launched = false;
       combo = 0;
-      ball.x = paddleX + cfg.paddleW / 2;
+      powerups = [];
+      wideTimerMs = 0;
+      curPaddleW = cfg.paddleW;
+      ball.x = paddleX + curPaddleW / 2;
       ball.y = H - 34;
       ball.vx = (Math.random() > 0.5 ? 1 : -1) * cfg.speed * 0.7;
       ball.vy = -cfg.speed * 0.9;
@@ -81,22 +101,32 @@
         if (!b.alive) return;
         canvasCtx.fillStyle = b.color;
         canvasCtx.fillRect(b.x, b.y, b.w, b.h);
+        if (b.hp > 1) {
+          canvasCtx.strokeStyle = "#f8fafc";
+          canvasCtx.lineWidth = 2;
+          canvasCtx.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2);
+        }
       });
 
-      for (let i = particles.length - 1; i >= 0; i--) {
+      for (const pu of powerups) {
+        canvasCtx.fillStyle = pu.kind === "WIDE" ? "#38bdf8" : "#22c55e";
+        canvasCtx.fillRect(pu.x - 16, pu.y - 7, 32, 14);
+        canvasCtx.fillStyle = "#090b10";
+        canvasCtx.font = "800 8px Segoe UI, sans-serif";
+        canvasCtx.textAlign = "center";
+        canvasCtx.fillText(pu.kind === "WIDE" ? "WIDE" : "+1♥", pu.x, pu.y + 3);
+      }
+
+      for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 1;
         canvasCtx.fillStyle = p.color;
         canvasCtx.globalAlpha = Math.max(0, p.life / 14);
         canvasCtx.fillRect(p.x - 2, p.y - 2, 4, 4);
-        canvasCtx.globalAlpha = 1;
-        if (p.life <= 0) particles.splice(i, 1);
       }
+      canvasCtx.globalAlpha = 1;
 
-      canvasCtx.fillStyle = "#f3f5f8";
-      canvasCtx.fillRect(paddleX, H - 22, cfg.paddleW, 10);
+      canvasCtx.fillStyle = wideTimerMs > 0 ? "#38bdf8" : "#f3f5f8";
+      canvasCtx.fillRect(paddleX, H - 22, curPaddleW, 10);
 
       canvasCtx.fillStyle = "#38bdf8";
       canvasCtx.beginPath();
@@ -118,12 +148,43 @@
     }
 
     function step(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (wideTimerMs > 0) {
+        wideTimerMs = Math.max(0, wideTimerMs - dt * 16.6667);
+        curPaddleW = wideTimerMs > 0 ? Math.min(136, Math.round(cfg.paddleW * 1.38)) : cfg.paddleW;
+      }
+
       if (keys.left) paddleX -= 6.2 * dt;
       if (keys.right) paddleX += 6.2 * dt;
-      paddleX = Math.max(4, Math.min(W - cfg.paddleW - 4, paddleX));
+      paddleX = Math.max(4, Math.min(W - curPaddleW - 4, paddleX));
+
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const pu = powerups[i];
+        pu.y += 2.1 * dt;
+        if (pu.y + 7 >= H - 22 && pu.y - 7 <= H - 12 && pu.x + 16 >= paddleX && pu.x - 16 <= paddleX + curPaddleW) {
+          if (pu.kind === "WIDE") {
+            wideTimerMs = 8000;
+            curPaddleW = Math.min(136, Math.round(cfg.paddleW * 1.38));
+          } else if (lives < 4) {
+            lives += 1;
+            ctx.updateStat("lives", String(lives));
+          }
+          global.ArcadeSound.match();
+          powerups.splice(i, 1);
+        } else if (pu.y - 10 > H) {
+          powerups.splice(i, 1);
+        }
+      }
 
       if (!launched) {
-        ball.x = paddleX + cfg.paddleW / 2;
+        ball.x = paddleX + curPaddleW / 2;
         return;
       }
 
@@ -132,7 +193,6 @@
 
       if (ball.x - ball.r <= 0 || ball.x + ball.r >= W) {
         ball.vx *= -1;
-        // Prevent degenerate near-horizontal infinite wall bouncing
         if (Math.abs(ball.vy) < 1.15) {
           ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
         }
@@ -150,9 +210,9 @@
         ball.y + ball.r >= H - 22 &&
         ball.y - ball.r <= H - 10 &&
         ball.x >= paddleX - 4 &&
-        ball.x <= paddleX + cfg.paddleW + 4
+        ball.x <= paddleX + curPaddleW + 4
       ) {
-        const rel = (ball.x - (paddleX + cfg.paddleW / 2)) / (cfg.paddleW / 2);
+        const rel = (ball.x - (paddleX + curPaddleW / 2)) / (curPaddleW / 2);
         const speed = Math.hypot(ball.vx, ball.vy);
         const angle = rel * (Math.PI / 3);
         ball.vx = speed * Math.sin(angle);
@@ -164,9 +224,20 @@
       for (const b of bricks) {
         if (!b.alive) continue;
         if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
-          b.alive = false;
-          ball.vy *= -1;
-          broken += 1;
+          b.hp -= 1;
+          const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+          const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+          if (overlapX < overlapY) ball.vx *= -1;
+          else ball.vy *= -1;
+          if (Math.abs(ball.vy) < 1.15) ball.vy = (ball.vy >= 0 ? 1 : -1) * 1.35;
+
+          if (b.hp <= 0) {
+            b.alive = false;
+            broken += 1;
+            if (Math.random() < 0.16) {
+              powerups.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, kind: Math.random() < 0.72 ? "WIDE" : "LIFE" });
+            }
+          }
           combo += 1;
           spawnParticles(b.x + b.w / 2, b.y + b.h / 2, b.color);
           global.ArcadeSound.bounce(combo);
@@ -174,7 +245,7 @@
           if (broken >= bricks.length) {
             running = false;
             draw();
-            ctx.onWin({ stars: lives === 3 ? 3 : lives === 2 ? 2 : 1, summary: `Smashed ${bricks.length} bricks (${lives} lives left)` });
+            ctx.onWin({ stars: lives >= 3 ? 3 : lives === 2 ? 2 : 1, summary: `Smashed ${bricks.length} bricks (${lives} lives left)` });
             return;
           }
           break;
@@ -231,10 +302,13 @@
       lives = 3;
       broken = 0;
       particles = [];
+      powerups = [];
+      wideTimerMs = 0;
+      curPaddleW = cfg.paddleW;
       paused = false;
       running = true;
       lastTs = 0;
-      paddleX = (W - cfg.paddleW) / 2;
+      paddleX = (W - curPaddleW) / 2;
       buildBricks();
       resetBallOnPaddle();
       container.innerHTML = "";
@@ -250,7 +324,7 @@
         if (paused) return;
         const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, width: W };
         const px = ((clientX - rect.left) / (rect.width || W)) * W;
-        paddleX = Math.max(4, Math.min(W - cfg.paddleW - 4, px - cfg.paddleW / 2));
+        paddleX = Math.max(4, Math.min(W - curPaddleW - 4, px - curPaddleW / 2));
       };
       canvas.addEventListener("pointermove", (e) => movePaddle(e.clientX));
       canvas.addEventListener("pointerdown", (e) => {

@@ -22,11 +22,15 @@
     else if (level > 14) { size = 4; count = Math.min(8, 3 + Math.floor((level - 15) / 4)); }
     else { count = Math.min(5, 2 + Math.floor(idx / 3)); }
     const solution = seededClicks(level, size, count);
+    const maxMoves = level <= 14 ? null : solution.length + (level > 34 ? 4 : 6);
     return {
       level,
       size,
       solution,
-      objective: `Shut off every ${size}x${size} switch (Par: ${solution.length}).`,
+      maxMoves,
+      objective: maxMoves
+        ? `Shut off all ${size}x${size} nodes within ${maxMoves} moves (Par ${solution.length}).`
+        : `Shut off every ${size}x${size} switch (Par ${solution.length}).`,
     };
   });
 
@@ -49,6 +53,7 @@
     let hints = 0;
     let hintKey = null;
     let won = false;
+    let paused = false;
     let undoBtn = null;
 
     function syncBoard() {
@@ -62,7 +67,7 @@
           el.textContent = on ? "ON" : "OFF";
         }
       }
-      ctx.updateStat("moves", String(moves));
+      ctx.updateStat("moves", cfg.maxMoves ? `${moves}/${cfg.maxMoves}` : String(moves));
       ctx.updateStat("lit", String(litCount));
       if (undoBtn) undoBtn.disabled = undoStack.length === 0 || won;
     }
@@ -78,7 +83,7 @@
     }
 
     function clickTile(r, c) {
-      if (won) return;
+      if (won || paused) return;
       moves += 1;
       applyToggle(r, c, true);
       syncBoard();
@@ -88,11 +93,15 @@
         const par = cfg.solution.length;
         const stars = moves <= par && hints === 0 ? 3 : moves <= par + 3 ? 2 : 1;
         ctx.onWin({ stars, summary: `Powered off ${size}x${size} in ${moves} moves` });
+      } else if (cfg.maxMoves && moves >= cfg.maxMoves) {
+        won = true;
+        global.ArcadeSound.oops();
+        ctx.onFail({ summary: `Out of circuit moves (${moves}/${cfg.maxMoves})` });
       }
     }
 
     function undoStep() {
-      if (won || !undoStack.length) return;
+      if (won || paused || !undoStack.length) return;
       const [r, c] = undoStack.pop();
       moves = Math.max(0, moves - 1);
       applyToggle(r, c, false);
@@ -100,7 +109,7 @@
     }
 
     function showHint() {
-      if (won) return;
+      if (won || paused) return;
       hints += 1;
       const first = Array.from(remainingTargets)[0];
       if (first) hintKey = first;
@@ -121,6 +130,7 @@
       hints = 0;
       hintKey = null;
       won = false;
+      paused = false;
       undoStack = [];
       cellEls = [];
       grid = Array.from({ length: size }, () => Array(size).fill(0));
@@ -132,7 +142,7 @@
 
       container.innerHTML = "";
       ctx.initStats([
-        { key: "moves", label: "Moves", value: "0" },
+        { key: "moves", label: "Moves", value: cfg.maxMoves ? `0/${cfg.maxMoves}` : "0" },
         { key: "lit", label: "Lit", value: "0" },
         { key: "par", label: "Par", value: String(cfg.solution.length) },
       ]);
@@ -187,7 +197,12 @@
     }
 
     start();
-    return { restart: start, unmount: () => {} };
+    return {
+      restart: start,
+      pause: () => { paused = true; },
+      resume: () => { paused = false; },
+      unmount: () => {},
+    };
   }
 
   global.ArcadeGames = global.ArcadeGames || [];

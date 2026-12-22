@@ -14,12 +14,18 @@
     else if (level > 2) { pairs = 4; cols = 4; }
 
     const par = Math.max(pairs + 1, Math.round(pairs * 1.55) - Math.floor((level % 8) / 3));
+    const previewMs = level <= 12 ? 1050 : level <= 25 ? 750 : level <= 38 ? 500 : 0;
+    const maxMoves = level <= 12 ? null : Math.max(par + 4, Math.round(pairs * (level > 38 ? 1.85 : 2.25)));
     return {
       level,
       pairs,
       cols,
       par,
-      objective: `Match ${pairs} pairs within par ${par} moves.`,
+      previewMs,
+      maxMoves,
+      objective: maxMoves
+        ? `Match ${pairs} pairs in at most ${maxMoves} moves (Par ${par}).`
+        : `Match ${pairs} pairs within par ${par} moves.`,
     };
   });
 
@@ -42,6 +48,9 @@
     let paused = false;
     let peekUsed = false;
     let timerId = null;
+    let pendingAction = null;
+    let pendingLeftMs = 0;
+    let pendingStartAt = 0;
     let cardEls = [];
     let gridEl = null;
 
@@ -77,6 +86,20 @@
         clearTimeout(timerId);
         timerId = null;
       }
+      pendingAction = null;
+      pendingLeftMs = 0;
+    }
+
+    function scheduleTimed(fn, ms) {
+      clearPending();
+      pendingAction = fn;
+      pendingLeftMs = ms;
+      pendingStartAt = Date.now();
+      timerId = setTimeout(() => {
+        const act = pendingAction;
+        clearPending();
+        if (typeof act === "function") act();
+      }, ms);
     }
 
     function handleFlip(cardEl) {
@@ -89,7 +112,7 @@
       if (flipped.length !== 2) return;
 
       moves += 1;
-      ctx.updateStat("moves", String(moves));
+      ctx.updateStat("moves", cfg.maxMoves ? `${moves}/${cfg.maxMoves}` : String(moves));
       const [first, second] = flipped;
 
       if (first.dataset.symbol === second.dataset.symbol) {
@@ -109,14 +132,21 @@
       } else {
         streak = 0;
         ctx.updateStat("streak", "x0");
+        if (cfg.maxMoves && moves >= cfg.maxMoves) {
+          locked = true;
+          global.ArcadeSound.oops();
+          scheduleTimed(() => {
+            ctx.onFail({ summary: `Out of moves (${moves}/${cfg.maxMoves}) · Matched ${matchedPairs}/${cfg.pairs}` });
+          }, 420);
+          return;
+        }
         locked = true;
-        timerId = setTimeout(() => {
+        scheduleTimed(() => {
           first.classList.remove("flip");
           second.classList.remove("flip");
           flipped = [];
           locked = false;
-          timerId = null;
-        }, 540);
+        }, 520);
       }
     }
 
@@ -133,7 +163,7 @@
       container.innerHTML = "";
 
       ctx.initStats([
-        { key: "moves", label: "Moves", value: "0" },
+        { key: "moves", label: "Moves", value: cfg.maxMoves ? `0/${cfg.maxMoves}` : "0" },
         { key: "pairs", label: "Pairs", value: `0/${cfg.pairs}` },
         { key: "streak", label: "Streak", value: "x0" },
       ]);
@@ -145,7 +175,7 @@
       peekBtn.className = "btn btn-ghost btn-sm";
       peekBtn.textContent = "Quick Peek (1s)";
       peekBtn.addEventListener("click", () => {
-        if (peekUsed || locked) return;
+        if (paused || peekUsed || locked) return;
         peekUsed = true;
         peekBtn.disabled = true;
         peekBtn.textContent = "Peek Used";
@@ -154,12 +184,11 @@
         cardEls.forEach((c) => {
           if (!c.classList.contains("matched")) c.classList.add("flip");
         });
-        timerId = setTimeout(() => {
+        scheduleTimed(() => {
           cardEls.forEach((c) => {
             if (!c.classList.contains("matched") && !flipped.includes(c)) c.classList.remove("flip");
           });
           locked = false;
-          timerId = null;
         }, 900);
       });
       controls.appendChild(peekBtn);
@@ -190,14 +219,35 @@
       gridEl.appendChild(frag);
       container.appendChild(gridEl);
       fitBoard();
+
+      if (cfg.previewMs > 0) {
+        locked = true;
+        cardEls.forEach((c) => c.classList.add("flip"));
+        scheduleTimed(() => {
+          cardEls.forEach((c) => c.classList.remove("flip"));
+          locked = false;
+        }, cfg.previewMs);
+      }
     }
 
     const offResize = typeof ctx.onResize === "function" ? ctx.onResize(fitBoard) : () => {};
     start();
     return {
       restart: start,
-      pause: () => { paused = true; },
-      resume: () => { paused = false; },
+      pause: () => {
+        paused = true;
+        if (timerId !== null && pendingAction) {
+          clearTimeout(timerId);
+          timerId = null;
+          pendingLeftMs = Math.max(80, pendingLeftMs - (Date.now() - pendingStartAt));
+        }
+      },
+      resume: () => {
+        paused = false;
+        if (timerId === null && pendingAction && pendingLeftMs > 0) {
+          scheduleTimed(pendingAction, pendingLeftMs);
+        }
+      },
       unmount: () => {
         offResize();
         clearPending();

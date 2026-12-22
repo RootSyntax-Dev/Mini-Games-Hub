@@ -8,16 +8,17 @@
   const WALL_PRESETS = [
     [],
     [[4, 4], [4, 11], [11, 4], [11, 11]],
-    [[7, 4], [7, 5], [7, 10], [7, 11]],
+    [[6, 4], [6, 5], [6, 10], [6, 11], [10, 4], [10, 11]],
     [[3, 7], [4, 7], [11, 7], [12, 7], [7, 3], [7, 12]],
-    [[4, 4], [4, 5], [11, 10], [11, 11], [4, 11], [11, 4], [7, 7]],
+    [[4, 4], [4, 5], [11, 10], [11, 11], [4, 11], [11, 4], [6, 7]],
+    [[3, 3], [3, 4], [4, 3], [3, 12], [3, 11], [4, 12], [12, 3], [12, 12], [6, 9], [10, 6]],
   ];
 
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     const goal = Math.min(28, 5 + Math.floor(idx * 0.48));
-    const speedMs = Math.max(74, 152 - Math.floor(idx * 1.55));
-    const presetIdx = level <= 15 ? 0 : Math.min(4, 1 + Math.floor((level - 16) / 9));
+    const speedMs = Math.max(76, 152 - Math.floor(idx * 1.5));
+    const presetIdx = level <= 12 ? 0 : Math.min(WALL_PRESETS.length - 1, 1 + Math.floor((level - 13) / 8));
     return {
       level,
       goal,
@@ -44,6 +45,7 @@
     let dir = { x: 1, y: 0 };
     let dirQueue = [];
     let food = { x: 10, y: 8 };
+    let goldOrb = null;
     let particles = [];
     let eaten = 0;
     let awaitingStart = true;
@@ -55,18 +57,26 @@
     let canvasCtx = null;
     let startX = 0;
     let startY = 0;
-    let pauseBtn = null;
 
-    function spawnFood() {
+    function findFreeCell(exclude) {
       const occupied = new Set(snake.map((s) => `${s.y},${s.x}`));
       wallSet.forEach((w) => occupied.add(w));
+      if (exclude) occupied.add(`${exclude.y},${exclude.x}`);
       const free = [];
       for (let r = 0; r < GRID; r++) {
         for (let c = 0; c < GRID; c++) {
           if (!occupied.has(`${r},${c}`)) free.push({ x: c, y: r });
         }
       }
-      food = free[Math.floor(Math.random() * free.length)] || { x: 0, y: 0 };
+      return free[Math.floor(Math.random() * free.length)] || { x: 0, y: 0 };
+    }
+
+    function spawnFood() {
+      food = findFreeCell(goldOrb);
+      if (!goldOrb && eaten > 0 && eaten % 4 === 0 && cfg.goal - eaten >= 2) {
+        const spot = findFreeCell(food);
+        goldOrb = { x: spot.x, y: spot.y, ttl: 28 };
+      }
     }
 
     function spawnBurst(cx, cy) {
@@ -121,6 +131,19 @@
       canvasCtx.beginPath();
       canvasCtx.arc(fx, fy, CELL * 0.32, 0, Math.PI * 2);
       canvasCtx.fill();
+
+      if (goldOrb) {
+        const gx = goldOrb.x * CELL + CELL / 2;
+        const gy = goldOrb.y * CELL + CELL / 2;
+        canvasCtx.fillStyle = "rgba(56, 189, 248, 0.28)";
+        canvasCtx.beginPath();
+        canvasCtx.arc(gx, gy, CELL * 0.48 * pulse, 0, Math.PI * 2);
+        canvasCtx.fill();
+        canvasCtx.fillStyle = "#38bdf8";
+        canvasCtx.beginPath();
+        canvasCtx.arc(gx, gy, CELL * 0.34, 0, Math.PI * 2);
+        canvasCtx.fill();
+      }
 
       // Snake body (rounded + gradient depth + directional eyes)
       for (let i = snake.length - 1; i >= 0; i--) {
@@ -185,7 +208,8 @@
       const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID;
       const hitBarrier = wallSet.has(`${head.y},${head.x}`);
       const willEat = head.x === food.x && head.y === food.y;
-      const bodyCheck = willEat ? snake : snake.slice(0, -1);
+      const willEatGold = Boolean(goldOrb && head.x === goldOrb.x && head.y === goldOrb.y);
+      const bodyCheck = willEat || willEatGold ? snake : snake.slice(0, -1);
       const hitSelf = bodyCheck.some((seg) => seg.x === head.x && seg.y === head.y);
 
       if (hitWall || hitBarrier || hitSelf) {
@@ -197,20 +221,30 @@
       }
 
       snake.unshift(head);
-      if (willEat) {
-        eaten += 1;
-        spawnBurst(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2);
+      if (willEat || willEatGold) {
+        eaten = Math.min(cfg.goal, eaten + (willEatGold ? 2 : 1));
+        if (willEatGold) {
+          spawnBurst(goldOrb.x * CELL + CELL / 2, goldOrb.y * CELL + CELL / 2);
+          goldOrb = null;
+          global.ArcadeSound.match();
+        } else {
+          spawnBurst(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2);
+          global.ArcadeSound.score();
+          spawnFood();
+        }
         ctx.updateStat("orbs", `${eaten}/${cfg.goal}`);
-        global.ArcadeSound.score();
         if (eaten >= cfg.goal) {
           running = false;
           draw();
           ctx.onWin({ stars: 3, summary: `Collected all ${cfg.goal} orbs!` });
           return;
         }
-        spawnFood();
       } else {
         snake.pop();
+        if (goldOrb) {
+          goldOrb.ttl -= 1;
+          if (goldOrb.ttl <= 0) goldOrb = null;
+        }
       }
       draw();
     }
@@ -228,19 +262,8 @@
       if (running) rafId = global.requestAnimationFrame(loop);
     }
 
-    function togglePause() {
-      if (!running || awaitingStart) return;
-      paused = !paused;
-      if (pauseBtn) {
-        pauseBtn.textContent = paused ? "▶ Resume" : "⏸ Pause";
-        pauseBtn.classList.toggle("active", paused);
-      }
-      global.ArcadeSound.ui();
-      draw();
-    }
-
     function enqueueDirection(nx, ny) {
-      if (!running) return;
+      if (!running || paused) return;
       if (awaitingStart) {
         awaitingStart = false;
         lastTick = 0;
@@ -258,7 +281,7 @@
         e.preventDefault();
         if (awaitingStart) awaitingStart = false;
         else if (typeof ctx.requestPause === "function") ctx.requestPause();
-        else togglePause();
+        else { paused = !paused; draw(); }
         return;
       }
       if (paused) return;
@@ -284,6 +307,7 @@
       snake = [{ x: 4, y: 8 }, { x: 3, y: 8 }, { x: 2, y: 8 }];
       dir = { x: 1, y: 0 };
       dirQueue = [];
+      goldOrb = null;
       particles = [];
       eaten = 0;
       awaitingStart = true;
@@ -370,8 +394,8 @@
 
     return {
       restart: start,
-      pause: () => { if (running && !awaitingStart && !paused) togglePause(); },
-      resume: () => { if (running && paused) togglePause(); },
+      pause: () => { paused = true; draw(); },
+      resume: () => { paused = false; lastTick = 0; draw(); },
       unmount: () => {
         stopLoop();
         global.removeEventListener("keydown", onKeyDown);

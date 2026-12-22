@@ -4,74 +4,98 @@
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
     const goal = Math.min(18, 6 + Math.floor(idx / 4));
-    const fuseMs = Math.max(2200, 5200 - idx * 60);
-    const tier = level <= 12 ? 1 : level <= 28 ? 2 : 3;
+    const fuseMs = Math.max(2300, 5200 - idx * 58);
+    const tier = level <= 12 ? 1 : level <= 24 ? 2 : level <= 37 ? 3 : 4;
     return {
       level,
       goal,
       fuseMs,
       tier,
-      objective: `Solve ${goal} mental math equations before the timer runs out.`,
+      objective: tier === 4
+        ? `Solve ${goal} speed algebra & multi-step equations before the fuse expires.`
+        : `Solve ${goal} mental math equations before the timer runs out.`,
     };
   });
 
-  function makeQuestion(tier) {
-    let a, b, op, ans;
-    if (tier === 1) {
-      op = Math.random() < 0.55 ? "+" : "-";
-      a = 2 + Math.floor(Math.random() * 18);
-      b = 1 + Math.floor(Math.random() * 14);
-      if (op === "-" && b > a) [a, b] = [b, a];
-      ans = op === "+" ? a + b : a - b;
-    } else if (tier === 2) {
-      const r = Math.random();
-      if (r < 0.45) {
-        op = "×";
-        a = 2 + Math.floor(Math.random() * 11);
-        b = 2 + Math.floor(Math.random() * 9);
-        ans = a * b;
-      } else {
-        op = Math.random() < 0.5 ? "+" : "-";
-        a = 15 + Math.floor(Math.random() * 55);
-        b = 8 + Math.floor(Math.random() * 35);
+  function makeQuestion(tier, lastText) {
+    let a, b, c, op, ans, text;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (tier === 1) {
+        op = Math.random() < 0.55 ? "+" : "-";
+        a = 2 + Math.floor(Math.random() * 18);
+        b = 1 + Math.floor(Math.random() * 14);
         if (op === "-" && b > a) [a, b] = [b, a];
         ans = op === "+" ? a + b : a - b;
-      }
-    } else {
-      const r = Math.random();
-      if (r < 0.4) {
-        op = "×";
-        a = 4 + Math.floor(Math.random() * 14);
-        b = 3 + Math.floor(Math.random() * 11);
-        ans = a * b;
-      } else if (r < 0.72) {
-        op = "÷";
-        b = 2 + Math.floor(Math.random() * 11);
-        ans = 2 + Math.floor(Math.random() * 14);
-        a = b * ans;
+        text = `${a} ${op} ${b} = ?`;
+      } else if (tier === 2) {
+        if (Math.random() < 0.48) {
+          op = "×";
+          a = 2 + Math.floor(Math.random() * 11);
+          b = 2 + Math.floor(Math.random() * 9);
+          ans = a * b;
+        } else {
+          op = Math.random() < 0.5 ? "+" : "-";
+          a = 15 + Math.floor(Math.random() * 55);
+          b = 8 + Math.floor(Math.random() * 35);
+          if (op === "-" && b > a) [a, b] = [b, a];
+          ans = op === "+" ? a + b : a - b;
+        }
+        text = `${a} ${op} ${b} = ?`;
+      } else if (tier === 3) {
+        const r = Math.random();
+        if (r < 0.4) {
+          a = 4 + Math.floor(Math.random() * 14);
+          b = 3 + Math.floor(Math.random() * 11);
+          ans = a * b;
+          text = `${a} × ${b} = ?`;
+        } else if (r < 0.75) {
+          b = 2 + Math.floor(Math.random() * 11);
+          ans = 2 + Math.floor(Math.random() * 14);
+          a = b * ans;
+          text = `${a} ÷ ${b} = ?`;
+        } else {
+          op = Math.random() < 0.5 ? "+" : "-";
+          a = 30 + Math.floor(Math.random() * 90);
+          b = 18 + Math.floor(Math.random() * 65);
+          if (op === "-" && b > a) [a, b] = [b, a];
+          ans = op === "+" ? a + b : a - b;
+          text = `${a} ${op} ${b} = ?`;
+        }
       } else {
-        op = Math.random() < 0.5 ? "+" : "-";
-        a = 30 + Math.floor(Math.random() * 90);
-        b = 18 + Math.floor(Math.random() * 65);
-        if (op === "-" && b > a) [a, b] = [b, a];
-        ans = op === "+" ? a + b : a - b;
+        if (Math.random() < 0.5) {
+          a = 3 + Math.floor(Math.random() * 9);
+          b = 2 + Math.floor(Math.random() * 9);
+          c = 2 + Math.floor(Math.random() * 14);
+          ans = a * b + c;
+          text = `${a} × ${b} + ${c} = ?`;
+        } else {
+          a = 8 + Math.floor(Math.random() * 25);
+          ans = 4 + Math.floor(Math.random() * 22);
+          c = a + ans;
+          text = `${a} + ? = ${c}`;
+        }
       }
+      if (text !== lastText) break;
     }
 
     const choices = new Set([ans]);
-    while (choices.size < 4) {
-      const delta = (Math.floor(Math.random() * 7) + 1) * (Math.random() < 0.5 ? -1 : 1);
-      const fake = ans + delta;
+    const offsets = [1, -1, 2, -2, 10, -10, 3, -3, 5, -5];
+    let guard = 0;
+    while (choices.size < 4 && guard < 40) {
+      guard += 1;
+      const d = offsets[Math.floor(Math.random() * offsets.length)];
+      const fake = ans + d;
       if (fake >= 0) choices.add(fake);
     }
     const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
-    return { text: `${a} ${op} ${b} = ?`, ans, choices: shuffled };
+    return { text, ans, choices: shuffled };
   }
 
   function mount(container, ctx, levelNum) {
     const cfg = LEVELS[levelNum - 1] || LEVELS[0];
     let solved = 0;
     let currentQ = null;
+    let lastQText = "";
     let running = true;
     let paused = false;
     let inputLocked = false;
@@ -91,7 +115,8 @@
 
     function nextProblem() {
       if (!running) return;
-      currentQ = makeQuestion(cfg.tier);
+      currentQ = makeQuestion(cfg.tier, lastQText);
+      lastQText = currentQ.text;
       eqEl.textContent = currentQ.text;
       currentQ.choices.forEach((val, idx) => {
         choiceBtns[idx].textContent = String(val);

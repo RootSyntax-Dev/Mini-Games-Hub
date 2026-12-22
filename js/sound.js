@@ -16,9 +16,10 @@
     const s = global.ArcadeStorage.getSettings();
     const mVol = (Number(s.masterVolume) || 0) / 100;
     const eVol = (Number(s.sfxVolume) || 0) / 100;
+    const bVol = (s.musicVolume !== undefined ? Number(s.musicVolume) : 65) / 100;
     masterNode.gain.value = paused ? 0 : Math.max(0, Math.min(1, mVol));
     sfxGain.gain.value = s.soundEnabled ? Math.max(0, Math.min(1, eVol)) * 0.85 : 0;
-    musicGain.gain.value = s.musicEnabled ? 0.16 : 0;
+    musicGain.gain.value = s.musicEnabled ? Math.max(0, Math.min(1, bVol)) * 0.28 : 0;
   }
 
   function getCtx() {
@@ -144,7 +145,7 @@
       tone(587, 0.09, "sine", 0.16, 659, 0);
       tone(880, 0.14, "sine", 0.18, 987, 0.07);
     },
-    pad: (idx) => tone([329.6, 392.0, 493.9, 587.3][idx % 4], 0.18, "sine", 0.18),
+    pad: (idx) => tone([293.66, 329.63, 392.0, 493.88, 587.33, 659.25][idx % 6], 0.18, "sine", 0.18),
     flag: () => tone(740, 0.06, "square", 0.08, 880),
     switchClick: (on) => tone(on ? 680 : 410, 0.065, "triangle", 0.13, on ? 820 : 320),
     bonk: () => {

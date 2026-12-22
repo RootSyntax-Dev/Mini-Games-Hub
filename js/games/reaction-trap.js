@@ -30,6 +30,7 @@
     const cfg = LEVELS[levelNum - 1] || LEVELS[0];
     let cleared = 0;
     let currentPrompt = null;
+    let lastCardKey = "";
     let fuseRaf = null;
     let fuseStart = 0;
     let pausedRemainingMs = null;
@@ -50,12 +51,18 @@
 
     function nextCard() {
       if (!running) return;
-      const wordIdx = Math.floor(Math.random() * COLORS.length);
-      let inkIdx = Math.floor(Math.random() * COLORS.length);
-      if (Math.random() < 0.8 && inkIdx === wordIdx) {
-        inkIdx = (inkIdx + 1 + Math.floor(Math.random() * 3)) % COLORS.length;
+      let wordIdx, inkIdx, askWord, key;
+      for (let t = 0; t < 6; t++) {
+        wordIdx = Math.floor(Math.random() * COLORS.length);
+        inkIdx = Math.floor(Math.random() * COLORS.length);
+        if (Math.random() < 0.8 && inkIdx === wordIdx) {
+          inkIdx = (inkIdx + 1 + Math.floor(Math.random() * 3)) % COLORS.length;
+        }
+        askWord = cfg.mixedRule ? Math.random() < 0.45 : false;
+        key = `${wordIdx}:${inkIdx}:${askWord ? 1 : 0}`;
+        if (key !== lastCardKey) break;
       }
-      const askWord = cfg.mixedRule ? Math.random() < 0.45 : false;
+      lastCardKey = key;
       currentPrompt = {
         wordIdx,
         inkIdx,
@@ -111,6 +118,7 @@
     function start() {
       stopFuse();
       cleared = 0;
+      lastCardKey = "";
       running = true;
       paused = false;
       pausedRemainingMs = null;

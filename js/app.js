@@ -5,6 +5,7 @@
   const Storage = global.ArcadeStorage;
   const Sound = global.ArcadeSound;
   const Icons = global.ArcadeIcons;
+  const Guides = global.ArcadeGuides;
 
   const GAME_INSTRUCTIONS = {
     "card-match": "Click cards to flip pairs. Use the 1-second Quick Peek once per level when stuck.",
@@ -19,7 +20,7 @@
     "reaction-trap": "Read the rule pill! Usually tap the INK COLOR (ignore the word), watching out for rule flips.",
     "brick-breaker": "Move paddle with mouse drag or Arrow/AD keys. Press Space or click board to launch the ball.",
     "flappy-dodge": "Tap, click, or press Space/Up to flap through moving gates cleanly.",
-    "word-guess": "Use your keyboard or on-screen QWERTY pad to guess the word before 6 shield segments crack.",
+    "word-guess": "Enter 5-letter guesses via keyboard or QWERTY pad. Green = exact spot, Amber = wrong spot.",
     "math-sprint": "Pick the correct solution (or press keys 1–4) before the timer fuse burns out!",
   };
 
@@ -97,9 +98,12 @@
   const masteryGrid = document.getElementById("masteryGrid");
   const historyShownCount = document.getElementById("historyShownCount");
   const historyList = document.getElementById("historyList");
+  const profileIdentityCard = document.getElementById("profileIdentityCard");
+  const recentEventsList = document.getElementById("recentEventsList");
 
   // Settings
   const profileNameInput = document.getElementById("profileNameInput");
+  const profileNameError = document.getElementById("profileNameError");
   const saveNameBtn = document.getElementById("saveNameBtn");
   const avatarPicker = document.getElementById("avatarPicker");
   const profileLevelBox = document.getElementById("profileLevelBox");
@@ -109,13 +113,18 @@
   const masterVolLbl = document.getElementById("masterVolLbl");
   const setSfxVolRange = document.getElementById("setSfxVolRange");
   const sfxVolLbl = document.getElementById("sfxVolLbl");
+  const setMusicVolRange = document.getElementById("setMusicVolRange");
+  const musicVolLbl = document.getElementById("musicVolLbl");
   const setReducedMotionCb = document.getElementById("setReducedMotionCb");
+  const setTutorialsCb = document.getElementById("setTutorialsCb");
   const setKeyHintsCb = document.getElementById("setKeyHintsCb");
   const setConfirmExitCb = document.getElementById("setConfirmExitCb");
+  const resetTutorialsBtn = document.getElementById("resetTutorialsBtn");
   const settingsExportBtn = document.getElementById("settingsExportBtn");
   const importFileInput = document.getElementById("importFileInput");
   const resetGameSelect = document.getElementById("resetGameSelect");
   const resetSingleGameBtn = document.getElementById("resetSingleGameBtn");
+  const resetPrefsBtn = document.getElementById("resetPrefsBtn");
   const resetAllDataBtn = document.getElementById("resetAllDataBtn");
 
   // Play HUD & Overlays
@@ -126,20 +135,36 @@
   const playModeBadge = document.getElementById("playModeBadge");
   const playObjective = document.getElementById("playObjective");
   const playStats = document.getElementById("playStats");
-  const rulesToggleBtn = document.getElementById("rulesToggleBtn");
   const rulesBanner = document.getElementById("rulesBanner");
   const pauseGameBtn = document.getElementById("pauseGameBtn");
   const tryAgainBtn = document.getElementById("tryAgainBtn");
-  const resetGameBtn = document.getElementById("resetGameBtn");
   const moreActionsBtn = document.getElementById("moreActionsBtn");
   const moreActionsMenu = document.getElementById("moreActionsMenu");
   const moreRulesBtn = document.getElementById("moreRulesBtn");
+  const moreTutorialBtn = document.getElementById("moreTutorialBtn");
   const moreStagesBtn = document.getElementById("moreStagesBtn");
   const moreSoundBtn = document.getElementById("moreSoundBtn");
   const moreResetBtn = document.getElementById("moreResetBtn");
   const levelStrip = document.getElementById("levelStrip");
   const gameMount = document.getElementById("gameMount");
   const viewportEl = gameMount ? gameMount.parentElement : null;
+
+  const tutorialOverlay = document.getElementById("tutorialOverlay");
+  const tutGameLabel = document.getElementById("tutGameLabel");
+  const tutStepLabel = document.getElementById("tutStepLabel");
+  const tutTitle = document.getElementById("tutTitle");
+  const tutBody = document.getElementById("tutBody");
+  const tutDots = document.getElementById("tutDots");
+  const tutSkipBtn = document.getElementById("tutSkipBtn");
+  const tutPrevBtn = document.getElementById("tutPrevBtn");
+  const tutNextBtn = document.getElementById("tutNextBtn");
+
+  const rulesModal = document.getElementById("rulesModal");
+  const rulesModalTitle = document.getElementById("rulesModalTitle");
+  const rulesModalBody = document.getElementById("rulesModalBody");
+  const closeRulesModalBtn = document.getElementById("closeRulesModalBtn");
+  const rulesReplayTutBtn = document.getElementById("rulesReplayTutBtn");
+  const rulesDoneBtn = document.getElementById("rulesDoneBtn");
 
   const pauseOverlay = document.getElementById("pauseOverlay");
   const resumeModalBtn = document.getElementById("resumeModalBtn");
@@ -334,6 +359,7 @@
       resizeRafId = null;
     }
     closeMoreMenu();
+    if (pauseGameBtn) pauseGameBtn.textContent = "⏸ Pause";
     if (Sound.setPaused) Sound.setPaused(false);
     if (activeInstance && typeof activeInstance.unmount === "function") {
       activeInstance.unmount();
@@ -347,7 +373,9 @@
     resultOverlay.classList.add("hidden");
     levelDrawer.classList.add("hidden");
     pauseOverlay.classList.add("hidden");
-    rulesBanner.classList.add("hidden");
+    if (rulesModal) rulesModal.classList.add("hidden");
+    if (tutorialOverlay) tutorialOverlay.classList.add("hidden");
+    if (rulesBanner) rulesBanner.classList.add("hidden");
   }
 
   function switchView(name) {
@@ -367,14 +395,40 @@
     else if (name === "settings") renderSettings();
   }
 
-  function buildGameCard(game, options = {}) {
+  const GENRE_LABELS = {
+    "card-match": "MEMORY",
+    "merge-numbers": "LOGIC",
+    "sliding-puzzle": "LOGIC",
+    "pattern-memory": "MEMORY",
+    "minesweeper": "LOGIC",
+    "lights-out": "LOGIC",
+    "code-breaker": "LOGIC",
+    "snake-arcade": "ARCADE",
+    "whack-goblin": "REFLEX",
+    "reaction-trap": "REFLEX",
+    "brick-breaker": "ARCADE",
+    "flappy-dodge": "ARCADE",
+    "word-guess": "WORD",
+    "math-sprint": "MATH",
+  };
+
+  function getPersonalBestLabel(prog) {
+    const pb = prog.personalBest;
+    if (pb && pb.bestSec) return `Best: ${formatDuration(pb.bestSec)}`;
+    const starsList = Object.values(prog.bestByLevel || {}).map((x) => Number(x && x.stars) || 0);
+    if (starsList.length) return `Best: ${Math.max(...starsList)}★`;
+    return "Best: —";
+  }
+
+  function buildGameCard(game) {
     const prog = Storage.getGameProgress(game.id);
     const done = prog.completedLevels.length;
     const total = game.levels.length;
     const pct = Math.round((done / total) * 100);
+    const highestUnlocked = Math.min(total, done ? Math.max(...prog.completedLevels) + 1 : 1);
+    const genreLabel = GENRE_LABELS[game.id] || game.group.toUpperCase();
+    const bestLabel = getPersonalBestLabel(prog);
     const isFav = Storage.isFavorite(game.id);
-    const playText =
-      done === total ? `Play Lv ${prog.nextLevel}` : done > 0 ? `Continue Lv ${prog.nextLevel}` : "Play";
 
     const card = document.createElement("article");
     card.className = "tile-card";
@@ -382,22 +436,30 @@
       <div class="tile-cover">
         <img class="tile-cover-img" src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)} cover" loading="lazy" />
         <button type="button" class="fav-btn${isFav ? " fav" : ""}" data-act="fav" aria-label="Toggle favorite ${escapeHtml(game.title)}">${isFav ? "★" : "☆"}</button>
-        <span class="tile-cat">${escapeHtml(game.category)}</span>
+        <div class="tile-cover-badges">
+          <span class="tile-cat">${escapeHtml(genreLabel)}</span>
+          <span class="tile-stages-pill">${total} STAGES</span>
+        </div>
       </div>
       <div class="tile-body">
         <div class="tile-title-row">
           <div class="tile-title">${escapeHtml(game.title)}</div>
-          <span class="diff-pill">${difficultyBand(prog.nextLevel)}</span>
+          <span class="diff-pill">${difficultyBand(highestUnlocked)}</span>
         </div>
-        <p class="tile-desc">${escapeHtml(game.summary)}</p>
-        <div class="tile-progress-row">
-          <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
-          <span class="pip-label">Lv ${done}/${total}</span>
+        <p class="tile-desc" title="${escapeHtml(game.summary)}">${escapeHtml(game.summary)}</p>
+        <div class="tile-meta-block">
+          <div class="tile-progress-row">
+            <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
+            <span class="pip-label">${done}/${total} Cleared</span>
+          </div>
+          <div class="tile-meta-row">
+            <span>Unlocked: Lv ${highestUnlocked}</span>
+            <span>${escapeHtml(bestLabel)}</span>
+          </div>
         </div>
         <div class="tile-footer">
-          <button type="button" class="btn btn-primary btn-sm" data-act="play">${playText}</button>
-          ${done > 0 && !options.compact ? `<button type="button" class="btn btn-ghost btn-sm" data-act="practice">Practice</button>` : ""}
-          ${done > 0 && !options.compact ? `<button type="button" class="btn btn-ghost btn-sm" data-act="reset" title="Reset to Level 1">Reset</button>` : ""}
+          <button type="button" class="btn btn-primary btn-sm" data-act="play">Play Lv ${prog.nextLevel}</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="stages">Stages</button>
         </div>
       </div>
     `;
@@ -415,30 +477,10 @@
       openGame(game, null, { practice: false, daily: false });
     });
 
-    const practiceBtn = card.querySelector('[data-act="practice"]');
-    if (practiceBtn) {
-      practiceBtn.addEventListener("click", () => {
-        Sound.ui();
-        const firstDone = prog.completedLevels[0] || 1;
-        openGame(game, firstDone, { practice: true, daily: false });
-      });
-    }
-
-    const resetBtn = card.querySelector('[data-act="reset"]');
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        Sound.ui();
-        openConfirm({
-          title: `Reset ${game.title}?`,
-          message: "Reset all unlocked levels for this game back to Level 1?",
-          confirmLabel: "Reset to Lv 1",
-          onConfirm: () => {
-            Storage.resetGameToLevelOne(game.id);
-            openGame(game, 1, { practice: false, daily: false });
-          },
-        });
-      });
-    }
+    card.querySelector('[data-act="stages"]').addEventListener("click", () => {
+      Sound.ui();
+      openLevelDrawer(game);
+    });
     return card;
   }
 
@@ -660,12 +702,16 @@
         <div class="ach-icon">${Icons.getBadgeSvg(a.icon)}</div>
         <div class="ach-info">
           <div class="ach-top">
-            <span class="ach-name">${a.name}</span>
+            <span class="ach-name">${escapeHtml(a.name)}</span>
             <span class="ach-xp">+${a.xp} XP</span>
           </div>
-          <p class="view-sub">${a.desc}</p>
+          <p class="view-sub">${escapeHtml(a.desc)}</p>
+          <div class="ach-progress">
+            <div class="mastery-top"><span class="pip-label">${a.progressCurrent}/${a.progressTarget}</span><span class="pip-label">${a.progressPct}%</span></div>
+            <div class="tile-track"><div class="tile-fill${a.unlocked ? "" : " accent"}" style="width:${a.progressPct}%"></div></div>
+          </div>
           <div class="ach-foot">
-            <span class="view-sub">${a.unlocked ? `Unlocked ${a.unlockedAt || ""}` : "Locked"}</span>
+            <span class="view-sub">${a.unlocked ? `Unlocked ${escapeHtml(a.unlockedAt || "")}` : "In Progress"}</span>
             ${a.unlocked ? `<button type="button" class="btn btn-ghost btn-sm">${isPinned ? "Pinned ★" : "Pin"}</button>` : ""}
           </div>
         </div>
@@ -707,6 +753,29 @@
     const winRate = totalAttempts > 0 ? `${Math.round((gStats.stats.wins / totalAttempts) * 100)}%` : "—";
     const avgAttempts = gStats.cleared > 0 ? (totalAttempts / gStats.cleared).toFixed(1) : "—";
     const favGame = games.find((g) => g.id === gStats.topGameId);
+    const masteredCount = games.filter((g) => Storage.getGameProgress(g.id).completedLevels.length >= g.levels.length).length;
+    const lv = gStats.profile.levelInfo;
+
+    if (profileIdentityCard) {
+      profileIdentityCard.innerHTML = `
+        <div class="welcome-left">
+          <div class="welcome-avatar">${Icons.getAvatarSvg(gStats.profile.avatarId)}</div>
+          <div>
+            <div class="welcome-title">${escapeHtml(gStats.profile.name)}</div>
+            <div class="welcome-sub">
+              Joined ${escapeHtml(gStats.profile.createdAt || "Today")} &middot; ${gStats.totalStars} ★ &middot; ${masteredCount}/14 mastered &middot; Streak ${gStats.daily.streak}d (Best ${gStats.daily.bestStreak}d)
+            </div>
+          </div>
+        </div>
+        <div class="welcome-xp">
+          <div class="xp-meta">
+            <span>Player Lv ${lv.level}</span>
+            <span>${lv.currentLevelXp} / ${lv.nextLevelXp} XP (${lv.xp} total)</span>
+          </div>
+          <div class="tile-track"><div class="tile-fill accent" style="width:${lv.progressPct}%"></div></div>
+        </div>
+      `;
+    }
 
     historyStatsRow.innerHTML = `
       <div class="history-kpi"><span class="history-kpi-label">Cleared</span><span class="history-kpi-val">${gStats.cleared}/${gStats.total}</span></div>
@@ -714,7 +783,7 @@
       <div class="history-kpi"><span class="history-kpi-label">Win Rate</span><span class="history-kpi-val">${winRate}</span></div>
       <div class="history-kpi"><span class="history-kpi-label">Avg Rating</span><span class="history-kpi-val">${avgStars} ★</span></div>
       <div class="history-kpi"><span class="history-kpi-label">Playtime</span><span class="history-kpi-val">${formatDuration(gStats.stats.totalPlaySeconds)}</span></div>
-      <div class="history-kpi"><span class="history-kpi-label">Top Game</span><span class="history-kpi-val">${favGame ? favGame.title : "—"} (${avgAttempts}x)</span></div>
+      <div class="history-kpi"><span class="history-kpi-label">Top Game</span><span class="history-kpi-val">${favGame ? escapeHtml(favGame.title) : "—"} (${avgAttempts}x)</span></div>
     `;
 
     // 7-day CSS bar chart
@@ -758,15 +827,17 @@
     games.forEach((game) => {
       const prog = Storage.getGameProgress(game.id);
       const pct = Math.round((prog.completedLevels.length / game.levels.length) * 100);
-      const bestTime = prog.personalBest && prog.personalBest.bestSec ? ` · ${prog.personalBest.bestSec}s` : "";
+      const wr = prog.attempts > 0 ? `${Math.round((prog.wins / prog.attempts) * 100)}% WR` : "No runs";
+      const bestTime = prog.personalBest && prog.personalBest.bestSec ? ` · Best ${prog.personalBest.bestSec}s` : "";
       const chip = document.createElement("div");
       chip.className = "mastery-chip";
       chip.innerHTML = `
         <div class="mastery-top">
-          <span>${game.title}</span>
-          <span class="pip-label">${prog.completedLevels.length}/${game.levels.length}${bestTime}</span>
+          <span>${escapeHtml(game.title)}</span>
+          <span class="pip-label">${prog.completedLevels.length}/${game.levels.length} (Lv ${prog.nextLevel})</span>
         </div>
         <div class="tile-track"><div class="tile-fill" style="width:${pct}%"></div></div>
+        <div class="view-sub" style="font-size:0.7rem;">${prog.attempts} sessions &middot; ${wr}${bestTime}</div>
       `;
       masteryGrid.appendChild(chip);
     });
@@ -802,6 +873,32 @@
       frag.appendChild(row);
     });
     historyList.appendChild(frag);
+
+    if (recentEventsList) {
+      const events = Storage.getRecentEvents();
+      recentEventsList.innerHTML = "";
+      if (!events.length) {
+        recentEventsList.innerHTML = `<div class="history-empty">No recent events recorded yet.</div>`;
+      } else {
+        const eFrag = document.createDocumentFragment();
+        events.slice(0, 30).forEach((ev) => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+          row.innerHTML = `
+            <div class="history-left">
+              <span class="history-lv">${escapeHtml(String(ev.type || "win").toUpperCase())}</span>
+              <div>
+                <strong>${escapeHtml(ev.text)}</strong>
+                ${ev.meta ? `<span class="view-sub"> &mdash; ${escapeHtml(ev.meta)}</span>` : ""}
+              </div>
+            </div>
+            <span class="view-sub">${escapeHtml(ev.date || "")}</span>
+          `;
+          eFrag.appendChild(row);
+        });
+        recentEventsList.appendChild(eFrag);
+      }
+    }
   }
 
   function renderSettings() {
@@ -837,9 +934,13 @@
     if (masterVolLbl) masterVolLbl.textContent = `${s.masterVolume}%`;
     if (setSfxVolRange) setSfxVolRange.value = s.sfxVolume;
     if (sfxVolLbl) sfxVolLbl.textContent = `${s.sfxVolume}%`;
+    if (setMusicVolRange) setMusicVolRange.value = s.musicVolume;
+    if (musicVolLbl) musicVolLbl.textContent = `${s.musicVolume}%`;
+    if (setTutorialsCb) setTutorialsCb.checked = s.showTutorials !== false;
     setReducedMotionCb.checked = s.reducedMotion;
     setKeyHintsCb.checked = s.showKeyHints;
     setConfirmExitCb.checked = s.confirmExit;
+    if (profileNameError) profileNameError.classList.add("hidden");
 
     if (resetGameSelect.children.length === 0) {
       games.forEach((g) => {
@@ -882,20 +983,22 @@
     levelStrip.appendChild(allBtn);
   }
 
-  function openLevelDrawer() {
-    if (!currentGame) return;
-    const prog = Storage.getGameProgress(currentGame.id);
-    const total = currentGame.levels.length;
+  function openLevelDrawer(targetGame) {
+    const g = targetGame || currentGame;
+    if (!g) return;
+    const prog = Storage.getGameProgress(g.id);
+    const total = g.levels.length;
     const highestAllowed = Math.min(total, prog.completedLevels.length ? Math.max(...prog.completedLevels) + 1 : 1);
+    const activeLv = currentView === "play" && currentGame && currentGame.id === g.id ? currentLevel : prog.nextLevel;
 
-    levelDrawerTitle.textContent = `${currentGame.title} — Stages (1–${total})`;
+    levelDrawerTitle.textContent = `${g.title} — Stages (1–${total})`;
     levelDrawerGrid.innerHTML = "";
 
     for (let lv = 1; lv <= total; lv++) {
       const btn = document.createElement("button");
       btn.type = "button";
       const isDone = prog.completedLevels.includes(lv);
-      const isCurrent = lv === currentLevel;
+      const isCurrent = lv === activeLv;
       const isUnlocked = lv <= highestAllowed || isDone || isCurrent;
       btn.className = `lvl-pill${isDone ? " completed" : ""}${isCurrent ? " current" : ""}`;
       btn.textContent = isDone ? `✓ ${lv}` : isUnlocked ? `${lv}` : `🔒 ${lv}`;
@@ -903,16 +1006,94 @@
       btn.addEventListener("click", () => {
         Sound.ui();
         levelDrawer.classList.add("hidden");
-        launchLevel(lv);
+        if (currentView === "play" && currentGame && currentGame.id === g.id) launchLevel(lv);
+        else openGame(g, lv, { practice: isDone, daily: false });
       });
       levelDrawerGrid.appendChild(btn);
     }
     levelDrawer.classList.remove("hidden");
   }
 
+  function openRulesModal() {
+    if (!currentGame || !rulesModal || !rulesModalBody) return;
+    const g = Guides && Guides.getGuide(currentGame.id);
+    if (rulesModalTitle) rulesModalTitle.textContent = `${currentGame.title} — How to Play`;
+    if (g) {
+      rulesModalBody.innerHTML = `
+        <div class="rules-block"><h4>Objective</h4><p>${escapeHtml(g.objective)}</p></div>
+        <div class="rules-block"><h4>How to Play</h4><ul>${g.howTo.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}</ul></div>
+        <div class="rules-block"><h4>Controls</h4><p>${escapeHtml(g.controls)}</p></div>
+        <div class="rules-block"><h4>Scoring &amp; Failure</h4><p><strong>Win:</strong> ${escapeHtml(g.scoring)}<br/><strong>Fail:</strong> ${escapeHtml(g.failCondition)}</p></div>
+      `;
+    } else {
+      rulesModalBody.innerHTML = `<div class="rules-block"><p>${escapeHtml(GAME_INSTRUCTIONS[currentGame.id] || currentGame.summary)}</p></div>`;
+    }
+    if (isRunActive && !isGamePaused) {
+      if (activeInstance && typeof activeInstance.pause === "function") activeInstance.pause();
+      isGamePaused = true;
+      if (Sound.setPaused) Sound.setPaused(true);
+    }
+    rulesModal.classList.remove("hidden");
+  }
+
+  function closeRulesModal() {
+    if (!rulesModal || rulesModal.classList.contains("hidden")) return;
+    rulesModal.classList.add("hidden");
+    if (isRunActive && isGamePaused && pauseOverlay.classList.contains("hidden") && (!tutorialOverlay || tutorialOverlay.classList.contains("hidden"))) {
+      isGamePaused = false;
+      if (Sound.setPaused) Sound.setPaused(false);
+      if (activeInstance && typeof activeInstance.resume === "function") activeInstance.resume();
+    }
+  }
+
+  let tutIndex = 0;
+  function renderTutorialStep() {
+    if (!currentGame || !tutorialOverlay) return;
+    const g = Guides && Guides.getGuide(currentGame.id);
+    const steps = (g && g.tutorial) || [];
+    if (!steps.length) { tutorialOverlay.classList.add("hidden"); return; }
+    tutIndex = Math.max(0, Math.min(steps.length - 1, tutIndex));
+    const step = steps[tutIndex];
+    if (tutGameLabel) tutGameLabel.textContent = currentGame.title;
+    if (tutStepLabel) tutStepLabel.textContent = `Step ${tutIndex + 1}/${steps.length}`;
+    if (tutTitle) tutTitle.textContent = step.title;
+    if (tutBody) tutBody.textContent = step.text;
+    if (tutDots) {
+      tutDots.innerHTML = steps.map((_, idx) => `<span class="tut-dot${idx === tutIndex ? " active" : ""}"></span>`).join("");
+    }
+    if (tutPrevBtn) tutPrevBtn.disabled = tutIndex === 0;
+    if (tutNextBtn) tutNextBtn.textContent = tutIndex === steps.length - 1 ? "Let's Play!" : "Next";
+  }
+
+  function openTutorial() {
+    if (!currentGame || !tutorialOverlay) return;
+    const g = Guides && Guides.getGuide(currentGame.id);
+    if (!g || !g.tutorial || !g.tutorial.length) return;
+    tutIndex = 0;
+    if (isRunActive && !isGamePaused) {
+      if (activeInstance && typeof activeInstance.pause === "function") activeInstance.pause();
+      isGamePaused = true;
+      if (Sound.setPaused) Sound.setPaused(true);
+    }
+    renderTutorialStep();
+    tutorialOverlay.classList.remove("hidden");
+  }
+
+  function closeTutorial(markDone = true) {
+    if (!tutorialOverlay || tutorialOverlay.classList.contains("hidden")) return;
+    tutorialOverlay.classList.add("hidden");
+    if (markDone && currentGame) Storage.markTutorialSeen(currentGame.id);
+    if (isRunActive && isGamePaused && pauseOverlay.classList.contains("hidden")) {
+      isGamePaused = false;
+      if (Sound.setPaused) Sound.setPaused(false);
+      if (activeInstance && typeof activeInstance.resume === "function") activeInstance.resume();
+    }
+  }
+
   function togglePauseModal(forceState) {
     if (!isRunActive || !resultOverlay.classList.contains("hidden")) return;
     isGamePaused = forceState !== undefined ? forceState : !isGamePaused;
+    if (pauseGameBtn) pauseGameBtn.textContent = isGamePaused ? "▶ Resume" : "⏸ Pause";
     if (Sound.setPaused) Sound.setPaused(isGamePaused);
     if (isGamePaused) {
       if (activeInstance && typeof activeInstance.pause === "function") activeInstance.pause();
@@ -926,6 +1107,7 @@
   function showResultModal({ won, stars, summary, outcome }) {
     isRunActive = false;
     stopRunClock();
+    if (pauseGameBtn) pauseGameBtn.textContent = "⏸ Pause";
     pauseOverlay.classList.add("hidden");
     resultOverlay.classList.remove("hidden");
     resultActions.innerHTML = "";
@@ -948,7 +1130,7 @@
 
     if (won) {
       resultStars.textContent = "★".repeat(stars) + "☆".repeat(Math.max(0, 3 - stars));
-      resultHeading.textContent = `Level ${currentLevel} Complete`;
+      resultHeading.textContent = `Stage ${currentLevel} Complete`;
       resultSubtext.textContent = `${summary} · Time ${formatDuration(runElapsedSec)}`;
 
       const hasNext = currentLevel < currentGame.levels.length;
@@ -957,7 +1139,7 @@
         primaryBtn = document.createElement("button");
         primaryBtn.type = "button";
         primaryBtn.className = "btn btn-primary";
-        primaryBtn.textContent = `Next: Level ${currentLevel + 1} (Enter)`;
+        primaryBtn.textContent = `Next Stage ${currentLevel + 1} (Enter)`;
         primaryBtn.addEventListener("click", nextAction);
         resultActions.appendChild(primaryBtn);
         primaryModalAction = nextAction;
@@ -966,7 +1148,7 @@
       const retryBtn = document.createElement("button");
       retryBtn.type = "button";
       retryBtn.className = "btn btn-ghost";
-      retryBtn.textContent = "Try Again";
+      retryBtn.textContent = "Replay";
       retryBtn.addEventListener("click", retryCurrentLevel);
       resultActions.appendChild(retryBtn);
 
@@ -975,15 +1157,15 @@
         primaryBtn = document.createElement("button");
         primaryBtn.type = "button";
         primaryBtn.className = "btn btn-primary";
-        primaryBtn.textContent = "Reset to Lv 1 (Enter)";
+        primaryBtn.textContent = "Restart Stage 1 (Enter)";
         primaryBtn.addEventListener("click", resetAction);
         resultActions.appendChild(primaryBtn);
         primaryModalAction = resetAction;
       }
     } else {
       resultStars.textContent = "✕";
-      resultHeading.textContent = `Level ${currentLevel} Failed`;
-      resultSubtext.textContent = summary;
+      resultHeading.textContent = `Stage ${currentLevel} Failed`;
+      resultSubtext.textContent = `${summary} · Time ${formatDuration(runElapsedSec)}`;
 
       primaryBtn = document.createElement("button");
       primaryBtn.type = "button";
@@ -992,19 +1174,12 @@
       primaryBtn.addEventListener("click", retryCurrentLevel);
       resultActions.appendChild(primaryBtn);
       primaryModalAction = retryCurrentLevel;
-
-      const resetBtn = document.createElement("button");
-      resetBtn.type = "button";
-      resetBtn.className = "btn btn-subtle-danger";
-      resetBtn.textContent = "Reset Lv 1";
-      resetBtn.addEventListener("click", resetCurrentGameToLv1);
-      resultActions.appendChild(resetBtn);
     }
 
     const libBtn = document.createElement("button");
     libBtn.type = "button";
     libBtn.className = "btn btn-ghost";
-    libBtn.textContent = "Games";
+    libBtn.textContent = "Exit";
     libBtn.addEventListener("click", () => switchView("library"));
     resultActions.appendChild(libBtn);
 
@@ -1119,6 +1294,11 @@
     activeInstance = currentGame.mount(gameMount, ctx, levelNumber);
     startRunClock();
     scheduleResizeNotify();
+
+    const s = Storage.getSettings();
+    if (s.showTutorials && !Storage.hasSeenTutorial(currentGame.id)) {
+      openTutorial();
+    }
   }
 
   function openGame(game, explicitLevel, opts = {}) {
@@ -1136,6 +1316,7 @@
     primaryModalAction = null;
     isRunActive = true;
     isGamePaused = false;
+    if (pauseGameBtn) pauseGameBtn.textContent = "⏸ Pause";
     if (Sound.setPaused) Sound.setPaused(false);
     runElapsedSec = 0;
     if (timerNode) timerNode.textContent = "0:00";
@@ -1175,6 +1356,14 @@
   global.addEventListener("keydown", (e) => {
     if (!confirmModal.classList.contains("hidden")) {
       if (e.key === "Escape") { e.preventDefault(); closeConfirm(); }
+      return;
+    }
+    if (tutorialOverlay && !tutorialOverlay.classList.contains("hidden")) {
+      if (e.key === "Escape") { e.preventDefault(); closeTutorial(true); }
+      return;
+    }
+    if (rulesModal && !rulesModal.classList.contains("hidden")) {
+      if (e.key === "Escape") { e.preventDefault(); closeRulesModal(); }
       return;
     }
     if (!resultOverlay.classList.contains("hidden")) {
@@ -1263,17 +1452,32 @@
   backToLibraryBtn.addEventListener("click", () => { Sound.ui(); requestExitPlay(); });
   playLevelBadge.addEventListener("click", () => { Sound.ui(); openLevelDrawer(); });
   closeLevelDrawerBtn.addEventListener("click", () => levelDrawer.classList.add("hidden"));
-  rulesToggleBtn.addEventListener("click", () => {
-    Sound.ui();
-    rulesBanner.classList.toggle("hidden");
-    scheduleResizeNotify();
-  });
   pauseGameBtn.addEventListener("click", () => { Sound.ui(); closeMoreMenu(); togglePauseModal(); });
   resumeModalBtn.addEventListener("click", () => { Sound.ui(); togglePauseModal(false); });
   pauseRestartBtn.addEventListener("click", () => { Sound.ui(); retryCurrentLevel(); });
   pauseExitBtn.addEventListener("click", () => { Sound.ui(); switchView("library"); });
   tryAgainBtn.addEventListener("click", () => { Sound.ui(); closeMoreMenu(); retryCurrentLevel(); });
-  resetGameBtn.addEventListener("click", () => { Sound.ui(); resetCurrentGameToLv1(); });
+
+  if (closeRulesModalBtn) closeRulesModalBtn.addEventListener("click", () => { Sound.ui(); closeRulesModal(); });
+  if (rulesDoneBtn) rulesDoneBtn.addEventListener("click", () => { Sound.ui(); closeRulesModal(); });
+  if (rulesReplayTutBtn) {
+    rulesReplayTutBtn.addEventListener("click", () => {
+      Sound.ui();
+      if (rulesModal) rulesModal.classList.add("hidden");
+      openTutorial();
+    });
+  }
+  if (tutSkipBtn) tutSkipBtn.addEventListener("click", () => { Sound.ui(); closeTutorial(true); });
+  if (tutPrevBtn) tutPrevBtn.addEventListener("click", () => { Sound.ui(); tutIndex -= 1; renderTutorialStep(); });
+  if (tutNextBtn) {
+    tutNextBtn.addEventListener("click", () => {
+      Sound.ui();
+      const g = currentGame && Guides && Guides.getGuide(currentGame.id);
+      const len = g && g.tutorial ? g.tutorial.length : 0;
+      if (tutIndex >= len - 1) closeTutorial(true);
+      else { tutIndex += 1; renderTutorialStep(); }
+    });
+  }
 
   if (moreActionsBtn && moreActionsMenu) {
     moreActionsBtn.addEventListener("click", (e) => {
@@ -1300,8 +1504,14 @@
     moreRulesBtn.addEventListener("click", () => {
       Sound.ui();
       closeMoreMenu();
-      rulesBanner.classList.toggle("hidden");
-      scheduleResizeNotify();
+      openRulesModal();
+    });
+  }
+  if (moreTutorialBtn) {
+    moreTutorialBtn.addEventListener("click", () => {
+      Sound.ui();
+      closeMoreMenu();
+      openTutorial();
     });
   }
   if (moreStagesBtn) {
@@ -1411,7 +1621,14 @@
 
   saveNameBtn.addEventListener("click", () => {
     const val = profileNameInput.value.trim();
-    if (!val) return;
+    if (!val || val.length < 2) {
+      if (profileNameError) {
+        profileNameError.textContent = "Please enter at least 2 characters for your display name.";
+        profileNameError.classList.remove("hidden");
+      }
+      return;
+    }
+    if (profileNameError) profileNameError.classList.add("hidden");
     Sound.ui();
     Storage.updateProfile({ name: val });
     updateHeaderChrome();
@@ -1441,6 +1658,41 @@
       Storage.updateSetting("sfxVolume", val);
       if (sfxVolLbl) sfxVolLbl.textContent = `${val}%`;
       if (Sound.applyVolumes) Sound.applyVolumes();
+    });
+  }
+  if (setMusicVolRange) {
+    setMusicVolRange.addEventListener("input", () => {
+      const val = Number(setMusicVolRange.value);
+      Storage.updateSetting("musicVolume", val);
+      if (musicVolLbl) musicVolLbl.textContent = `${val}%`;
+      if (Sound.applyVolumes) Sound.applyVolumes();
+    });
+  }
+  if (setTutorialsCb) {
+    setTutorialsCb.addEventListener("change", () => {
+      Storage.updateSetting("showTutorials", setTutorialsCb.checked);
+    });
+  }
+  if (resetTutorialsBtn) {
+    resetTutorialsBtn.addEventListener("click", () => {
+      Sound.ui();
+      Storage.resetTutorials();
+      showToast("Tutorials Reset", "Interactive tutorials will play again when you open a game.");
+    });
+  }
+  if (resetPrefsBtn) {
+    resetPrefsBtn.addEventListener("click", () => {
+      openConfirm({
+        title: "Reset Preferences?",
+        message: "Restore audio volumes, motion, hints, and tutorial settings to defaults? Game levels & XP stay safe.",
+        confirmLabel: "Reset Preferences",
+        onConfirm: () => {
+          Storage.resetPreferences();
+          applySettingsToBody();
+          renderSettings();
+          showToast("Preferences Restored", "Settings returned to default values.");
+        },
+      });
     });
   }
   setReducedMotionCb.addEventListener("change", () => {

@@ -1,8 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
-  <rect width="320" height="140" fill="#0e131c"/>
-  <rect x="66" y="22" width="188" height="96" rx="10" fill="#141926" stroke="#283147" stroke-width="2"/>
-  <circle cx="96" cy="52" r="13" fill="#f43f5e"/><circle cx="132" cy="52" r="13" fill="#f59e0b"/><circle cx="168" cy="52" r="13" fill="#10b981"/><circle cx="204" cy="52" r="13" fill="#38bdf8"/>
-  <circle cx="234" cy="48" r="4" fill="#22c55e"/><circle cx="244" cy="48" r="4" fill="#22c55e"/><circle cx="234" cy="58" r="4" fill="#eab308"/><circle cx="244" cy="58" r="4" fill="#334155"/>
-  <circle cx="96" cy="92" r="13" fill="#8b5cf6"/><circle cx="132" cy="92" r="13" fill="#10b981"/><circle cx="168" cy="92" r="13" fill="#f43f5e"/><circle cx="204" cy="92" r="13" fill="#e2e8f0"/>
-  <circle cx="234" cy="88" r="4" fill="#22c55e"/><circle cx="244" cy="88" r="4" fill="#22c55e"/><circle cx="234" cy="98" r="4" fill="#22c55e"/><circle cx="244" cy="98" r="4" fill="#22c55e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-cb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="140" fill="url(#bg-cb)"/>
+  <path d="M0 36H320M0 104H320" stroke="#1b212e" stroke-width="1"/>
+  <!-- Deduction Vault Card -->
+  <rect x="52" y="18" width="216" height="104" rx="12" fill="#111520" stroke="#2d3548" stroke-width="2"/>
+  <!-- Row 1 Previous Guess -->
+  <rect x="66" y="30" width="188" height="32" rx="8" fill="#0b0e15" stroke="#222a3a"/>
+  <circle cx="88" cy="46" r="9" fill="#e11d48"/>
+  <circle cx="116" cy="46" r="9" fill="#f59e0b"/>
+  <circle cx="144" cy="46" r="9" fill="#38bdf8"/>
+  <circle cx="172" cy="46" r="9" fill="#8b5cf6"/>
+  <!-- Clue Feedback Pins -->
+  <circle cx="212" cy="41" r="4" fill="#22c55e"/>
+  <circle cx="226" cy="41" r="4" fill="#22c55e"/>
+  <circle cx="212" cy="52" r="4" fill="#f59e0b"/>
+  <circle cx="226" cy="52" r="4" fill="#334155"/>
+  <!-- Row 2 Active Lock Input -->
+  <rect x="66" y="74" width="188" height="36" rx="8" fill="#171c29" stroke="#e11d48" stroke-width="1.6"/>
+  <circle cx="88" cy="92" r="10" fill="#e11d48" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="116" cy="92" r="10" fill="#22c55e"/>
+  <circle cx="144" cy="92" r="10" fill="#38bdf8"/>
+  <circle cx="172" cy="92" r="10" fill="#0b0d12" stroke="#e11d48" stroke-dasharray="3 2" stroke-width="1.8"/>
+  <rect x="198" y="81" width="44" height="22" rx="6" fill="#e11d48"/>
+  <text x="220" y="96" text-anchor="middle" font-size="10" font-family="Segoe UI" font-weight="800" fill="#ffffff">LOCK</text>
 </svg>

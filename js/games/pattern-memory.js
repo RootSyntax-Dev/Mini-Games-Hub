@@ -1,26 +1,30 @@
 (function (global) {
   "use strict";
 
-  const COLORS = ["emerald", "rose", "amber", "indigo"];
+  const COLORS = ["emerald", "rose", "amber", "indigo", "cyan", "violet"];
   const LEVELS = Array.from({ length: 50 }, (_, idx) => {
     const level = idx + 1;
+    const padCount = level >= 38 ? 6 : level >= 24 ? 5 : 4;
     const targetRounds = Math.min(12, 3 + Math.floor(idx / 5));
-    const baseDelay = Math.max(240, 580 - idx * 7);
+    const baseDelay = Math.max(230, 580 - idx * 7);
     return {
       level,
+      padCount,
       targetRounds,
       baseDelay,
-      objective: `Repeat ${targetRounds} glowing musical sequences accurately.`,
+      objective: `Repeat ${targetRounds} glowing ${padCount}-pad sequences accurately.`,
     };
   });
 
   function mount(container, ctx, levelNum) {
     const cfg = LEVELS[levelNum - 1] || LEVELS[0];
+    const activeColors = COLORS.slice(0, cfg.padCount);
     let sequence = [];
     let round = 0;
     let cursor = 0;
     let locked = true;
     let paused = false;
+    let playbackQueue = [];
     const timers = new Set();
     let padMap = {};
     let statusBadge = null;
@@ -53,25 +57,37 @@
       schedule(() => el.classList.remove("lit"), ms);
     }
 
+    function stepPlayback() {
+      if (paused || !playbackQueue.length) return;
+      const item = playbackQueue.shift();
+      if (item.type === "flash") {
+        flash(item.color, item.idx, item.litMs);
+        schedule(stepPlayback, item.stepMs);
+      } else if (item.type === "unlock") {
+        locked = false;
+        setPhase(`YOUR TURN (0/${sequence.length})`, "go");
+      }
+    }
+
     function runRound() {
       locked = true;
       cursor = 0;
       round += 1;
-      sequence.push(COLORS[Math.floor(Math.random() * COLORS.length)]);
+      sequence.push(activeColors[Math.floor(Math.random() * activeColors.length)]);
       ctx.updateStat("round", `${round}/${cfg.targetRounds}`);
       setPhase(`WATCH ROUND ${round}`, "watch");
 
-      const stepMs = Math.max(210, cfg.baseDelay - round * 10);
-      const litMs = Math.max(130, stepMs - 95);
-
-      sequence.forEach((color, idx) => {
-        schedule(() => flash(color, COLORS.indexOf(color), litMs), 360 + idx * stepMs);
-      });
-
-      schedule(() => {
-        locked = false;
-        setPhase(`YOUR TURN (0/${sequence.length})`, "go");
-      }, 360 + sequence.length * stepMs + 90);
+      const stepMs = Math.max(200, cfg.baseDelay - round * 10);
+      const litMs = Math.max(125, stepMs - 90);
+      playbackQueue = sequence.map((color) => ({
+        type: "flash",
+        color,
+        idx: activeColors.indexOf(color),
+        litMs,
+        stepMs,
+      }));
+      playbackQueue.push({ type: "unlock" });
+      schedule(stepPlayback, 340);
     }
 
     function handlePad(color, idx) {
@@ -102,6 +118,7 @@
     function start() {
       clearTimers();
       sequence = [];
+      playbackQueue = [];
       round = 0;
       cursor = 0;
       locked = true;
@@ -111,7 +128,7 @@
 
       ctx.initStats([
         { key: "round", label: "Round", value: `0/${cfg.targetRounds}` },
-        { key: "goal", label: "Goal", value: `${cfg.targetRounds} Rds` },
+        { key: "goal", label: "Pads", value: String(cfg.padCount) },
       ]);
 
       statusBadge = document.createElement("div");
@@ -120,13 +137,13 @@
       container.appendChild(statusBadge);
 
       const grid = document.createElement("div");
-      grid.className = "pm-grid";
-      COLORS.forEach((color, idx) => {
+      grid.className = `pm-grid${cfg.padCount > 4 ? " pm-grid-wide" : ""}`;
+      activeColors.forEach((color, idx) => {
         const pad = document.createElement("button");
         pad.type = "button";
         pad.className = "pm-pad";
         pad.dataset.color = color;
-        pad.setAttribute("aria-label", `${color} pad`);
+        pad.setAttribute("aria-label", `${color} pad ${idx + 1}`);
         pad.addEventListener("pointerdown", () => handlePad(color, idx));
         padMap[color] = pad;
         grid.appendChild(pad);
@@ -137,7 +154,8 @@
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
           : { width: 320, height: 420 };
-        const side = Math.max(180, Math.min(vp.width, vp.height - 88, 340));
+        const maxW = cfg.padCount > 4 ? 420 : 340;
+        const side = Math.max(180, Math.min(vp.width, vp.height - 92, maxW));
         grid.style.width = `${Math.floor(side)}px`;
       };
       fitBoard();
@@ -154,12 +172,32 @@
       container.appendChild(startBtn);
     }
 
+    function onKeyDown(e) {
+      if (paused || locked) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= cfg.padCount) {
+        e.preventDefault();
+        handlePad(activeColors[n - 1], n - 1);
+      }
+    }
+
+    global.addEventListener("keydown", onKeyDown);
     start();
     return {
       restart: start,
-      pause: () => { paused = true; },
-      resume: () => { paused = false; },
-      unmount: clearTimers,
+      pause: () => {
+        paused = true;
+        clearTimers();
+        Object.values(padMap).forEach((el) => el.classList.remove("lit"));
+      },
+      resume: () => {
+        paused = false;
+        if (playbackQueue.length) schedule(stepPlayback, 260);
+      },
+      unmount: () => {
+        clearTimers();
+        global.removeEventListener("keydown", onKeyDown);
+      },
     };
   }
 

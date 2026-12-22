@@ -29,6 +29,20 @@
     return tiles[tiles.length - 1] === 0;
   }
 
+  function isSolvableBoard(tiles, size) {
+    let inversions = 0;
+    for (let i = 0; i < tiles.length; i++) {
+      if (tiles[i] === 0) continue;
+      for (let j = i + 1; j < tiles.length; j++) {
+        if (tiles[j] !== 0 && tiles[i] > tiles[j]) inversions += 1;
+      }
+    }
+    if (size % 2 === 1) return inversions % 2 === 0;
+    const emptyIdx = tiles.indexOf(0);
+    const blankRowFromBottom = size - Math.floor(emptyIdx / size);
+    return (inversions + blankRowFromBottom) % 2 === 1;
+  }
+
   function makeSolvableScramble(size, steps) {
     const total = size * size;
     const tiles = Array.from({ length: total }, (_, i) => (i + 1) % total);
@@ -49,7 +63,10 @@
       prevIdx = emptyIdx;
       emptyIdx = pick;
     }
-    return isSolved(tiles) ? makeSolvableScramble(size, steps + 5) : tiles;
+    if (isSolved(tiles) || !isSolvableBoard(tiles, size)) {
+      return makeSolvableScramble(size, steps + 5);
+    }
+    return tiles;
   }
 
   function mount(container, ctx, levelNum) {
@@ -58,8 +75,52 @@
     let tiles = [];
     let tileEls = [];
     let moves = 0;
+    let hintsUsed = 0;
+    let hintTileIdx = -1;
     let won = false;
     let paused = false;
+
+    function manhattanScore(arr) {
+      let dist = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const val = arr[i];
+        if (val === 0) continue;
+        const goalIdx = val - 1;
+        dist += Math.abs(Math.floor(i / size) - Math.floor(goalIdx / size)) + Math.abs((i % size) - (goalIdx % size));
+      }
+      return dist;
+    }
+
+    function showHint() {
+      if (won || paused) return;
+      const emptyIdx = tiles.indexOf(0);
+      const er = Math.floor(emptyIdx / size), ec = emptyIdx % size;
+      let bestIdx = -1;
+      let bestScore = Infinity;
+      const candidates = [];
+      for (let i = 0; i < tiles.length; i++) {
+        const r = Math.floor(i / size), c = i % size;
+        if ((r === er || c === ec) && i !== emptyIdx) candidates.push(i);
+      }
+      candidates.forEach((cand) => {
+        const copy = tiles.slice();
+        const step = Math.floor(cand / size) === er ? (cand < emptyIdx ? -1 : 1) : (cand < emptyIdx ? -size : size);
+        let cur = emptyIdx;
+        while (cur !== cand) {
+          const nxt = cur + step;
+          [copy[cur], copy[nxt]] = [copy[nxt], copy[cur]];
+          cur = nxt;
+        }
+        const sc = manhattanScore(copy);
+        if (sc < bestScore) { bestScore = sc; bestIdx = cand; }
+      });
+      if (bestIdx >= 0) {
+        hintsUsed += 1;
+        hintTileIdx = bestIdx;
+        global.ArcadeSound.ui();
+        syncBoard();
+      }
+    }
 
     function syncBoard() {
       let aligned = 0;
@@ -72,7 +133,7 @@
         } else {
           const ok = val === idx + 1;
           if (ok) aligned += 1;
-          el.className = ok ? "sp-tile correct" : "sp-tile";
+          el.className = `sp-tile${ok ? " correct" : ""}${idx === hintTileIdx ? " hinted" : ""}`;
           el.textContent = String(val);
           el.disabled = false;
         }
@@ -83,6 +144,7 @@
 
     function trySlide(idx) {
       if (won || paused) return;
+      hintTileIdx = -1;
       const emptyIdx = tiles.indexOf(0);
       const r1 = Math.floor(idx / size), c1 = idx % size;
       const r2 = Math.floor(emptyIdx / size), c2 = emptyIdx % size;
@@ -103,7 +165,7 @@
 
       if (isSolved(tiles)) {
         won = true;
-        const stars = moves <= cfg.par ? 3 : moves <= cfg.par * 1.5 ? 2 : 1;
+        const stars = moves <= cfg.par && hintsUsed <= 1 ? 3 : moves <= cfg.par * 1.5 ? 2 : 1;
         ctx.onWin({ stars, summary: `Ordered ${size}x${size} in ${moves} moves` });
       }
     }
@@ -125,6 +187,8 @@
 
     function start() {
       moves = 0;
+      hintsUsed = 0;
+      hintTileIdx = -1;
       won = false;
       paused = false;
       tiles = makeSolvableScramble(size, cfg.scrambleSteps);
@@ -136,6 +200,16 @@
         { key: "aligned", label: "Aligned", value: `0/${size * size - 1}` },
         { key: "par", label: "Par", value: String(cfg.par) },
       ]);
+
+      const bar = document.createElement("div");
+      bar.className = "ingame-bar";
+      const hintBtn = document.createElement("button");
+      hintBtn.type = "button";
+      hintBtn.className = "btn btn-ghost btn-sm";
+      hintBtn.textContent = "💡 Next Tile Hint";
+      hintBtn.addEventListener("click", showHint);
+      bar.appendChild(hintBtn);
+      container.appendChild(bar);
 
       const board = document.createElement("div");
       board.className = "sp-board";
@@ -157,7 +231,7 @@
         const vp = typeof ctx.getViewportSize === "function"
           ? ctx.getViewportSize()
           : { width: 350, height: 420 };
-        const side = Math.max(210, Math.min(vp.width, vp.height - 6, 400));
+        const side = Math.max(200, Math.min(vp.width, vp.height - 48, 400));
         board.style.width = `${Math.floor(side)}px`;
       };
       fitBoard();

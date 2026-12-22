@@ -1,12 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140">
-  <rect width="320" height="140" fill="#10131b"/>
-  <rect x="70" y="24" width="36" height="44" rx="7" fill="#1c2233" stroke="#22c55e" stroke-width="2"/><text x="88" y="53" text-anchor="middle" font-size="22" font-family="Segoe UI" font-weight="800" fill="#86efac">P</text>
-  <rect x="114" y="24" width="36" height="44" rx="7" fill="#1c2233" stroke="#22c55e" stroke-width="2"/><text x="132" y="53" text-anchor="middle" font-size="22" font-family="Segoe UI" font-weight="800" fill="#86efac">L</text>
-  <rect x="158" y="24" width="36" height="44" rx="7" fill="#1c2233" stroke="#363e52" stroke-width="2"/><text x="176" y="53" text-anchor="middle" font-size="22" font-family="Segoe UI" font-weight="800" fill="#64748b">_</text>
-  <rect x="202" y="24" width="36" height="44" rx="7" fill="#1c2233" stroke="#22c55e" stroke-width="2"/><text x="220" y="53" text-anchor="middle" font-size="22" font-family="Segoe UI" font-weight="800" fill="#86efac">Y</text>
-  <rect x="86" y="84" width="26" height="28" rx="5" fill="#232836"/><text x="99" y="103" text-anchor="middle" font-size="13" font-family="Segoe UI" font-weight="700" fill="#f3f5f8">A</text>
-  <rect x="118" y="84" width="26" height="28" rx="5" fill="#22c55e"/><text x="131" y="103" text-anchor="middle" font-size="13" font-family="Segoe UI" font-weight="700" fill="#090b10">E</text>
-  <rect x="150" y="84" width="26" height="28" rx="5" fill="#232836"/><text x="163" y="103" text-anchor="middle" font-size="13" font-family="Segoe UI" font-weight="700" fill="#f3f5f8">R</text>
-  <rect x="182" y="84" width="26" height="28" rx="5" fill="#7f1d1d"/><text x="195" y="103" text-anchor="middle" font-size="13" font-family="Segoe UI" font-weight="700" fill="#fca5a5">X</text>
-  <rect x="214" y="84" width="26" height="28" rx="5" fill="#232836"/><text x="227" y="103" text-anchor="middle" font-size="13" font-family="Segoe UI" font-weight="700" fill="#f3f5f8">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg-wg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d12"/>
+      <stop offset="100%" stop-color="#171b24"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="140" fill="url(#bg-wg2)"/>
+  <!-- Vault Lock Shield Ring -->
+  <circle cx="160" cy="40" r="22" fill="#121622" stroke="#2c3548" stroke-width="2"/>
+  <path d="M150 40V33a10 10 0 0 1 20 0v7" fill="none" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+  <rect x="148" y="38" width="24" height="16" rx="4" fill="#e11d48"/>
+  <circle cx="160" cy="46" r="2.5" fill="#ffffff"/>
+  <!-- Word Tiles Row -->
+  <g font-family="Segoe UI, sans-serif" font-weight="800" font-size="18" text-anchor="middle">
+    <rect x="46" y="76" width="38" height="44" rx="8" fill="#132620" stroke="#22c55e" stroke-width="2"/>
+    <text x="65" y="105" fill="#86efac">V</text>
+    <rect x="92" y="76" width="38" height="44" rx="8" fill="#132620" stroke="#22c55e" stroke-width="2"/>
+    <text x="111" y="105" fill="#86efac">A</text>
+    <rect x="138" y="76" width="38" height="44" rx="8" fill="#132620" stroke="#22c55e" stroke-width="2"/>
+    <text x="157" y="105" fill="#86efac">U</text>
+    <rect x="184" y="76" width="38" height="44" rx="8" fill="#132620" stroke="#22c55e" stroke-width="2"/>
+    <text x="203" y="105" fill="#86efac">L</text>
+    <rect x="230" y="76" width="38" height="44" rx="8" fill="#23121b" stroke="#e11d48" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="249" y="105" fill="#fda4af">?</text>
+  </g>
 </svg>
